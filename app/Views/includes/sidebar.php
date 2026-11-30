@@ -313,7 +313,7 @@ $hasAnyRight = static function (array $rightKeys) use ($hasRight): bool {
             <?php endif; ?>
 
             <!-- Assign Goals -->
-            <?php if ($hasRight('vijetaas_students')): ?>
+            <?php if ($hasRight('vijetaas_assign_goals')): ?>
               <li class="nav-item">
                 <a class="nav-link"
                   href="<?= site_url('students/vijetaas/assign-goal') ?>">
@@ -661,7 +661,7 @@ $hasAnyRight = static function (array $rightKeys) use ($hasRight): bool {
 
       <!-- =========================================================
        REPORTS
-  ========================================================== -->
+  ========================================================== 
 
       <li class="nav-item nav-category">REPORTS</li>
 
@@ -744,7 +744,7 @@ $hasAnyRight = static function (array $rightKeys) use ($hasRight): bool {
 
         </div>
 
-      </li>
+      </li>-->
 
     <?php endif; ?>
 

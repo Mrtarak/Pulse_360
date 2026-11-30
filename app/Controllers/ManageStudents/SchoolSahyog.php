@@ -29,11 +29,25 @@ class SchoolSahyog extends BaseController
     }
 
     /**
+     * Get Active Student Categories
+     */
+    private function getCategories()
+    {
+        return \Config\Database::connect()
+            ->table('student_category_m')
+            ->where('Category_Status', 'Active')
+            ->orderBy('Sort_Order', 'ASC')
+            ->get()
+            ->getResultArray();
+    }
+
+    /**
      * List All School Sahyog Students
      */
     public function index()
     {
-        $data['students'] = $this->schoolSahyogModel->getSchoolSahyogStudents();
+        $data['students'] = $this->schoolSahyogModel
+            ->getSchoolSahyogStudents();
 
         return view(
             'ManageStudents/SchoolSahyog/school_sahyog_students',
@@ -41,13 +55,13 @@ class SchoolSahyog extends BaseController
         );
     }
 
-
     /**
      * View Student
      */
     public function view($id)
     {
-        $data['student'] = $this->schoolSahyogModel->getStudentDetails($id);
+        $data['student'] = $this->schoolSahyogModel
+            ->getStudentDetails($id);
 
         if (!$data['student']) {
             return redirect()
@@ -60,7 +74,6 @@ class SchoolSahyog extends BaseController
             $data
         );
     }
-
 
     /**
      * Add Page
@@ -85,22 +98,22 @@ class SchoolSahyog extends BaseController
         );
 
         if (!empty($centerIds)) {
-
             $data['centers'] = $centerModel
                 ->whereIn('Center_Id', $centerIds)
                 ->where('Center_Status', 'Active')
                 ->findAll();
         } else {
-
             $data['centers'] = [];
         }
+
+        // Load active categories
+        $data['categories'] = $this->getCategories();
 
         return view(
             'ManageStudents/SchoolSahyog/add_school_sahyog_student',
             $data
         );
     }
-
 
     /**
      * Store New Record
@@ -118,7 +131,6 @@ class SchoolSahyog extends BaseController
         $studentId = 'STU' . date('YmdHis');
         $ssId      = 'SS' . date('YmdHis');
         $spId      = 'SP' . date('YmdHis');
-
 
         //-------------------------------------
         // Validation
@@ -141,6 +153,7 @@ class SchoolSahyog extends BaseController
         ]);
 
         if (!$validation->withRequest($this->request)->run()) {
+            $db->transRollback();
 
             return redirect()
                 ->back()
@@ -150,7 +163,6 @@ class SchoolSahyog extends BaseController
                     implode('<br>', $validation->getErrors())
                 );
         }
-
 
         //-------------------------------------
         // Upload Student Photo
@@ -165,7 +177,6 @@ class SchoolSahyog extends BaseController
             $photo->isValid() &&
             !$photo->hasMoved()
         ) {
-
             $photoName = $photo->getRandomName();
 
             $photo->move(
@@ -174,24 +185,20 @@ class SchoolSahyog extends BaseController
             );
         }
 
-
         //-------------------------------------
-        // Upload Aadhar Photo
+        // Upload Aadhaar Photo
         //-------------------------------------
 
         $aadharPhotoName = null;
 
-        $aadharPhoto =
-            $this->request->getFile('aadhar_photo');
+        $aadharPhoto = $this->request->getFile('aadhar_photo');
 
         if (
             $aadharPhoto &&
             $aadharPhoto->isValid() &&
             !$aadharPhoto->hasMoved()
         ) {
-
-            $aadharPhotoName =
-                $aadharPhoto->getRandomName();
+            $aadharPhotoName = $aadharPhoto->getRandomName();
 
             $aadharPhoto->move(
                 FCPATH . 'uploads/students/aadhar',
@@ -199,6 +206,11 @@ class SchoolSahyog extends BaseController
             );
         }
 
+        //-------------------------------------
+        // Selected Category
+        //-------------------------------------
+
+        $categoryId = $this->request->getPost('Category_Id');
 
         //-------------------------------------
         // STUDENT TABLE
@@ -248,21 +260,18 @@ class SchoolSahyog extends BaseController
             $this->request->getPost('address'),
 
             //-------------------------------------
-            // Caste
+            // Category
             //-------------------------------------
 
-            'Student_Caste' =>
-            $this->request->getPost('caste'),
+            'Category_Id' => $categoryId,
 
             //-------------------------------------
             // Photos
             //-------------------------------------
 
-            'Photo_URL' =>
-            $photoName,
+            'Photo_URL' => $photoName,
 
-            'Aadhar_Photo_URL' =>
-            $aadharPhotoName,
+            'Aadhar_Photo_URL' => $aadharPhotoName,
 
             //-------------------------------------
             // Enrollment
@@ -283,8 +292,6 @@ class SchoolSahyog extends BaseController
 
             //-------------------------------------
             // GUARDIAN
-            // Existing Father_* DB fields are
-            // being used for Guardian information.
             //-------------------------------------
 
             'Fathers_Name' =>
@@ -332,16 +339,12 @@ class SchoolSahyog extends BaseController
             // RECORD
             //-------------------------------------
 
-            'Rec_Added_By' =>
-            'Admin',
+            'Rec_Added_By' => 'Admin',
 
-            'Rec_Added_On' =>
-            date('Y-m-d')
+            'Rec_Added_On' => date('Y-m-d')
         ];
 
-
         $this->studentModel->insert($studentData);
-
 
         //-------------------------------------
         // SCHOOL SAHYOG TABLE
@@ -349,14 +352,11 @@ class SchoolSahyog extends BaseController
 
         $this->schoolSahyogModel->insert([
 
-            'SS_Stu_Id' =>
-            $ssId,
+            'SS_Stu_Id' => $ssId,
 
-            'Student_Id' =>
-            $studentId,
+            'Student_Id' => $studentId,
 
-            'Program_Id' =>
-            CorePrograms::SCHOOL_SAHYOG,
+            'Program_Id' => CorePrograms::SCHOOL_SAHYOG,
 
             'Center_Id' =>
             $this->request->getPost('center_id'),
@@ -382,8 +382,7 @@ class SchoolSahyog extends BaseController
             'User_Family_MonthlyIncome' =>
             $this->request->getPost('income'),
 
-            'Student_Caste' =>
-            $this->request->getPost('caste'),
+            'Category_Id' => $categoryId,
 
             'Enrollment_Date' =>
             $this->request->getPost('enroll_date'),
@@ -399,28 +398,22 @@ class SchoolSahyog extends BaseController
 
             'Rec_Added_By' => null,
 
-            'Rec_Added_On' =>
-            date('Y-m-d')
+            'Rec_Added_On' => date('Y-m-d')
         ]);
-
 
         //-------------------------------------
         // STUDENT PROGRAM TABLE
         //-------------------------------------
 
-        $studentProgramModel =
-            new StudentProgramModel();
+        $studentProgramModel = new StudentProgramModel();
 
         $studentProgramModel->insert([
 
-            'Student_Program_Id' =>
-            $spId,
+            'Student_Program_Id' => $spId,
 
-            'Student_Id' =>
-            $studentId,
+            'Student_Id' => $studentId,
 
-            'Program_Id' =>
-            CorePrograms::SCHOOL_SAHYOG,
+            'Program_Id' => CorePrograms::SCHOOL_SAHYOG,
 
             'Center_Id' =>
             $this->request->getPost('center_id'),
@@ -435,7 +428,6 @@ class SchoolSahyog extends BaseController
             $this->request->getPost('program_status')
         ]);
 
-
         //-------------------------------------
         // Commit
         //-------------------------------------
@@ -443,7 +435,6 @@ class SchoolSahyog extends BaseController
         $db->transComplete();
 
         if ($db->transStatus() === false) {
-
             return redirect()
                 ->back()
                 ->withInput()
@@ -453,7 +444,6 @@ class SchoolSahyog extends BaseController
                 );
         }
 
-
         return redirect()
             ->to('/students/school_sahyog')
             ->with(
@@ -462,14 +452,19 @@ class SchoolSahyog extends BaseController
             );
     }
 
-
     /**
      * Edit Student
      */
     public function edit($id)
     {
-        $data['student'] =
-            $this->schoolSahyogModel->getStudentDetails($id);
+        $data['student'] = $this->schoolSahyogModel
+            ->getStudentDetails($id);
+
+        if (!$data['student']) {
+            return redirect()
+                ->to('/students/school_sahyog')
+                ->with('error', 'Student not found');
+        }
 
         $data['centers'] = $this->centerModel
             ->where('Center_Status', 'Active')
@@ -482,12 +477,14 @@ class SchoolSahyog extends BaseController
             )
             ->findAll();
 
+        // Load active categories
+        $data['categories'] = $this->getCategories();
+
         return view(
             'ManageStudents/SchoolSahyog/edit_school_sahyog_student',
             $data
         );
     }
-
 
     /**
      * Update Student
@@ -498,15 +495,14 @@ class SchoolSahyog extends BaseController
 
         $db->transStart();
 
-
         //------------------------------------------------
         // Get School Sahyog Record
         //------------------------------------------------
 
-        $ssStudent =
-            $this->schoolSahyogModel->find($id);
+        $ssStudent = $this->schoolSahyogModel->find($id);
 
         if (!$ssStudent) {
+            $db->transRollback();
 
             return redirect()
                 ->back()
@@ -516,19 +512,16 @@ class SchoolSahyog extends BaseController
                 );
         }
 
-
-        $studentId =
-            $ssStudent['Student_Id'];
-
+        $studentId = $ssStudent['Student_Id'];
 
         //------------------------------------------------
         // Get Existing Student
         //------------------------------------------------
 
-        $currentStudent =
-            $this->studentModel->find($studentId);
+        $currentStudent = $this->studentModel->find($studentId);
 
         if (!$currentStudent) {
+            $db->transRollback();
 
             return redirect()
                 ->back()
@@ -538,48 +531,37 @@ class SchoolSahyog extends BaseController
                 );
         }
 
-
         //------------------------------------------------
         // Existing Photos
         //------------------------------------------------
 
-        $photoName =
-            $currentStudent['Photo_URL'];
+        $photoName = $currentStudent['Photo_URL'];
 
-        $aadharPhotoName =
-            $currentStudent['Aadhar_Photo_URL'];
-
+        $aadharPhotoName = $currentStudent['Aadhar_Photo_URL'];
 
         //-------------------------------------
         // Update Student Photo
         //-------------------------------------
 
-        $photo =
-            $this->request->getFile('photo');
+        $photo = $this->request->getFile('photo');
 
         if (
             $photo &&
             $photo->isValid() &&
             !$photo->hasMoved()
         ) {
-
             if (!empty($photoName)) {
-
                 $oldPhoto =
                     FCPATH .
                     'uploads/students/photos/' .
                     $photoName;
 
                 if (file_exists($oldPhoto)) {
-
                     unlink($oldPhoto);
                 }
             }
 
-
-            $photoName =
-                $photo->getRandomName();
-
+            $photoName = $photo->getRandomName();
 
             $photo->move(
                 FCPATH . 'uploads/students/photos/',
@@ -587,38 +569,29 @@ class SchoolSahyog extends BaseController
             );
         }
 
-
         //-------------------------------------
-        // Update Aadhar Photo
+        // Update Aadhaar Photo
         //-------------------------------------
 
-        $aadharPhoto =
-            $this->request->getFile('aadhar_photo');
-
+        $aadharPhoto = $this->request->getFile('aadhar_photo');
 
         if (
             $aadharPhoto &&
             $aadharPhoto->isValid() &&
             !$aadharPhoto->hasMoved()
         ) {
-
             if (!empty($aadharPhotoName)) {
-
                 $oldAadhar =
                     FCPATH .
                     'uploads/students/aadhar/' .
                     $aadharPhotoName;
 
                 if (file_exists($oldAadhar)) {
-
                     unlink($oldAadhar);
                 }
             }
 
-
-            $aadharPhotoName =
-                $aadharPhoto->getRandomName();
-
+            $aadharPhotoName = $aadharPhoto->getRandomName();
 
             $aadharPhoto->move(
                 FCPATH . 'uploads/students/aadhar/',
@@ -626,6 +599,11 @@ class SchoolSahyog extends BaseController
             );
         }
 
+        //-------------------------------------
+        // Selected Category
+        //-------------------------------------
+
+        $categoryId = $this->request->getPost('Category_Id');
 
         //------------------------------------------------
         // UPDATE STUDENT TABLE
@@ -675,21 +653,18 @@ class SchoolSahyog extends BaseController
                 $this->request->getPost('address'),
 
                 //-------------------------------------
-                // Caste
+                // Category
                 //-------------------------------------
 
-                'Student_Caste' =>
-                $this->request->getPost('caste'),
+                'Category_Id' => $categoryId,
 
                 //-------------------------------------
                 // Photos
                 //-------------------------------------
 
-                'Photo_URL' =>
-                $photoName,
+                'Photo_URL' => $photoName,
 
-                'Aadhar_Photo_URL' =>
-                $aadharPhotoName,
+                'Aadhar_Photo_URL' => $aadharPhotoName,
 
                 //-------------------------------------
                 // Student Status
@@ -750,11 +725,9 @@ class SchoolSahyog extends BaseController
                 // RECORD
                 //-------------------------------------
 
-                'Rec_Last_Updated_On' =>
-                date('Y-m-d')
+                'Rec_Last_Updated_On' => date('Y-m-d')
             ]
         );
-
 
         //------------------------------------------------
         // UPDATE SCHOOL SAHYOG TABLE
@@ -788,8 +761,7 @@ class SchoolSahyog extends BaseController
                 'User_Family_MonthlyIncome' =>
                 $this->request->getPost('income'),
 
-                'Student_Caste' =>
-                $this->request->getPost('caste'),
+                'Category_Id' => $categoryId,
 
                 'Enrollment_Date' =>
                 $this->request->getPost('enroll_date'),
@@ -803,22 +775,17 @@ class SchoolSahyog extends BaseController
                 'Remarks' =>
                 $this->request->getPost('remarks'),
 
-                'Rec_Last_Updated_On' =>
-                date('Y-m-d')
+                'Rec_Last_Updated_On' => date('Y-m-d')
             ]
         );
-
 
         //------------------------------------------------
         // UPDATE STUDENT PROGRAM TABLE
         //------------------------------------------------
 
-        $studentProgramModel =
-            new StudentProgramModel();
+        $studentProgramModel = new StudentProgramModel();
 
-
-        $studentProgram =
-            $studentProgramModel
+        $studentProgram = $studentProgramModel
             ->where('Student_Id', $studentId)
             ->where(
                 'Program_Id',
@@ -826,9 +793,7 @@ class SchoolSahyog extends BaseController
             )
             ->first();
 
-
         if ($studentProgram) {
-
             $studentProgramModel->update(
                 $studentProgram['Student_Program_Id'],
                 [
@@ -848,16 +813,13 @@ class SchoolSahyog extends BaseController
             );
         }
 
-
         //------------------------------------------------
         // COMMIT
         //------------------------------------------------
 
         $db->transComplete();
 
-
         if ($db->transStatus() === false) {
-
             return redirect()
                 ->back()
                 ->withInput()
@@ -867,7 +829,6 @@ class SchoolSahyog extends BaseController
                 );
         }
 
-
         return redirect()
             ->to('/students/school_sahyog')
             ->with(
@@ -875,7 +836,6 @@ class SchoolSahyog extends BaseController
                 'Student Updated Successfully'
             );
     }
-
 
     /**
      * Delete Student

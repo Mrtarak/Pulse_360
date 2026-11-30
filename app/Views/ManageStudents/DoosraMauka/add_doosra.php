@@ -265,17 +265,36 @@
 
                         <!-- CASTE -->
 
+                        <!-- CATEGORY -->
+
                         <div class="col-md-6 mb-3">
 
                           <label>
-                            Caste *
+                            Category *
                           </label>
 
-                          <input
-                            type="text"
+                          <select
                             class="form-control"
-                            name="caste"
+                            name="Category_Id"
                             required>
+
+                            <option value="">
+                              Select Category
+                            </option>
+
+                            <?php if (!empty($categories)): ?>
+
+                              <?php foreach ($categories as $category): ?>
+
+                                <option value="<?= esc($category['Category_Id']); ?>">
+                                  <?= esc($category['Category_Name']); ?>
+                                </option>
+
+                              <?php endforeach; ?>
+
+                            <?php endif; ?>
+
+                          </select>
 
                         </div>
 

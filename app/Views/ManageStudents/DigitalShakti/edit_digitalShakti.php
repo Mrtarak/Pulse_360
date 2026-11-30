@@ -172,41 +172,50 @@
                   <!-- Marital Status -->
                   <div class="col-md-4 mb-3">
                     <label>Marital Status</label>
-
-                    <select name="marital_status"
-                      class="form-control">
-
+                    <select name="marital_status" class="form-control">
                       <option value="">Select Marital Status</option>
 
                       <option value="Single"
-                        <?= ($student['Marital_Status'] ?? '') == 'Single' ? 'selected' : '' ?>>
+                        <?= (($student['Marital_Status'] ?? '') == 'Single') ? 'selected' : '' ?>>
                         Single
                       </option>
 
                       <option value="Married"
-                        <?= ($student['Marital_Status'] ?? '') == 'Married' ? 'selected' : '' ?>>
+                        <?= (($student['Marital_Status'] ?? '') == 'Married') ? 'selected' : '' ?>>
                         Married
                       </option>
 
                       <option value="Widow"
-                        <?= ($student['Marital_Status'] ?? '') == 'Widow' ? 'selected' : '' ?>>
+                        <?= (($student['Marital_Status'] ?? '') == 'Widow') ? 'selected' : '' ?>>
                         Widow
                       </option>
-
                     </select>
                   </div>
 
                   <!-- Caste -->
+                  <!-- Category -->
                   <div class="col-md-4 mb-3">
                     <label>
-                      Caste <span class="text-danger">*</span>
+                      Category <span class="text-danger">*</span>
                     </label>
 
-                    <input type="text"
-                      name="caste"
-                      class="form-control"
-                      value="<?= esc($student['Student_Caste']) ?>"
-                      required>
+                    <select name="Category_Id" class="form-control" required>
+                      <option value="">Select Category</option>
+
+                      <?php if (!empty($categories)): ?>
+                        <?php foreach ($categories as $category): ?>
+
+                          <option value="<?= esc($category['Category_Id']) ?>"
+                            <?= (($student['Category_Id'] ?? '') == $category['Category_Id']) ? 'selected' : '' ?>>
+
+                            <?= esc($category['Category_Name']) ?>
+
+                          </option>
+
+                        <?php endforeach; ?>
+                      <?php endif; ?>
+
+                    </select>
                   </div>
 
                   <!-- City -->

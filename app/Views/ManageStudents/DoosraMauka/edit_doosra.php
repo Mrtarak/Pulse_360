@@ -324,21 +324,38 @@
 
                         <!-- CASTE -->
 
+                        <!-- CATEGORY -->
+
+                        <!-- CATEGORY -->
+                        <!-- CATEGORY -->
                         <div class="col-md-6 mb-3">
+                          <label>Category *</label>
 
-                          <label>
-                            Caste *
-                          </label>
+                          <select class="form-control" name="Category_Id" required>
 
-                          <input
-                            type="text"
-                            class="form-control"
-                            name="caste"
-                            value="<?= esc($student['Student_Caste'] ?? '') ?>"
-                            required>
+                            <option value="">Select Category</option>
 
+                            <?php if (!empty($categories)): ?>
+
+                              <?php foreach ($categories as $category): ?>
+
+                                <option
+                                  value="<?= esc($category['Category_Id']) ?>"
+                                  <?= (
+                                    (string)($student['Saved_Category_Id'] ?? '') ===
+                                    (string)$category['Category_Id']
+                                  ) ? 'selected' : '' ?>>
+
+                                  <?= esc($category['Category_Name']) ?>
+
+                                </option>
+
+                              <?php endforeach; ?>
+
+                            <?php endif; ?>
+
+                          </select>
                         </div>
-
 
                         <!-- VILLAGE / CITY -->
 

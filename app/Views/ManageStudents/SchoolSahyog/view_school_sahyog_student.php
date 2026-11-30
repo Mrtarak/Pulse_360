@@ -151,6 +151,20 @@
 
                                                         </a>
 
+                                                        <div class="mt-3">
+
+                                                            <a
+                                                                href="<?= base_url('uploads/students/photos/' . $student['Photo_URL']) ?>"
+                                                                download="<?= esc($student['Photo_URL']) ?>"
+                                                                class="btn btn-primary btn-sm">
+
+                                                                <i class="mdi mdi-download me-1"></i>
+                                                                Download Student Photo
+
+                                                            </a>
+
+                                                        </div>
+
                                                     <?php else : ?>
 
                                                         <div class="text-muted py-5">
@@ -158,9 +172,7 @@
                                                             <i class="mdi mdi-image-off mdi-48px"></i>
 
                                                             <p class="mt-2 mb-0">
-
                                                                 No Student Photo Available
-
                                                             </p>
 
                                                         </div>
@@ -211,6 +223,20 @@
 
                                                         </a>
 
+                                                        <div class="mt-3">
+
+                                                            <a
+                                                                href="<?= base_url('uploads/students/aadhar/' . $student['Aadhar_Photo_URL']) ?>"
+                                                                download="<?= esc($student['Aadhar_Photo_URL']) ?>"
+                                                                class="btn btn-success btn-sm">
+
+                                                                <i class="mdi mdi-download me-1"></i>
+                                                                Download Aadhaar Photo
+
+                                                            </a>
+
+                                                        </div>
+
                                                     <?php else : ?>
 
                                                         <div class="text-muted py-5">
@@ -218,9 +244,7 @@
                                                             <i class="mdi mdi-image-off mdi-48px"></i>
 
                                                             <p class="mt-2 mb-0">
-
                                                                 No Aadhaar Photo Available
-
                                                             </p>
 
                                                         </div>
@@ -355,9 +379,9 @@
 
                                         <div class="col-md-6 mb-2">
 
-                                            <strong>Caste:</strong>
+                                            <strong>Category:</strong>
 
-                                            <?= esc($student['Student_Caste'] ?? '') ?>
+                                            <?= esc($student['Category_Name'] ?? 'Not Available') ?>
 
                                         </div>
 

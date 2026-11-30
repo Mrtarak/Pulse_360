@@ -191,20 +191,19 @@
                                             &$buildTree,
                                             $rights
                                         ) {
-
                                             $children = [];
 
                                             foreach ($rights as $right) {
 
+                                                $currentParentId = $right['Parent_Right_Id'] ?? '';
+
                                                 if (
-                                                    isset($right['Parent_Right_Id']) &&
-                                                    $right['Parent_Right_Id'] === $parentId
+                                                    (string) $currentParentId === (string) $parentId
                                                 ) {
 
-                                                    $right['children'] =
-                                                        $buildTree(
-                                                            $right['Right_Id']
-                                                        );
+                                                    $right['children'] = $buildTree(
+                                                        $right['Right_Id']
+                                                    );
 
                                                     $children[] = $right;
                                                 }

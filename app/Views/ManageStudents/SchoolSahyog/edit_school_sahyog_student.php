@@ -290,15 +290,37 @@
 
                                             <!-- Caste moved to Personal Info -->
 
+                                            <!-- Category -->
+
                                             <div class="col-md-4 mb-3">
 
-                                                <label>Caste</label>
+                                                <label>Category</label>
 
-                                                <input
-                                                    type="text"
+                                                <select
                                                     class="form-control"
-                                                    name="caste"
-                                                    value="<?= esc($student['Student_Caste'] ?? '') ?>">
+                                                    name="Category_Id">
+
+                                                    <option value="">Select Category</option>
+
+                                                    <?php if (!empty($categories)): ?>
+
+                                                        <?php foreach ($categories as $category): ?>
+
+                                                            <option
+                                                                value="<?= esc($category['Category_Id']) ?>"
+                                                                <?= (
+                                                                    ($student['Category_Id'] ?? '') == $category['Category_Id']
+                                                                ) ? 'selected' : '' ?>>
+
+                                                                <?= esc($category['Category_Name']) ?>
+
+                                                            </option>
+
+                                                        <?php endforeach; ?>
+
+                                                    <?php endif; ?>
+
+                                                </select>
 
                                             </div>
 

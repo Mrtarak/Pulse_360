@@ -6,8 +6,6 @@ use App\Controllers\BaseController;
 
 use App\Models\DigitalShaktiModel;
 use App\Models\StudentModel;
-use App\Models\ProgramModel;
-use App\Models\CenterModel;
 use App\Models\BatchModel;
 use App\Models\StudentProgramModel;
 
@@ -24,6 +22,20 @@ class DigitalShakti extends BaseController
         $this->studentModel = new StudentModel();
     }
 
+    /**
+     * ---------------------------------------------------------
+     * Get Active Student Categories
+     * ---------------------------------------------------------
+     */
+    private function getCategories()
+    {
+        return \Config\Database::connect()
+            ->table('student_category_m')
+            ->where('Category_Status', 'Active')
+            ->orderBy('Sort_Order', 'ASC')
+            ->get()
+            ->getResultArray();
+    }
 
     /**
      * ---------------------------------------------------------
@@ -39,7 +51,6 @@ class DigitalShakti extends BaseController
             $data
         );
     }
-
 
     /**
      * ---------------------------------------------------------
@@ -74,12 +85,14 @@ class DigitalShakti extends BaseController
             ->get()
             ->getResultArray();
 
+        // Active Categories
+        $data['categories'] = $this->getCategories();
+
         return view(
             'ManageStudents/DigitalShakti/add_digitalShakti',
             $data
         );
     }
-
 
     /**
      * ---------------------------------------------------------
@@ -92,7 +105,6 @@ class DigitalShakti extends BaseController
 
         $db->transStart();
 
-
         // -----------------------------------------------------
         // Generate IDs
         // -----------------------------------------------------
@@ -100,7 +112,6 @@ class DigitalShakti extends BaseController
         $studentId = 'STU' . date('YmdHis');
         $dsId      = 'DS' . date('YmdHis');
         $spId      = 'SP' . date('YmdHis');
-
 
         // -----------------------------------------------------
         // Upload Student Photo
@@ -115,7 +126,6 @@ class DigitalShakti extends BaseController
             $photo->isValid() &&
             !$photo->hasMoved()
         ) {
-
             $uploadPath = FCPATH . 'uploads/students/photos/';
 
             if (!is_dir($uploadPath)) {
@@ -130,7 +140,6 @@ class DigitalShakti extends BaseController
             );
         }
 
-
         // -----------------------------------------------------
         // Upload Aadhaar Photo
         // -----------------------------------------------------
@@ -144,7 +153,6 @@ class DigitalShakti extends BaseController
             $aadharPhoto->isValid() &&
             !$aadharPhoto->hasMoved()
         ) {
-
             $uploadPath = FCPATH . 'uploads/students/aadhar/';
 
             if (!is_dir($uploadPath)) {
@@ -158,7 +166,6 @@ class DigitalShakti extends BaseController
                 $aadharPhotoName
             );
         }
-
 
         // =====================================================
         // STUDENT TABLE
@@ -190,21 +197,16 @@ class DigitalShakti extends BaseController
             'Email_Id' =>
             $this->request->getPost('email'),
 
-
-            // -------------------------------------------------
             // Personal Details
-            // -------------------------------------------------
 
             'Marital_Status' =>
             $this->request->getPost('marital_status'),
 
-            'Student_Caste' =>
-            $this->request->getPost('caste'),
+            // Category replaces Caste
+            'Category_Id' =>
+            $this->request->getPost('Category_Id'),
 
-
-            // -------------------------------------------------
             // Address
-            // -------------------------------------------------
 
             'Village_City' =>
             $this->request->getPost('city'),
@@ -224,10 +226,7 @@ class DigitalShakti extends BaseController
             'Address' =>
             $this->request->getPost('address'),
 
-
-            // -------------------------------------------------
             // Documents
-            // -------------------------------------------------
 
             'Photo_URL' =>
             $photoName,
@@ -235,10 +234,7 @@ class DigitalShakti extends BaseController
             'Aadhar_Photo_URL' =>
             $aadharPhotoName,
 
-
-            // -------------------------------------------------
             // Education
-            // -------------------------------------------------
 
             'Enrollment_Date' =>
             $this->request->getPost('enroll_date'),
@@ -252,18 +248,12 @@ class DigitalShakti extends BaseController
             'Student_Status' =>
             $this->request->getPost('status'),
 
-
-            // -------------------------------------------------
             // Remarks
-            // -------------------------------------------------
 
             'Remarks' =>
             $this->request->getPost('remarks'),
 
-
-            // -------------------------------------------------
             // Guardian Details
-            // -------------------------------------------------
 
             'Fathers_Name' =>
             $this->request->getPost('father_name'),
@@ -280,10 +270,7 @@ class DigitalShakti extends BaseController
             'Father_Occupation' =>
             $this->request->getPost('father_occupation'),
 
-
-            // -------------------------------------------------
             // Mother Details
-            // -------------------------------------------------
 
             'Mothers_Name' =>
             $this->request->getPost('mother_name'),
@@ -297,10 +284,7 @@ class DigitalShakti extends BaseController
             'Mother_Occupation' =>
             $this->request->getPost('mother_occupation'),
 
-
-            // -------------------------------------------------
             // Family Details
-            // -------------------------------------------------
 
             'Family_Monthly_Income' =>
             $this->request->getPost('income'),
@@ -308,10 +292,7 @@ class DigitalShakti extends BaseController
             'Sibling_Number' =>
             $this->request->getPost('siblings'),
 
-
-            // -------------------------------------------------
             // Record Details
-            // -------------------------------------------------
 
             'Rec_Added_By' =>
             'Admin',
@@ -320,9 +301,7 @@ class DigitalShakti extends BaseController
             date('Y-m-d')
         ];
 
-
         $this->studentModel->insert($studentData);
-
 
         // =====================================================
         // DIGITAL SHAKTI TABLE
@@ -348,6 +327,8 @@ class DigitalShakti extends BaseController
             'DS_Status' =>
             $this->request->getPost('program_status'),
 
+            'Marital_Status' => $this->request->getPost('marital_status'),
+
             'Remarks' =>
             $this->request->getPost('remarks'),
 
@@ -358,9 +339,7 @@ class DigitalShakti extends BaseController
             date('Y-m-d')
         ];
 
-
         $this->digitalModel->insert($digitalData);
-
 
         // =====================================================
         // STUDENT PROGRAM TABLE
@@ -392,13 +371,11 @@ class DigitalShakti extends BaseController
             $this->request->getPost('program_status')
         ]);
 
-
         // =====================================================
         // Complete Transaction
         // =====================================================
 
         $db->transComplete();
-
 
         if ($db->transStatus() === false) {
 
@@ -411,7 +388,6 @@ class DigitalShakti extends BaseController
                 );
         }
 
-
         return redirect()
             ->to('/digitalshakti')
             ->with(
@@ -419,7 +395,6 @@ class DigitalShakti extends BaseController
                 'Student Added Successfully'
             );
     }
-
 
     /**
      * ---------------------------------------------------------
@@ -431,7 +406,6 @@ class DigitalShakti extends BaseController
         $data['student'] =
             $this->digitalModel->getStudentDetails($id);
 
-
         if (!$data['student']) {
 
             return redirect()
@@ -442,13 +416,11 @@ class DigitalShakti extends BaseController
                 );
         }
 
-
         return view(
             'ManageStudents/DigitalShakti/view_digitalShakti',
             $data
         );
     }
-
 
     /**
      * ---------------------------------------------------------
@@ -460,7 +432,6 @@ class DigitalShakti extends BaseController
         $data['student'] =
             $this->digitalModel->getStudentDetails($id);
 
-
         if (!$data['student']) {
 
             return redirect()
@@ -471,10 +442,7 @@ class DigitalShakti extends BaseController
                 );
         }
 
-
-        $centerModel = new CenterModel();
-        $batchModel  = new BatchModel();
-
+        $batchModel = new BatchModel();
 
         // -----------------------------------------------------
         // Active Digital Shakti Batches
@@ -490,7 +458,6 @@ class DigitalShakti extends BaseController
                 'Active'
             )
             ->findAll();
-
 
         // -----------------------------------------------------
         // Digital Shakti Centers
@@ -515,13 +482,14 @@ class DigitalShakti extends BaseController
             ->get()
             ->getResultArray();
 
+        // Active Categories
+        $data['categories'] = $this->getCategories();
 
         return view(
             'ManageStudents/DigitalShakti/edit_digitalShakti',
             $data
         );
     }
-
 
     /**
      * ---------------------------------------------------------
@@ -541,7 +509,6 @@ class DigitalShakti extends BaseController
             )
             ->first();
 
-
         if (!$student) {
 
             return redirect()
@@ -552,15 +519,11 @@ class DigitalShakti extends BaseController
                 );
         }
 
-
-        $studentId =
-            $student['Student_Id'];
-
+        $studentId = $student['Student_Id'];
 
         $db = \Config\Database::connect();
 
         $db->transStart();
-
 
         // =====================================================
         // EXISTING STUDENT DATA
@@ -572,7 +535,6 @@ class DigitalShakti extends BaseController
                 $studentId
             )
             ->first();
-
 
         if (!$studentData) {
 
@@ -586,7 +548,6 @@ class DigitalShakti extends BaseController
                 );
         }
 
-
         // =====================================================
         // FILE PATHS
         // =====================================================
@@ -597,7 +558,6 @@ class DigitalShakti extends BaseController
         $uploadPathAadhar =
             FCPATH . 'uploads/students/aadhar/';
 
-
         // Existing file names
         $studentPhotoName =
             $studentData['Photo_URL'] ?? null;
@@ -605,14 +565,12 @@ class DigitalShakti extends BaseController
         $aadharPhotoName =
             $studentData['Aadhar_Photo_URL'] ?? null;
 
-
         // =====================================================
         // UPDATE STUDENT PHOTO
         // =====================================================
 
         $studentPhoto =
             $this->request->getFile('student_photo');
-
 
         if (
             $studentPhoto &&
@@ -629,16 +587,13 @@ class DigitalShakti extends BaseController
                 );
             }
 
-
             $newStudentPhoto =
                 $studentPhoto->getRandomName();
-
 
             $studentPhoto->move(
                 $uploadPathPhoto,
                 $newStudentPhoto
             );
-
 
             // Delete old photo
             if (
@@ -647,17 +602,13 @@ class DigitalShakti extends BaseController
                     $uploadPathPhoto . $studentPhotoName
                 )
             ) {
-
                 unlink(
                     $uploadPathPhoto . $studentPhotoName
                 );
             }
 
-
-            $studentPhotoName =
-                $newStudentPhoto;
+            $studentPhotoName = $newStudentPhoto;
         }
-
 
         // =====================================================
         // UPDATE AADHAAR PHOTO
@@ -665,7 +616,6 @@ class DigitalShakti extends BaseController
 
         $aadharPhoto =
             $this->request->getFile('aadhar_photo');
-
 
         if (
             $aadharPhoto &&
@@ -682,16 +632,13 @@ class DigitalShakti extends BaseController
                 );
             }
 
-
             $newAadharPhoto =
                 $aadharPhoto->getRandomName();
-
 
             $aadharPhoto->move(
                 $uploadPathAadhar,
                 $newAadharPhoto
             );
-
 
             // Delete old Aadhaar photo
             if (
@@ -700,17 +647,13 @@ class DigitalShakti extends BaseController
                     $uploadPathAadhar . $aadharPhotoName
                 )
             ) {
-
                 unlink(
                     $uploadPathAadhar . $aadharPhotoName
                 );
             }
 
-
-            $aadharPhotoName =
-                $newAadharPhoto;
+            $aadharPhotoName = $newAadharPhoto;
         }
-
 
         // =====================================================
         // UPDATE STUDENT TABLE
@@ -718,9 +661,7 @@ class DigitalShakti extends BaseController
 
         $studentUpdateData = [
 
-            // -------------------------------------------------
             // Personal
-            // -------------------------------------------------
 
             'First_Name' =>
             $this->request->getPost('first_name'),
@@ -746,13 +687,11 @@ class DigitalShakti extends BaseController
             'Marital_Status' =>
             $this->request->getPost('marital_status'),
 
-            'Student_Caste' =>
-            $this->request->getPost('caste'),
+            // Category replaces Caste
+            'Category_Id' =>
+            $this->request->getPost('Category_Id'),
 
-
-            // -------------------------------------------------
             // Address
-            // -------------------------------------------------
 
             'Village_City' =>
             $this->request->getPost('city'),
@@ -772,10 +711,7 @@ class DigitalShakti extends BaseController
             'Address' =>
             $this->request->getPost('address'),
 
-
-            // -------------------------------------------------
             // Documents
-            // -------------------------------------------------
 
             'Photo_URL' =>
             $studentPhotoName,
@@ -783,10 +719,7 @@ class DigitalShakti extends BaseController
             'Aadhar_Photo_URL' =>
             $aadharPhotoName,
 
-
-            // -------------------------------------------------
             // Education
-            // -------------------------------------------------
 
             'Current_Education_level' =>
             $this->request->getPost('current_edu'),
@@ -797,18 +730,12 @@ class DigitalShakti extends BaseController
             'Student_Status' =>
             $this->request->getPost('status'),
 
-
-            // -------------------------------------------------
             // Remarks
-            // -------------------------------------------------
 
             'Remarks' =>
             $this->request->getPost('remarks'),
 
-
-            // -------------------------------------------------
             // Guardian
-            // -------------------------------------------------
 
             'Fathers_Name' =>
             $this->request->getPost('father_name'),
@@ -825,10 +752,7 @@ class DigitalShakti extends BaseController
             'Father_Occupation' =>
             $this->request->getPost('father_occupation'),
 
-
-            // -------------------------------------------------
             // Mother
-            // -------------------------------------------------
 
             'Mothers_Name' =>
             $this->request->getPost('mother_name'),
@@ -842,18 +766,22 @@ class DigitalShakti extends BaseController
             'Mother_Occupation' =>
             $this->request->getPost('mother_occupation'),
 
-
-            // -------------------------------------------------
             // Family
-            // -------------------------------------------------
 
             'Family_Monthly_Income' =>
             $this->request->getPost('income'),
 
             'Sibling_Number' =>
-            $this->request->getPost('siblings')
-        ];
+            $this->request->getPost('siblings'),
 
+            // Record Update Details
+
+            'Rec_Updated_By' =>
+            'Admin',
+
+            'Rec_Last_Updated_On' =>
+            date('Y-m-d')
+        ];
 
         $this->studentModel
             ->where(
@@ -862,7 +790,6 @@ class DigitalShakti extends BaseController
             )
             ->set($studentUpdateData)
             ->update();
-
 
         // =====================================================
         // UPDATE DIGITAL SHAKTI TABLE
@@ -887,12 +814,19 @@ class DigitalShakti extends BaseController
                 'DS_Status' =>
                 $this->request->getPost('program_status'),
 
+                'Marital_Status' => $this->request->getPost('marital_status'),
+
                 'Remarks' =>
-                $this->request->getPost('remarks')
+                $this->request->getPost('remarks'),
+
+                'Rec_Updated_By' =>
+                'Admin',
+
+                'Rec_Last_Updated_On' =>
+                date('Y-m-d')
 
             ])
             ->update();
-
 
         // =====================================================
         // UPDATE STUDENT PROGRAM TABLE
@@ -900,7 +834,6 @@ class DigitalShakti extends BaseController
 
         $studentProgramModel =
             new StudentProgramModel();
-
 
         $studentProgramModel
             ->where(
@@ -928,13 +861,11 @@ class DigitalShakti extends BaseController
             ])
             ->update();
 
-
         // =====================================================
         // COMPLETE TRANSACTION
         // =====================================================
 
         $db->transComplete();
-
 
         if ($db->transStatus() === false) {
 
@@ -947,7 +878,6 @@ class DigitalShakti extends BaseController
                 );
         }
 
-
         return redirect()
             ->to('/digitalshakti')
             ->with(
@@ -955,7 +885,6 @@ class DigitalShakti extends BaseController
                 'Student Updated Successfully'
             );
     }
-
 
     /**
      * ---------------------------------------------------------
@@ -971,7 +900,6 @@ class DigitalShakti extends BaseController
             )
             ->first();
 
-
         if (!$student) {
 
             return redirect()
@@ -982,10 +910,7 @@ class DigitalShakti extends BaseController
                 );
         }
 
-
-        $studentId =
-            $student['Student_Id'];
-
+        $studentId = $student['Student_Id'];
 
         // -----------------------------------------------------
         // Get Student Information
@@ -998,7 +923,6 @@ class DigitalShakti extends BaseController
             )
             ->first();
 
-
         if ($studentInfo) {
 
             // Delete Student Photo
@@ -1010,14 +934,12 @@ class DigitalShakti extends BaseController
                         $studentInfo['Photo_URL']
                 )
             ) {
-
                 unlink(
                     FCPATH .
                         'uploads/students/photos/' .
                         $studentInfo['Photo_URL']
                 );
             }
-
 
             // Delete Aadhaar Photo
             if (
@@ -1028,7 +950,6 @@ class DigitalShakti extends BaseController
                         $studentInfo['Aadhar_Photo_URL']
                 )
             ) {
-
                 unlink(
                     FCPATH .
                         'uploads/students/aadhar/' .
@@ -1036,7 +957,6 @@ class DigitalShakti extends BaseController
                 );
             }
         }
-
 
         // -----------------------------------------------------
         // Delete Digital Shakti Record
@@ -1049,14 +969,12 @@ class DigitalShakti extends BaseController
             )
             ->delete();
 
-
         // -----------------------------------------------------
         // Delete Student Program Record
         // -----------------------------------------------------
 
         $studentProgramModel =
             new StudentProgramModel();
-
 
         $studentProgramModel
             ->where(
@@ -1069,7 +987,6 @@ class DigitalShakti extends BaseController
             )
             ->delete();
 
-
         // -----------------------------------------------------
         // Delete Student Record
         // -----------------------------------------------------
@@ -1080,7 +997,6 @@ class DigitalShakti extends BaseController
                 $studentId
             )
             ->delete();
-
 
         return redirect()
             ->to('/digitalshakti')

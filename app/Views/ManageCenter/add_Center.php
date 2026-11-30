@@ -22,26 +22,38 @@
                     <input type="text" name="Center_Name" class="form-control" value="<?= old('Center_Name') ?>" placeholder="Enter Center Name">
                   </div>
                   <div class="col-md-6 form-group">
-                    <label>Select Programs</label>
+                    <label class="mb-3">Select Programs</label>
 
-                    <select class="form-control"
-                      name="Program_Id[]"
-                      multiple
-                      size="5"
-                      style="height:200px !important;">
+                    <div class="border rounded p-3"
+                      style="max-height:250px; overflow-y:auto;">
 
                       <?php foreach ($programs as $program): ?>
 
-                        <option value="<?= $program['Program_Id']; ?>">
-                          <?= $program['Program_Name']; ?>
-                        </option>
+                        <div class="d-flex align-items-center mb-3"
+                          style="gap:10px;">
+
+                          <input
+                            type="checkbox"
+                            name="Program_Id[]"
+                            value="<?= esc($program['Program_Id']); ?>"
+                            id="program_<?= esc($program['Program_Id']); ?>"
+                            style="width:18px;height:18px;margin:0;flex-shrink:0;"
+                            <?= in_array($program['Program_Id'], old('Program_Id', []) ?? []) ? 'checked' : ''; ?>>
+
+                          <label
+                            for="program_<?= esc($program['Program_Id']); ?>"
+                            style="margin:0;cursor:pointer;">
+                            <?= esc($program['Program_Name']); ?>
+                          </label>
+
+                        </div>
 
                       <?php endforeach; ?>
 
-                    </select>
+                    </div>
 
                     <small class="text-muted">
-                      Hold CTRL key to select multiple programs
+                      Select one or more programs for this center.
                     </small>
                   </div>
 

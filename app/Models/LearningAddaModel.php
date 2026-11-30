@@ -15,7 +15,6 @@ class LearningAddaModel extends Model
     protected $useAutoIncrement = false;
 
     protected $allowedFields = [
-
         'LA_Stu_Id',
         'Student_Id',
         'Program_Id',
@@ -24,22 +23,17 @@ class LearningAddaModel extends Model
         'Batch_Id',
         'Attendance_Id',
         'Fees_Id',
-
         'Student_Class',
         'School_Name',
         'School_Type',
         'School_Medium',
-
         'User_Siblings',
         'User_Family_MonthlyIncome',
-        'Student_Caste',
-
+        'Category_Id',
         'Enrollment_Date',
         'Completion_Date',
-
         'LA_Status',
         'Remarks',
-
         'Rec_Added_By',
         'Rec_Added_On',
         'Rec_Updated_By',
@@ -47,124 +41,83 @@ class LearningAddaModel extends Model
     ];
 
     /**
-     * Learning Adda Student List
+     * Get All Learning Adda Students
      */
     public function getLearningAddaStudents()
     {
         return $this->db->table('learning_adda_stu la')
-
-            ->select("
+            ->select('
                 la.*,
-
                 s.First_Name,
                 s.Last_Name,
                 s.Gender,
                 s.Phone_No,
                 s.Email_Id,
-
+                scm.Category_Name,
                 p.Program_Name,
-
                 c.Center_Name,
                 b.Batch_Name
-            ")
-
+            ')
+            ->join('student s', 's.Student_Id = la.Student_Id', 'left')
             ->join(
-                'program_m p',
-                'p.Program_Id = la.Program_Id',
-                'left'
+                'student_category_m scm',
+                'scm.Category_Id COLLATE utf8mb4_unicode_ci =
+                 COALESCE(s.Category_Id, la.Category_Id) COLLATE utf8mb4_unicode_ci',
+                'left',
+                false
             )
-
-            ->join(
-                'student s',
-                's.Student_Id = la.Student_Id',
-                'left'
-            )
-
-            ->join(
-                'center_m c',
-                'c.Center_Id = la.Center_Id',
-                'left'
-            )
-
-            ->join(
-                'batch_m b',
-                'b.Batch_Id = la.Batch_Id',
-                'left'
-            )
-
-            ->orderBy('s.First_Name', 'ASC')
-
+            ->join('program_m p', 'p.Program_Id = la.Program_Id', 'left')
+            ->join('center_m c', 'c.Center_Id = la.Center_Id', 'left')
+            ->join('batch_m b', 'b.Batch_Id = la.Batch_Id', 'left')
             ->get()
-
             ->getResultArray();
     }
 
     /**
-     * Single Student Details
+     * Get Individual Learning Adda Student Details
      */
     public function getStudentDetails($id)
     {
         return $this->db->table('learning_adda_stu la')
-
-            ->select("
+            ->select('
                 la.*,
-
                 s.*,
-
+                scm.Category_Name AS Category_Name,
                 p.Program_Name,
-
                 c.Center_Name,
                 b.Batch_Name
-            ")
-
+            ')
+            ->join('student s', 's.Student_Id = la.Student_Id', 'left')
             ->join(
-                'program_m p',
-                'p.Program_Id = la.Program_Id',
-                'left'
+                'student_category_m scm',
+                'scm.Category_Id COLLATE utf8mb4_unicode_ci =
+                 COALESCE(s.Category_Id, la.Category_Id) COLLATE utf8mb4_unicode_ci',
+                'left',
+                false
             )
-
-            ->join(
-                'student s',
-                's.Student_Id = la.Student_Id',
-                'left'
-            )
-
-            ->join(
-                'center_m c',
-                'c.Center_Id = la.Center_Id',
-                'left'
-            )
-
-            ->join(
-                'batch_m b',
-                'b.Batch_Id = la.Batch_Id',
-                'left'
-            )
-
+            ->join('program_m p', 'p.Program_Id = la.Program_Id', 'left')
+            ->join('center_m c', 'c.Center_Id = la.Center_Id', 'left')
+            ->join('batch_m b', 'b.Batch_Id = la.Batch_Id', 'left')
             ->where('la.LA_Stu_Id', $id)
-
             ->get()
-
             ->getRowArray();
     }
 
     /**
-     * Generate Learning Adda ID
-     * Example:
-     * LA1000
-     * LA1001
-     * LA1002
+     * Generate Learning Adda Student ID
      */
     public function generateId()
     {
-        $last = $this->orderBy('LA_Stu_Id', 'DESC')->first();
+        $lastRecord = $this->orderBy('LA_Stu_Id', 'DESC')
+            ->first();
 
-        if (!$last) {
-            return 'LA1000';
+        if ($lastRecord) {
+            $lastNumber = (int) substr($lastRecord['LA_Stu_Id'], 2);
+            $newNumber = $lastNumber + 1;
+        } else {
+            $newNumber = 1000;
         }
 
-        $number = (int) substr($last['LA_Stu_Id'], 2);
-
-        return 'LA' . ($number + 1);
+        return 'LA' . $newNumber;
     }
 }

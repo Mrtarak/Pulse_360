@@ -29,6 +29,21 @@ class LearningAdda extends BaseController
     }
 
     /**
+     * Get Active Student Categories
+     */
+    private function getActiveCategories()
+    {
+        return \Config\Database::connect()
+            ->table('student_category_m')
+            ->select('Category_Id, Category_Name')
+            ->where('Category_Status', 'Active')
+            ->orderBy('Sort_Order', 'ASC')
+            ->orderBy('Category_Name', 'ASC')
+            ->get()
+            ->getResultArray();
+    }
+
+    /**
      * List All Learning Adda Students
      */
     public function index()
@@ -40,8 +55,6 @@ class LearningAdda extends BaseController
             $data
         );
     }
-
-
 
     public function view($id)
     {
@@ -59,7 +72,6 @@ class LearningAdda extends BaseController
         );
     }
 
-
     /**
      * Add Page
      */
@@ -67,6 +79,8 @@ class LearningAdda extends BaseController
     {
         $centerModel = new CenterModel();
         $batchModel  = new BatchModel();
+
+        $data['categories'] = $this->getActiveCategories();
 
         $data['batches'] = $batchModel
             ->where('Program_Id', \Config\CorePrograms::LEARNING_ADDA)
@@ -83,13 +97,11 @@ class LearningAdda extends BaseController
         );
 
         if (!empty($centerIds)) {
-
             $data['centers'] = $centerModel
                 ->whereIn('Center_Id', $centerIds)
                 ->where('Center_Status', 'Active')
                 ->findAll();
         } else {
-
             $data['centers'] = [];
         }
 
@@ -102,8 +114,6 @@ class LearningAdda extends BaseController
     /**
      * Store New Record
      */
-
-
     public function store()
     {
         $db = \Config\Database::connect();
@@ -118,6 +128,7 @@ class LearningAdda extends BaseController
         $laId      = 'LA' . date('YmdHis');
         $spId      = 'SP' . date('YmdHis');
 
+        $categoryId = $this->request->getPost('Category_Id');
 
         $validation = \Config\Services::validation();
 
@@ -136,7 +147,6 @@ class LearningAdda extends BaseController
                 ->with('error', implode('<br>', $validation->getErrors()));
         }
 
-
         //-------------------------------------
         // Upload Student Photo
         //-------------------------------------
@@ -146,12 +156,10 @@ class LearningAdda extends BaseController
         $photo = $this->request->getFile('photo');
 
         if ($photo && $photo->isValid() && !$photo->hasMoved()) {
-
             $photoName = $photo->getRandomName();
 
             $photo->move(FCPATH . 'uploads/students/photos', $photoName);
         }
-
 
         //-------------------------------------
         // Upload Aadhar Photo
@@ -162,7 +170,6 @@ class LearningAdda extends BaseController
         $aadharPhoto = $this->request->getFile('aadhar_photo');
 
         if ($aadharPhoto && $aadharPhoto->isValid() && !$aadharPhoto->hasMoved()) {
-
             $aadharPhotoName = $aadharPhoto->getRandomName();
 
             $aadharPhoto->move(FCPATH . 'uploads/students/aadhar', $aadharPhotoName);
@@ -173,7 +180,6 @@ class LearningAdda extends BaseController
         //-------------------------------------
 
         $studentData = [
-
             'Student_Id' => $studentId,
 
             'First_Name' => $this->request->getPost('first_name'),
@@ -196,52 +202,33 @@ class LearningAdda extends BaseController
             'Address'     => $this->request->getPost('address'),
 
             'Photo_URL' => $photoName,
-
             'Aadhar_Photo_URL' => $aadharPhotoName,
 
-            'Enrollment_Date' =>
-            $this->request->getPost('enroll_date'),
+            'Enrollment_Date' => $this->request->getPost('enroll_date'),
 
-            'Student_Caste' =>
-            $this->request->getPost('caste'),
+            // New category field
+            'Category_Id' => $categoryId,
 
-            'Guardian_Relation' =>
-            $this->request->getPost('Guardian_Relation'),
-            'Student_Status' =>
-            $this->request->getPost('status'),
+            // Legacy column is NOT NULL in the current database
+            'Student_Caste' => '',
 
-            'Remarks' =>
-            $this->request->getPost('remarks'),
+            'Guardian_Relation' => $this->request->getPost('Guardian_Relation'),
+            'Student_Status' => $this->request->getPost('status'),
 
-            'Fathers_Name' =>
-            $this->request->getPost('father_name'),
+            'Remarks' => $this->request->getPost('remarks'),
 
-            'Father_Contact_Number' =>
-            $this->request->getPost('father_contact'),
+            'Fathers_Name' => $this->request->getPost('father_name'),
+            'Father_Contact_Number' => $this->request->getPost('father_contact'),
+            'Father_Email_ID' => $this->request->getPost('father_email'),
+            'Father_Occupation' => $this->request->getPost('father_occupation'),
 
-            'Father_Email_ID' =>
-            $this->request->getPost('father_email'),
+            'Mothers_Name' => $this->request->getPost('mother_name'),
+            'Mother_Contact_Number' => $this->request->getPost('mother_contact'),
+            'Mother_Email_ID' => $this->request->getPost('mother_email'),
+            'Mother_Occupation' => $this->request->getPost('mother_occupation'),
 
-            'Father_Occupation' =>
-            $this->request->getPost('father_occupation'),
-
-            'Mothers_Name' =>
-            $this->request->getPost('mother_name'),
-
-            'Mother_Contact_Number' =>
-            $this->request->getPost('mother_contact'),
-
-            'Mother_Email_ID' =>
-            $this->request->getPost('mother_email'),
-
-            'Mother_Occupation' =>
-            $this->request->getPost('mother_occupation'),
-
-            'Family_Monthly_Income' =>
-            $this->request->getPost('income'),
-
-            'Sibling_Number' =>
-            $this->request->getPost('siblings'),
+            'Family_Monthly_Income' => $this->request->getPost('income'),
+            'Sibling_Number' => $this->request->getPost('siblings'),
 
             'Rec_Added_By' => 'Admin',
             'Rec_Added_On' => date('Y-m-d')
@@ -249,61 +236,38 @@ class LearningAdda extends BaseController
 
         $this->studentModel->insert($studentData);
 
-
         //-------------------------------------
         // LEARNING ADDA TABLE
         //-------------------------------------
 
         $this->learningModel->insert([
-
             'LA_Stu_Id' => $laId,
-
             'Student_Id' => $studentId,
 
             'Program_Id' => \Config\CorePrograms::LEARNING_ADDA,
 
             'Center_Id' => $this->request->getPost('center_id'),
-
             'Batch_Id' => $this->request->getPost('batch_id'),
 
-            'Student_Class' =>
-            $this->request->getPost('student_class'),
+            'Student_Class' => $this->request->getPost('student_class'),
+            'School_Name' => $this->request->getPost('school_name'),
+            'School_Type' => $this->request->getPost('school_type'),
+            'School_Medium' => $this->request->getPost('school_medium'),
 
-            'School_Name' =>
-            $this->request->getPost('school_name'),
+            'User_Siblings' => $this->request->getPost('siblings'),
+            'User_Family_MonthlyIncome' => $this->request->getPost('income'),
 
-            'School_Type' =>
-            $this->request->getPost('school_type'),
+            // New category field
+            'Category_Id' => $categoryId,
 
-            'School_Medium' =>
-            $this->request->getPost('school_medium'),
-
-            'User_Siblings' =>
-            $this->request->getPost('siblings'),
-
-            'User_Family_MonthlyIncome' =>
-            $this->request->getPost('income'),
-
-            'Student_Caste' =>
-            $this->request->getPost('caste'),
-
-            'Enrollment_Date' =>
-            $this->request->getPost('enroll_date'),
-
-            'Completion_Date' =>
-            $this->request->getPost('prog_till'),
-
-            'LA_Status' =>
-            $this->request->getPost('program_status'),
-
-            'Remarks' =>
-            $this->request->getPost('remarks'),
+            'Enrollment_Date' => $this->request->getPost('enroll_date'),
+            'Completion_Date' => $this->request->getPost('prog_till'),
+            'LA_Status' => $this->request->getPost('program_status'),
+            'Remarks' => $this->request->getPost('remarks'),
 
             'Rec_Added_By' => null,
             'Rec_Added_On' => date('Y-m-d')
         ]);
-
-
 
         //-------------------------------------
         // STUDENT PROGRAM TABLE
@@ -312,24 +276,15 @@ class LearningAdda extends BaseController
         $studentProgramModel = new \App\Models\StudentProgramModel();
 
         $studentProgramModel->insert([
-
             'Student_Program_Id' => $spId,
-
             'Student_Id' => $studentId,
-
             'Program_Id' => \Config\CorePrograms::LEARNING_ADDA,
 
-            'Center_Id' =>
-            $this->request->getPost('center_id'),
+            'Center_Id' => $this->request->getPost('center_id'),
+            'Batch_Id' => $this->request->getPost('batch_id'),
 
-            'Batch_Id' =>
-            $this->request->getPost('batch_id'),
-
-            'Enrollment_Date' =>
-            $this->request->getPost('enroll_date'),
-
-            'Student_Status' =>
-            $this->request->getPost('program_status')
+            'Enrollment_Date' => $this->request->getPost('enroll_date'),
+            'Student_Status' => $this->request->getPost('program_status')
         ]);
 
         //-------------------------------------
@@ -339,7 +294,6 @@ class LearningAdda extends BaseController
         $db->transComplete();
 
         if ($db->transStatus() === false) {
-
             return redirect()->back()
                 ->withInput()
                 ->with('error', 'Failed to save student');
@@ -350,13 +304,21 @@ class LearningAdda extends BaseController
             ->with('success', 'Learning Adda Student Added Successfully');
     }
 
-
     /**
      * Edit Student
      */
     public function edit($id)
     {
         $data['student'] = $this->learningModel->getStudentDetails($id);
+
+        if (!$data['student']) {
+            return redirect()
+                ->to('/students/learning_adda')
+                ->with('error', 'Student not found');
+        }
+
+        // Load categories for the Edit form
+        $data['categories'] = $this->getActiveCategories();
 
         $data['centers'] = $this->centerModel
             ->where('Center_Status', 'Active')
@@ -371,6 +333,7 @@ class LearningAdda extends BaseController
             $data
         );
     }
+
     /**
      * Update Student
      */
@@ -387,7 +350,6 @@ class LearningAdda extends BaseController
         $laStudent = $this->learningModel->find($id);
 
         if (!$laStudent) {
-
             return redirect()
                 ->back()
                 ->with('error', 'Student not found');
@@ -395,12 +357,12 @@ class LearningAdda extends BaseController
 
         $studentId = $laStudent['Student_Id'];
 
-
         $currentStudent = $this->studentModel->find($studentId);
 
         $photoName = $currentStudent['Photo_URL'];
         $aadharPhotoName = $currentStudent['Aadhar_Photo_URL'];
 
+        $categoryId = $this->request->getPost('Category_Id');
 
         //-------------------------------------
         // Update Student Photo
@@ -409,10 +371,8 @@ class LearningAdda extends BaseController
         $photo = $this->request->getFile('photo');
 
         if ($photo && $photo->isValid() && !$photo->hasMoved()) {
-
             // Delete old photo
             if (!empty($photoName)) {
-
                 $oldPhoto = FCPATH . 'uploads/students/photos/' . $photoName;
 
                 if (file_exists($oldPhoto)) {
@@ -429,7 +389,6 @@ class LearningAdda extends BaseController
             );
         }
 
-
         //-------------------------------------
         // Update Aadhar Photo
         //-------------------------------------
@@ -437,10 +396,8 @@ class LearningAdda extends BaseController
         $aadharPhoto = $this->request->getFile('aadhar_photo');
 
         if ($aadharPhoto && $aadharPhoto->isValid() && !$aadharPhoto->hasMoved()) {
-
             // Delete old photo
             if (!empty($aadharPhotoName)) {
-
                 $oldAadhar = FCPATH . 'uploads/students/aadhar/' . $aadharPhotoName;
 
                 if (file_exists($oldAadhar)) {
@@ -462,78 +419,41 @@ class LearningAdda extends BaseController
         //------------------------------------------------
 
         $this->studentModel->update($studentId, [
-
             'First_Name' => $this->request->getPost('first_name'),
-
             'Last_Name' => $this->request->getPost('last_name'),
-
             'Gender' => $this->request->getPost('gender'),
-
             'DOB' => $this->request->getPost('dob'),
-
             'Aadhar_No' => $this->request->getPost('aadhar_no'),
-
             'Phone_No' => $this->request->getPost('phone'),
-
             'Email_Id' => $this->request->getPost('email'),
-
             'Village_City' => $this->request->getPost('city'),
-
             'District' => $this->request->getPost('district'),
-
             'State' => $this->request->getPost('state'),
-
             'Pincode' => $this->request->getPost('pincode'),
-
             'Nationality' => $this->request->getPost('nationality'),
-
             'Address' => $this->request->getPost('address'),
-
             'Photo_URL' => $photoName,
-
             'Aadhar_Photo_URL' => $aadharPhotoName,
 
-            'Student_Caste' =>
-            $this->request->getPost('caste'),
+            // Update category
+            'Category_Id' => $categoryId,
 
-            'Guardian_Relation' =>
-            $this->request->getPost('Guardian_Relation'),
-            
-            'Student_Status' =>
-            $this->request->getPost('status'),
+            'Guardian_Relation' => $this->request->getPost('Guardian_Relation'),
+            'Student_Status' => $this->request->getPost('status'),
+            'Remarks' => $this->request->getPost('remarks'),
 
-            'Remarks' =>
-            $this->request->getPost('remarks'),
+            'Fathers_Name' => $this->request->getPost('father_name'),
+            'Father_Contact_Number' => $this->request->getPost('father_contact'),
+            'Father_Email_ID' => $this->request->getPost('father_email'),
+            'Father_Occupation' => $this->request->getPost('father_occupation'),
 
-            'Fathers_Name' =>
-            $this->request->getPost('father_name'),
+            'Mothers_Name' => $this->request->getPost('mother_name'),
+            'Mother_Contact_Number' => $this->request->getPost('mother_contact'),
+            'Mother_Email_ID' => $this->request->getPost('mother_email'),
+            'Mother_Occupation' => $this->request->getPost('mother_occupation'),
 
-            'Father_Contact_Number' =>
-            $this->request->getPost('father_contact'),
-
-            'Father_Email_ID' =>
-            $this->request->getPost('father_email'),
-
-            'Father_Occupation' =>
-            $this->request->getPost('father_occupation'),
-
-            'Mothers_Name' =>
-            $this->request->getPost('mother_name'),
-
-            'Mother_Contact_Number' =>
-            $this->request->getPost('mother_contact'),
-
-            'Mother_Email_ID' =>
-            $this->request->getPost('mother_email'),
-
-            'Mother_Occupation' =>
-            $this->request->getPost('mother_occupation'),
-
-            'Family_Monthly_Income' =>
-            $this->request->getPost('income'),
-
-            'Sibling_Number' =>
-            $this->request->getPost('siblings'),
+            'Family_Monthly_Income' => $this->request->getPost('income'),
+            'Sibling_Number' => $this->request->getPost('siblings'),
 
             'Rec_Last_Updated_On' => date('Y-m-d')
         ]);
@@ -543,45 +463,24 @@ class LearningAdda extends BaseController
         //------------------------------------------------
 
         $this->learningModel->update($id, [
+            'Center_Id' => $this->request->getPost('center_id'),
+            'Batch_Id' => $this->request->getPost('batch_id'),
 
-            'Center_Id' =>
-            $this->request->getPost('center_id'),
+            'Student_Class' => $this->request->getPost('student_class'),
+            'School_Name' => $this->request->getPost('school_name'),
+            'School_Type' => $this->request->getPost('school_type'),
+            'School_Medium' => $this->request->getPost('school_medium'),
 
-            'Batch_Id' =>
-            $this->request->getPost('batch_id'),
+            'User_Siblings' => $this->request->getPost('siblings'),
+            'User_Family_MonthlyIncome' => $this->request->getPost('income'),
 
-            'Student_Class' =>
-            $this->request->getPost('student_class'),
+            // Update category
+            'Category_Id' => $categoryId,
 
-            'School_Name' =>
-            $this->request->getPost('school_name'),
-
-            'School_Type' =>
-            $this->request->getPost('school_type'),
-
-            'School_Medium' =>
-            $this->request->getPost('school_medium'),
-
-            'User_Siblings' =>
-            $this->request->getPost('siblings'),
-
-            'User_Family_MonthlyIncome' =>
-            $this->request->getPost('income'),
-
-            'Student_Caste' =>
-            $this->request->getPost('caste'),
-
-            'Enrollment_Date' =>
-            $this->request->getPost('enroll_date'),
-
-            'Completion_Date' =>
-            $this->request->getPost('prog_till'),
-
-            'LA_Status' =>
-            $this->request->getPost('program_status'),
-
-            'Remarks' =>
-            $this->request->getPost('remarks'),
+            'Enrollment_Date' => $this->request->getPost('enroll_date'),
+            'Completion_Date' => $this->request->getPost('prog_till'),
+            'LA_Status' => $this->request->getPost('program_status'),
+            'Remarks' => $this->request->getPost('remarks'),
 
             'Rec_Last_Updated_On' => date('Y-m-d')
         ]);
@@ -593,7 +492,6 @@ class LearningAdda extends BaseController
         $db->transComplete();
 
         if ($db->transStatus() === false) {
-
             return redirect()
                 ->back()
                 ->withInput()

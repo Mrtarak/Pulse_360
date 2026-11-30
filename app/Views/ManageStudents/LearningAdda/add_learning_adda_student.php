@@ -197,13 +197,22 @@
                           required>
                       </div>
 
+                      <!-- Student Category -->
                       <div class="col-md-4 mb-3">
-                        <label>Caste *</label>
-                        <input
-                          type="text"
-                          name="caste"
-                          class="form-control"
-                          required>
+                        <label>
+                          Category <span class="text-danger">*</span>
+                        </label>
+
+                        <select name="Category_Id" class="form-control" required>
+                          <option value="">Select Category</option>
+
+                          <?php foreach (($categories ?? []) as $category): ?>
+                            <option value="<?= esc($category['Category_Id']) ?>"
+                              <?= old('Category_Id') === $category['Category_Id'] ? 'selected' : '' ?>>
+                              <?= esc($category['Category_Name']) ?>
+                            </option>
+                          <?php endforeach; ?>
+                        </select>
                       </div>
 
                       <div class="col-md-12 mb-3">

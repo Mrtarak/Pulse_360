@@ -30,7 +30,7 @@ class DoosraMaukaModel extends Model
         'Marital_Status',
         'User_Siblings',
         'Education',
-        'Student_Caste',
+        'Category_Id',
 
         'Enrollment_Date',
         'Completion_Date',
@@ -99,11 +99,12 @@ class DoosraMaukaModel extends Model
 
             ->select("
                 dm.*,
-
+                dm.Category_Id AS Saved_Category_Id,
                 s.*,
                 p.Program_Name,
                 c.Center_Name,
-                b.Batch_Name
+                b.Batch_Name,
+                scm.Category_Name
             ")
 
             ->join(
@@ -118,7 +119,6 @@ class DoosraMaukaModel extends Model
                 'left'
             )
 
-
             ->join(
                 'center_m c',
                 'c.Center_Id = dm.Center_Id',
@@ -129,6 +129,14 @@ class DoosraMaukaModel extends Model
                 'batch_m b',
                 'b.Batch_Id = dm.Batch_Id',
                 'left'
+            )
+
+            ->join(
+                'student_category_m scm',
+                'scm.Category_Id COLLATE utf8mb4_unicode_ci =
+                 dm.Category_Id COLLATE utf8mb4_unicode_ci',
+                'left',
+                false
             )
 
             ->where('dm.DM_Stu_Id', $id)

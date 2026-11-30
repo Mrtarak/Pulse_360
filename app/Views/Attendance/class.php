@@ -130,6 +130,62 @@
       color: #fff !important;
       border-radius: 50%;
     }
+
+
+    .attendance-summary-card {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      text-align: center;
+      height: 100%;
+      border-left: 5px solid #ccc;
+    }
+
+    .attendance-summary-card h6 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 10px;
+    }
+
+    .attendance-summary-card h3 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 0;
+    }
+
+    .total-card {
+      border-left-color: #1B4482;
+    }
+
+    .total-card h3 {
+      color: #1B4482;
+    }
+
+    .present-card {
+      border-left-color: #28a745;
+    }
+
+    .present-card h3 {
+      color: #28a745;
+    }
+
+    .absent-card {
+      border-left-color: #dc3545;
+    }
+
+    .absent-card h3 {
+      color: #dc3545;
+    }
+
+    .leave-card {
+      border-left-color: #ffc107;
+    }
+
+    .leave-card h3 {
+      color: #b88600;
+    }
   </style>
 
 
@@ -246,6 +302,39 @@
 
                       </div>
 
+                    </div>
+
+                  </div>
+
+                  <!-- ATTENDANCE SUMMARY -->
+                  <div id="attendanceSummary" class="row mb-4" style="display:none;">
+
+                    <div class="col-md-3 col-sm-6 mb-3">
+                      <div class="attendance-summary-card total-card">
+                        <h6>Total Students</h6>
+                        <h3 id="totalStudents">0</h3>
+                      </div>
+                    </div>
+
+                    <div class="col-md-3 col-sm-6 mb-3">
+                      <div class="attendance-summary-card present-card">
+                        <h6>Present</h6>
+                        <h3 id="presentStudents">0</h3>
+                      </div>
+                    </div>
+
+                    <div class="col-md-3 col-sm-6 mb-3">
+                      <div class="attendance-summary-card absent-card">
+                        <h6>Absent</h6>
+                        <h3 id="absentStudents">0</h3>
+                      </div>
+                    </div>
+
+                    <div class="col-md-3 col-sm-6 mb-3">
+                      <div class="attendance-summary-card leave-card">
+                        <h6>Leave</h6>
+                        <h3 id="leaveStudents">0</h3>
+                      </div>
                     </div>
 
                   </div>
@@ -783,8 +872,9 @@
 
             success: function(response) {
 
-              $('#studentTableBody')
-                .html(response);
+              $('#studentTableBody').html(response);
+
+              updateAttendanceSummary();
 
             },
 
@@ -906,6 +996,26 @@
 
         });
 
+      });
+
+      function updateAttendanceSummary() {
+
+        let total = $('#studentTableBody tr').length;
+
+        let present = $('input[name^="attendance["][value="Present"]:checked').length;
+        let absent = $('input[name^="attendance["][value="Absent"]:checked').length;
+        let leave = $('input[name^="attendance["][value="Leave"]:checked').length;
+
+        $('#totalStudents').text(total);
+        $('#presentStudents').text(present);
+        $('#absentStudents').text(absent);
+        $('#leaveStudents').text(leave);
+
+        $('#attendanceSummary').show();
+      }
+
+      $(document).on('change', 'input[name^="attendance["]', function() {
+        updateAttendanceSummary();
       });
     </script>
     <script>

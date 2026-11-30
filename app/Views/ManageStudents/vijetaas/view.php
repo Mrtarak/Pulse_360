@@ -130,6 +130,17 @@ $categoryName = $student['Category_Name'] ?? $student['Student_Caste'] ?? '';
                                   alt="Student Photo">
                               </a>
 
+                              <div class="mt-3">
+                                <a href="<?= esc($photoPath) ?>"
+                                  download="<?= esc($student['Photo_URL']) ?>"
+                                  class="btn btn-primary btn-sm">
+
+                                  <i class="mdi mdi-download me-1"></i>
+                                  Download Student Photo
+
+                                </a>
+                              </div>
+
                             <?php else: ?>
 
                               <div class="text-muted py-5">
@@ -164,6 +175,17 @@ $categoryName = $student['Category_Name'] ?? $student['Student_Caste'] ?? '';
                                   style="width:250px;height:250px;object-fit:cover;border-radius:10px;"
                                   alt="Aadhaar Document">
                               </a>
+
+                              <div class="mt-3">
+                                <a href="<?= esc($aadharPath) ?>"
+                                  download="<?= esc($student['Aadhar_Photo_URL']) ?>"
+                                  class="btn btn-success btn-sm">
+
+                                  <i class="mdi mdi-download me-1"></i>
+                                  Download Aadhaar Document
+
+                                </a>
+                              </div>
 
                             <?php else: ?>
 
@@ -657,34 +679,30 @@ $categoryName = $student['Category_Name'] ?? $student['Student_Caste'] ?? '';
 
                     <h5 class="text-primary mb-3">
                       <i class="mdi mdi-file-pdf-box"></i>
-                      Declaration Certificate
+                      Undertaking Certificate
                     </h5>
 
                     <?php if ($declarationPath): ?>
 
-                      <div class="border rounded p-3">
-
-                        <i class="mdi mdi-file-document mdi-24px text-primary"></i>
-
-                        Declaration Certificate
-
+                      <div class="mt-3">
                         <a href="<?= esc($declarationPath) ?>"
                           target="_blank"
-                          class="btn btn-outline-primary btn-sm ms-2">
-
-                          <i class="mdi mdi-eye"></i>
-                          View Document
-
+                          class="btn btn-primary btn-sm">
+                          <i class="mdi mdi-eye me-1"></i>
+                          View Certificate
                         </a>
 
+                        <a href="<?= esc($declarationPath) ?>"
+                          download="<?= esc($student['Declaration_Certificate_URL']) ?>"
+                          class="btn btn-success btn-sm ms-2">
+                          <i class="mdi mdi-download me-1"></i>
+                          Download Certificate
+                        </a>
                       </div>
 
                     <?php else: ?>
 
-                      <div class="text-muted py-4">
-                        <i class="mdi mdi-file-hidden mdi-36px"></i>
-                        <p class="mt-2 mb-0">No Declaration Certificate Uploaded</p>
-                      </div>
+                      <p class="text-muted">No Undertaking certificate uploaded.</p>
 
                     <?php endif; ?>
 

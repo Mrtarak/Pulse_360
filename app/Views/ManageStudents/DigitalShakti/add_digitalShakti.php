@@ -268,17 +268,36 @@
 
                                             <!-- CASTE MOVED HERE -->
 
+                                            <!-- CATEGORY -->
+
                                             <div class="col-md-4 mb-3">
 
                                                 <label>
-                                                    Caste
+                                                    Category
                                                     <span class="text-danger">*</span>
                                                 </label>
 
-                                                <input type="text"
-                                                    name="caste"
+                                                <select name="Category_Id"
                                                     class="form-control"
                                                     required>
+
+                                                    <option value="">Select Category</option>
+
+                                                    <?php if (!empty($categories)): ?>
+
+                                                        <?php foreach ($categories as $category): ?>
+
+                                                            <option value="<?= esc($category['Category_Id']) ?>">
+
+                                                                <?= esc($category['Category_Name']) ?>
+
+                                                            </option>
+
+                                                        <?php endforeach; ?>
+
+                                                    <?php endif; ?>
+
+                                                </select>
 
                                             </div>
 
@@ -371,6 +390,15 @@
                                                     class="form-control"
                                                     rows="3"></textarea>
 
+                                            </div>
+
+                                            <!-- Remarks -->
+                                            <div class="col-md-12 mb-3">
+                                                <label>Remarks</label>
+                                                <textarea name="remarks"
+                                                    class="form-control"
+                                                    rows="3"
+                                                    placeholder="Enter remarks (optional)"></textarea>
                                             </div>
 
 

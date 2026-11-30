@@ -1235,7 +1235,7 @@
 
                                             <div class="col-md-6 mb-3">
 
-                                                <label>Upload Declaration Certificate</label>
+                                                <label>Upload Undertaking Certificate</label>
 
                                                 <input type="file"
                                                     name="declaration_certificate"
@@ -1243,7 +1243,7 @@
                                                     accept=".pdf,.jpg,.jpeg,.png">
 
                                                 <small class="text-muted">
-                                                    Upload the declaration certificate.
+                                                    Upload the undertaking certificate.
                                                     Allowed formats: PDF, JPG, JPEG, PNG.
                                                 </small>
 

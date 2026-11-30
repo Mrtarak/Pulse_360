@@ -178,6 +178,27 @@
     .form-check-input:focus {
       box-shadow: 0 0 0 3px rgba(27, 68, 130, 0.12) !important;
     }
+
+    /* =========================================================
+   GLOBAL DROPDOWN ARROW FOR SELECT BOXES
+   ========================================================= */
+
+    select.form-control,
+    select.form-select,
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath fill='%23666666' d='M4 6l4 4 4-4z'/%3E%3C/svg%3E") !important;
+
+      background-repeat: no-repeat !important;
+      background-position: right 12px center !important;
+      background-size: 16px !important;
+
+      padding-right: 35px !important;
+      cursor: pointer;
+    }
   </style>
   <link rel="stylesheet"
     href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">

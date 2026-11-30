@@ -31,6 +31,7 @@ class StudentModel extends Model
         'Current_Education_level',
         'Highest_Education_Completed',
         'Student_Caste',
+        'Category_Id',
         'Student_Status',
         'Remarks',
         'Fathers_Name',

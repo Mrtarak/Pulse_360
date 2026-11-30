@@ -32,7 +32,7 @@ class SchoolSahyogModel extends Model
 
         'User_Siblings',
         'User_Family_MonthlyIncome',
-        'Student_Caste',
+        'Category_Id',
 
         'Enrollment_Date',
         'Completion_Date',
@@ -45,7 +45,6 @@ class SchoolSahyogModel extends Model
         'Rec_Updated_By',
         'Rec_Last_Updated_On'
     ];
-
 
     /**
      * School Sahyog Student List
@@ -63,6 +62,8 @@ class SchoolSahyogModel extends Model
                 s.Phone_No,
                 s.Email_Id,
 
+                scm.Category_Name,
+
                 p.Program_Name,
 
                 c.Center_Name,
@@ -79,6 +80,15 @@ class SchoolSahyogModel extends Model
                 'student s',
                 's.Student_Id = ss.Student_Id',
                 'left'
+            )
+
+            // Category JOIN - only once
+            ->join(
+                'student_category_m scm',
+                'scm.Category_Id COLLATE utf8mb4_unicode_ci =
+                 ss.Category_Id COLLATE utf8mb4_unicode_ci',
+                'left',
+                false
             )
 
             ->join(
@@ -105,7 +115,6 @@ class SchoolSahyogModel extends Model
             ->getResultArray();
     }
 
-
     /**
      * Single Student Details
      */
@@ -117,6 +126,8 @@ class SchoolSahyogModel extends Model
                 ss.*,
 
                 s.*,
+
+                scm.Category_Name,
 
                 p.Program_Name,
 
@@ -134,6 +145,15 @@ class SchoolSahyogModel extends Model
                 'student s',
                 's.Student_Id = ss.Student_Id',
                 'left'
+            )
+
+            // Category JOIN - only once
+            ->join(
+                'student_category_m scm',
+                'scm.Category_Id COLLATE utf8mb4_unicode_ci =
+                 ss.Category_Id COLLATE utf8mb4_unicode_ci',
+                'left',
+                false
             )
 
             ->join(
@@ -157,7 +177,6 @@ class SchoolSahyogModel extends Model
 
             ->getRowArray();
     }
-
 
     /**
      * Generate School Sahyog ID

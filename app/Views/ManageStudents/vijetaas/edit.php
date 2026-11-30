@@ -1011,13 +1011,13 @@ $declarationText = 'I confirm that the information provided is accurate to the b
                                             </div>
 
                                             <div class="col-12 mt-3 mb-3">
-                                                <h5 class="text-primary">Declaration Certificate</h5>
+                                                <h5 class="text-primary">Undertaking Certificate</h5>
                                                 <hr>
                                             </div>
 
                                             <div class="col-md-8 mb-3">
 
-                                                <label>Upload Declaration Certificate</label>
+                                                <label>Upload Undertaking Certificate</label>
 
                                                 <input type="file"
                                                     name="declaration_certificate"
@@ -1037,7 +1037,7 @@ $declarationText = 'I confirm that the information provided is accurate to the b
                                                             class="btn btn-outline-primary btn-sm">
 
                                                             <i class="mdi mdi-file-eye"></i>
-                                                            View Existing Declaration Certificate
+                                                            View Existing Undertaking Certificate
 
                                                         </a>
                                                     </div>
@@ -1045,7 +1045,7 @@ $declarationText = 'I confirm that the information provided is accurate to the b
                                                 <?php else: ?>
 
                                                     <p class="text-muted mt-2">
-                                                        No declaration certificate uploaded.
+                                                        No Undertaking certificate uploaded.
                                                     </p>
 
                                                 <?php endif; ?>

@@ -1,6 +1,11 @@
 <?= view('includes/header'); ?>
 <?= view('includes/navbar'); ?>
 
+<?php
+$selectedProgramIds = old('Program_Id', $assignedProgramIds ?? []);
+$selectedProgramIds = is_array($selectedProgramIds) ? $selectedProgramIds : [];
+?>
+
 <div class="container-fluid page-body-wrapper">
     <?= view('includes/sidebar'); ?>
 
@@ -24,15 +29,56 @@
 
                                 <div class="row">
 
+                                    <!-- Center Name -->
                                     <div class="col-md-6 form-group">
                                         <label>Center Name <span class="text-danger">*</span></label>
+
                                         <input type="text"
                                             name="Center_Name"
                                             class="form-control"
-                                            value="<?= old('Center_Name', $center['Center_Name']) ?>"
+                                            value="<?= esc(old('Center_Name', $center['Center_Name'])) ?>"
                                             placeholder="Enter Center Name">
                                     </div>
 
+                                    <!-- Select Programs -->
+                                    <!-- Select Programs -->
+                                    <div class="col-md-6 form-group">
+                                        <label class="mb-3">Select Programs</label>
+
+                                        <div class="border rounded p-3"
+                                            style="max-height:250px; overflow-y:auto;">
+
+                                            <?php foreach ($programs as $program): ?>
+
+                                                <div class="d-flex align-items-center mb-3"
+                                                    style="gap:10px;">
+
+                                                    <input
+                                                        type="checkbox"
+                                                        name="Program_Id[]"
+                                                        value="<?= esc($program['Program_Id']); ?>"
+                                                        id="program_<?= esc($program['Program_Id']); ?>"
+                                                        style="width:18px;height:18px;margin:0;flex-shrink:0;"
+                                                        <?= in_array($program['Program_Id'], $selectedProgramIds) ? 'checked' : ''; ?>>
+
+                                                    <label
+                                                        for="program_<?= esc($program['Program_Id']); ?>"
+                                                        style="margin:0;cursor:pointer;">
+                                                        <?= esc($program['Program_Name']); ?>
+                                                    </label>
+
+                                                </div>
+
+                                            <?php endforeach; ?>
+
+                                        </div>
+
+                                        <small class="text-muted">
+                                            Select one or more programs for this center.
+                                        </small>
+                                    </div>
+
+                                    <!-- Description -->
                                     <div class="col-md-6 form-group">
                                         <label>Description <span class="text-danger">*</span></label>
 
@@ -40,72 +86,87 @@
                                             name="Center_Description"
                                             class="form-control"
                                             rows="4"
-                                            placeholder="Enter Description"><?= old('Center_Description', $center['Center_Description']) ?></textarea>
+                                            placeholder="Enter Description"><?= esc(old('Center_Description', $center['Center_Description'])) ?></textarea>
                                     </div>
 
+                                    <!-- Inaugurated By -->
                                     <div class="col-md-6 form-group">
                                         <label>Inaugurated By</label>
+
                                         <input type="text"
                                             name="Center_Inaugurated_By"
                                             class="form-control"
-                                            value="<?= old('Center_Inaugurated_By', $center['Center_Inaugurated_By']) ?>"
+                                            value="<?= esc(old('Center_Inaugurated_By', $center['Center_Inaugurated_By'])) ?>"
                                             placeholder="Enter Who Inaugurated">
                                     </div>
 
+                                    <!-- Opening Date -->
                                     <div class="col-md-6 form-group">
                                         <label>Opening Date</label>
+
                                         <input type="date"
                                             name="Center_Opening_Date"
                                             class="form-control"
-                                            value="<?= old('Center_Opening_Date', $center['Center_Opening_Date']) ?>"
+                                            value="<?= esc(old('Center_Opening_Date', $center['Center_Opening_Date'])) ?>"
                                             max="<?= date('Y-m-d') ?>">
                                     </div>
 
+                                    <!-- Address -->
                                     <div class="col-md-6 form-group">
                                         <label>Address <span class="text-danger">*</span></label>
+
                                         <input type="text"
                                             name="Center_Address"
                                             class="form-control"
-                                            value="<?= old('Center_Address', $center['Center_Address']) ?>"
+                                            value="<?= esc(old('Center_Address', $center['Center_Address'])) ?>"
                                             placeholder="Enter Address">
                                     </div>
 
+                                    <!-- District -->
                                     <div class="col-md-6 form-group">
                                         <label>District <span class="text-danger">*</span></label>
+
                                         <input type="text"
                                             name="Center_City"
                                             class="form-control"
-                                            value="<?= old('Center_City', $center['Center_City']) ?>"
-                                            placeholder="Enter City">
+                                            value="<?= esc(old('Center_City', $center['Center_City'])) ?>"
+                                            placeholder="Enter District">
                                     </div>
 
+                                    <!-- State -->
                                     <div class="col-md-6 form-group">
                                         <label>State <span class="text-danger">*</span></label>
+
                                         <input type="text"
                                             name="Center_State"
                                             class="form-control"
-                                            value="<?= old('Center_State', $center['Center_State']) ?>"
+                                            value="<?= esc(old('Center_State', $center['Center_State'])) ?>"
                                             placeholder="Enter State">
                                     </div>
 
+                                    <!-- Pincode -->
                                     <div class="col-md-6 form-group">
                                         <label>Pincode <span class="text-danger">*</span></label>
+
                                         <input type="text"
                                             name="Center_Pincode"
                                             class="form-control"
-                                            value="<?= old('Center_Pincode', $center['Center_Pincode']) ?>"
+                                            value="<?= esc(old('Center_Pincode', $center['Center_Pincode'])) ?>"
                                             placeholder="Enter Pincode">
                                     </div>
 
+                                    <!-- Capacity -->
                                     <div class="col-md-6 form-group">
                                         <label>Capacity</label>
+
                                         <input type="text"
                                             name="Center_Capacity"
                                             class="form-control"
-                                            value="<?= old('Center_Capacity', $center['Center_Capacity']) ?>"
+                                            value="<?= esc(old('Center_Capacity', $center['Center_Capacity'])) ?>"
                                             placeholder="Enter Capacity">
                                     </div>
 
+                                    <!-- Status -->
                                     <div class="col-md-6 form-group">
                                         <label>Status <span class="text-danger">*</span></label>
 
@@ -129,9 +190,9 @@
                                             </option>
 
                                         </select>
-
                                     </div>
 
+                                    <!-- Buttons -->
                                     <div class="mt-4 d-flex justify-content-center flex-wrap gap-3">
 
                                         <a href="<?= site_url('center') ?>" class="btn btn-light">

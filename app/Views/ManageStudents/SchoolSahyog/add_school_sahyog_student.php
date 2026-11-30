@@ -199,11 +199,20 @@
                                             </div>
 
                                             <div class="col-md-4 mb-3">
-                                                <label>Caste</label>
-                                                <input
-                                                    type="text"
-                                                    name="caste"
-                                                    class="form-control">
+                                                <label>Category</label>
+
+                                                <select name="Category_Id" class="form-control">
+                                                    <option value="">Select Category</option>
+
+                                                    <?php if (!empty($categories)): ?>
+                                                        <?php foreach ($categories as $category): ?>
+                                                            <option value="<?= esc($category['Category_Id']) ?>">
+                                                                <?= esc($category['Category_Name']) ?>
+                                                            </option>
+                                                        <?php endforeach; ?>
+                                                    <?php endif; ?>
+
+                                                </select>
                                             </div>
 
                                             <div class="col-md-12 mb-3">

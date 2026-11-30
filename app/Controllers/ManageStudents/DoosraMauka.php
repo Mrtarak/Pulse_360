@@ -5,7 +5,6 @@ namespace App\Controllers\ManageStudents;
 use App\Controllers\BaseController;
 use App\Models\DoosraMaukaModel;
 use App\Models\StudentModel;
-use App\Models\ProgramModel;
 use App\Models\CenterModel;
 use App\Models\BatchModel;
 use App\Models\StudentProgramModel;
@@ -13,6 +12,25 @@ use Config\CorePrograms;
 
 class DoosraMauka extends BaseController
 {
+    // =========================================================
+    // CATEGORY HELPER
+    // =========================================================
+
+    private function getCategories()
+    {
+        return \Config\Database::connect()
+            ->table('student_category_m')
+            ->where('Category_Status', 'Active')
+            ->orderBy('Sort_Order', 'ASC')
+            ->get()
+            ->getResultArray();
+    }
+
+
+    // =========================================================
+    // INDEX
+    // =========================================================
+
     public function index()
     {
         $model = new DoosraMaukaModel();
@@ -58,10 +76,10 @@ class DoosraMauka extends BaseController
         $centerModel = new CenterModel();
         $batchModel  = new BatchModel();
 
-        //------------------------------------
-        // Get Doosra Mauka batches
-        //------------------------------------
+        // Active categories
+        $data['categories'] = $this->getCategories();
 
+        // Get Doosra Mauka batches
         $data['batches'] = $batchModel
             ->where(
                 'Program_Id',
@@ -70,11 +88,7 @@ class DoosraMauka extends BaseController
             ->where('Batch_Status', 'Active')
             ->findAll();
 
-
-        //------------------------------------
         // Get related centers
-        //------------------------------------
-
         if (!empty($data['batches'])) {
 
             $centerIds = array_unique(
@@ -90,16 +104,11 @@ class DoosraMauka extends BaseController
                 ->findAll();
         } else {
 
-            //------------------------------------
-            // No batches yet
-            // Show all active centers
-            //------------------------------------
-
+            // No batches yet: show all active centers
             $data['centers'] = $centerModel
                 ->where('Center_Status', 'Active')
                 ->findAll();
         }
-
 
         return view(
             'ManageStudents/DoosraMauka/add_doosra',
@@ -118,19 +127,15 @@ class DoosraMauka extends BaseController
 
         $db->transStart();
 
-
-        //--------------------------------
         // Generate IDs
-        //--------------------------------
-
         $studentId = 'STU' . date('YmdHis');
         $dmId      = 'DM' . date('YmdHis');
         $spId      = 'SP' . date('YmdHis');
 
 
-        //--------------------------------
+        // =====================================================
         // STUDENT PHOTO
-        //--------------------------------
+        // =====================================================
 
         $photo = $this->request->getFile('photo');
 
@@ -141,7 +146,6 @@ class DoosraMauka extends BaseController
             $photo->isValid() &&
             !$photo->hasMoved()
         ) {
-
             $photoName = $photo->getRandomName();
 
             $photo->move(
@@ -151,12 +155,11 @@ class DoosraMauka extends BaseController
         }
 
 
-        //--------------------------------
+        // =====================================================
         // AADHAAR PHOTO
-        //--------------------------------
+        // =====================================================
 
-        $aadharPhoto = $this->request
-            ->getFile('aadhar_photo');
+        $aadharPhoto = $this->request->getFile('aadhar_photo');
 
         $aadharPhotoName = null;
 
@@ -165,9 +168,7 @@ class DoosraMauka extends BaseController
             $aadharPhoto->isValid() &&
             !$aadharPhoto->hasMoved()
         ) {
-
-            $aadharPhotoName =
-                $aadharPhoto->getRandomName();
+            $aadharPhotoName = $aadharPhoto->getRandomName();
 
             $aadharPhoto->move(
                 FCPATH . 'uploads/students/aadhar',
@@ -184,7 +185,8 @@ class DoosraMauka extends BaseController
 
         $studentModel->insert([
 
-            'Student_Id' => $studentId,
+            'Student_Id' =>
+            $studentId,
 
             'First_Name' =>
             $this->request->getPost('first_name'),
@@ -214,9 +216,6 @@ class DoosraMauka extends BaseController
 
             'Marital_Status' =>
             $this->request->getPost('marital_status'),
-
-            'Student_Caste' =>
-            $this->request->getPost('caste'),
 
             'Village_City' =>
             $this->request->getPost('city'),
@@ -345,11 +344,11 @@ class DoosraMauka extends BaseController
             'Marital_Status' =>
             $this->request->getPost('marital_status'),
 
+            'Category_Id' =>
+            $this->request->getPost('Category_Id'),
+
             'Education' =>
             $this->request->getPost('highest_edu'),
-
-            'Student_Caste' =>
-            $this->request->getPost('caste'),
 
             'User_Siblings' =>
             $this->request->getPost('siblings'),
@@ -387,8 +386,7 @@ class DoosraMauka extends BaseController
         // STUDENT PROGRAM TABLE
         // =====================================================
 
-        $studentProgramModel =
-            new StudentProgramModel();
+        $studentProgramModel = new StudentProgramModel();
 
         $studentProgramModel->insert([
 
@@ -421,7 +419,6 @@ class DoosraMauka extends BaseController
 
         $db->transComplete();
 
-
         if ($db->transStatus() === false) {
 
             return redirect()
@@ -432,7 +429,6 @@ class DoosraMauka extends BaseController
                     'Failed to save student'
                 );
         }
-
 
         return redirect()
             ->to('/ManageStudents/DoosraMauka')
@@ -454,8 +450,7 @@ class DoosraMauka extends BaseController
         $centerModel = new CenterModel();
         $batchModel  = new BatchModel();
 
-        $data['student'] =
-            $model->getStudentDetails($id);
+        $data['student'] = $model->getStudentDetails($id);
 
         if (!$data['student']) {
 
@@ -467,19 +462,22 @@ class DoosraMauka extends BaseController
                 );
         }
 
+        // Active categories
+        $data['categories'] = $this->getCategories();
 
-        //------------------------------------
+
+        // ------------------------------------
         // Active Centers
-        //------------------------------------
+        // ------------------------------------
 
         $data['centers'] = $centerModel
             ->where('Center_Status', 'Active')
             ->findAll();
 
 
-        //------------------------------------
+        // ------------------------------------
         // Doosra Mauka Batches
-        //------------------------------------
+        // ------------------------------------
 
         $data['batches'] = $batchModel
             ->where(
@@ -504,24 +502,11 @@ class DoosraMauka extends BaseController
     {
         $db = \Config\Database::connect();
 
-        $db->transStart();
+        $doosraModel = new DoosraMaukaModel();
 
+        $studentModel = new StudentModel();
 
-        $doosraModel =
-            new DoosraMaukaModel();
-
-        $studentModel =
-            new StudentModel();
-
-        $studentProgramModel =
-            new StudentProgramModel();
-
-
-        $uploadPathPhoto =
-            FCPATH . 'uploads/students/photos/';
-
-        $uploadPathAadhar =
-            FCPATH . 'uploads/students/aadhar/';
+        $studentProgramModel = new StudentProgramModel();
 
 
         // =====================================================
@@ -531,7 +516,6 @@ class DoosraMauka extends BaseController
         $dmStudent = $doosraModel
             ->where('DM_Stu_Id', $id)
             ->first();
-
 
         if (!$dmStudent) {
 
@@ -543,9 +527,7 @@ class DoosraMauka extends BaseController
                 );
         }
 
-
-        $studentId =
-            $dmStudent['Student_Id'];
+        $studentId = $dmStudent['Student_Id'];
 
 
         // =====================================================
@@ -555,7 +537,6 @@ class DoosraMauka extends BaseController
         $student = $studentModel
             ->where('Student_Id', $studentId)
             ->first();
-
 
         if (!$student) {
 
@@ -568,20 +549,21 @@ class DoosraMauka extends BaseController
         }
 
 
-        $studentPhotoName =
-            $student['Photo_URL'] ?? null;
+        $uploadPathPhoto = FCPATH . 'uploads/students/photos/';
 
-        $aadharPhotoName =
-            $student['Aadhar_Photo_URL'] ?? null;
+        $uploadPathAadhar = FCPATH . 'uploads/students/aadhar/';
+
+
+        $studentPhotoName = $student['Photo_URL'] ?? null;
+
+        $aadharPhotoName = $student['Aadhar_Photo_URL'] ?? null;
 
 
         // =====================================================
         // STUDENT PHOTO
         // =====================================================
 
-        $studentPhoto =
-            $this->request->getFile('student_photo');
-
+        $studentPhoto = $this->request->getFile('student_photo');
 
         if (
             $studentPhoto &&
@@ -590,43 +572,25 @@ class DoosraMauka extends BaseController
         ) {
 
             if (!is_dir($uploadPathPhoto)) {
-
-                mkdir(
-                    $uploadPathPhoto,
-                    0777,
-                    true
-                );
+                mkdir($uploadPathPhoto, 0777, true);
             }
 
-
-            $newStudentPhoto =
-                $studentPhoto->getRandomName();
-
+            $newStudentPhoto = $studentPhoto->getRandomName();
 
             $studentPhoto->move(
                 $uploadPathPhoto,
                 $newStudentPhoto
             );
 
-
             // Delete old photo
             if (
                 !empty($studentPhotoName) &&
-                file_exists(
-                    $uploadPathPhoto .
-                        $studentPhotoName
-                )
+                file_exists($uploadPathPhoto . $studentPhotoName)
             ) {
-
-                unlink(
-                    $uploadPathPhoto .
-                        $studentPhotoName
-                );
+                unlink($uploadPathPhoto . $studentPhotoName);
             }
 
-
-            $studentPhotoName =
-                $newStudentPhoto;
+            $studentPhotoName = $newStudentPhoto;
         }
 
 
@@ -634,9 +598,7 @@ class DoosraMauka extends BaseController
         // AADHAAR PHOTO
         // =====================================================
 
-        $aadharPhoto =
-            $this->request->getFile('aadhar_photo');
-
+        $aadharPhoto = $this->request->getFile('aadhar_photo');
 
         if (
             $aadharPhoto &&
@@ -645,44 +607,33 @@ class DoosraMauka extends BaseController
         ) {
 
             if (!is_dir($uploadPathAadhar)) {
-
-                mkdir(
-                    $uploadPathAadhar,
-                    0777,
-                    true
-                );
+                mkdir($uploadPathAadhar, 0777, true);
             }
 
-
-            $newAadharPhoto =
-                $aadharPhoto->getRandomName();
-
+            $newAadharPhoto = $aadharPhoto->getRandomName();
 
             $aadharPhoto->move(
                 $uploadPathAadhar,
                 $newAadharPhoto
             );
 
-
             // Delete old Aadhaar photo
             if (
                 !empty($aadharPhotoName) &&
-                file_exists(
-                    $uploadPathAadhar .
-                        $aadharPhotoName
-                )
+                file_exists($uploadPathAadhar . $aadharPhotoName)
             ) {
-
-                unlink(
-                    $uploadPathAadhar .
-                        $aadharPhotoName
-                );
+                unlink($uploadPathAadhar . $aadharPhotoName);
             }
 
-
-            $aadharPhotoName =
-                $newAadharPhoto;
+            $aadharPhotoName = $newAadharPhoto;
         }
+
+
+        // =====================================================
+        // START TRANSACTION
+        // =====================================================
+
+        $db->transStart();
 
 
         // =====================================================
@@ -690,10 +641,7 @@ class DoosraMauka extends BaseController
         // =====================================================
 
         $studentModel
-            ->where(
-                'Student_Id',
-                $studentId
-            )
+            ->where('Student_Id', $studentId)
             ->set([
 
                 // -----------------------------------------
@@ -723,9 +671,6 @@ class DoosraMauka extends BaseController
 
                 'Marital_Status' =>
                 $this->request->getPost('marital_status'),
-
-                'Student_Caste' =>
-                $this->request->getPost('caste'),
 
                 'Village_City' =>
                 $this->request->getPost('city'),
@@ -828,6 +773,7 @@ class DoosraMauka extends BaseController
 
                 'Rec_Last_Updated_On' =>
                 date('Y-m-d')
+
             ])
             ->update();
 
@@ -841,44 +787,34 @@ class DoosraMauka extends BaseController
             [
 
                 'Marital_Status' =>
-                $this->request
-                    ->getPost('marital_status'),
+                $this->request->getPost('marital_status'),
+
+                'Category_Id' =>
+                $this->request->getPost('Category_Id'),
 
                 'Education' =>
-                $this->request
-                    ->getPost('highest_edu'),
-
-                'Student_Caste' =>
-                $this->request
-                    ->getPost('caste'),
+                $this->request->getPost('highest_edu'),
 
                 'User_Siblings' =>
-                $this->request
-                    ->getPost('siblings'),
+                $this->request->getPost('siblings'),
 
                 'Center_Id' =>
-                $this->request
-                    ->getPost('center_id'),
+                $this->request->getPost('center_id'),
 
                 'Batch_Id' =>
-                $this->request
-                    ->getPost('batch_id'),
+                $this->request->getPost('batch_id'),
 
                 'Enrollment_Date' =>
-                $this->request
-                    ->getPost('enroll_date'),
+                $this->request->getPost('enroll_date'),
 
                 'Completion_Date' =>
-                $this->request
-                    ->getPost('prog_till'),
+                $this->request->getPost('prog_till'),
 
                 'DM_Status' =>
-                $this->request
-                    ->getPost('program_status'),
+                $this->request->getPost('program_status'),
 
                 'Remarks' =>
-                $this->request
-                    ->getPost('remarks'),
+                $this->request->getPost('remarks'),
 
                 'Rec_Last_Updated_On' =>
                 date('Y-m-d')
@@ -891,10 +827,7 @@ class DoosraMauka extends BaseController
         // =====================================================
 
         $studentProgramModel
-            ->where(
-                'Student_Id',
-                $studentId
-            )
+            ->where('Student_Id', $studentId)
             ->where(
                 'Program_Id',
                 CorePrograms::DOOSRA_MAUKA
@@ -902,20 +835,17 @@ class DoosraMauka extends BaseController
             ->set([
 
                 'Center_Id' =>
-                $this->request
-                    ->getPost('center_id'),
+                $this->request->getPost('center_id'),
 
                 'Batch_Id' =>
-                $this->request
-                    ->getPost('batch_id'),
+                $this->request->getPost('batch_id'),
 
                 'Enrollment_Date' =>
-                $this->request
-                    ->getPost('enroll_date'),
+                $this->request->getPost('enroll_date'),
 
                 'Student_Status' =>
-                $this->request
-                    ->getPost('program_status')
+                $this->request->getPost('program_status')
+
             ])
             ->update();
 
@@ -925,7 +855,6 @@ class DoosraMauka extends BaseController
         // =====================================================
 
         $db->transComplete();
-
 
         if ($db->transStatus() === false) {
 
@@ -937,7 +866,6 @@ class DoosraMauka extends BaseController
                     'Failed to update student'
                 );
         }
-
 
         return redirect()
             ->to('/ManageStudents/DoosraMauka')

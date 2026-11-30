@@ -187,6 +187,21 @@
 
                               </a>
 
+                              <div class="mt-3">
+
+                                <a
+                                  href="<?= base_url('uploads/students/photos/' . $student['Photo_URL']) ?>"
+                                  download
+                                  class="btn btn-primary btn-sm">
+
+                                  <i class="mdi mdi-download"></i>
+                                  Download Photo
+
+                                </a>
+
+                              </div>
+
+
                             <?php else : ?>
 
                               <div class="text-muted py-5">
@@ -245,6 +260,20 @@
                                   alt="Aadhaar Photo">
 
                               </a>
+
+                              <div class="mt-3">
+
+                                <a
+                                  href="<?= base_url('uploads/students/aadhar/' . $student['Aadhar_Photo_URL']) ?>"
+                                  download
+                                  class="btn btn-success btn-sm">
+
+                                  <i class="mdi mdi-download"></i>
+                                  Download Aadhaar
+
+                                </a>
+
+                              </div>
 
                             <?php else : ?>
 
@@ -374,13 +403,15 @@
 
                     <!-- CASTE -->
 
+                    <!-- CATEGORY -->
+
                     <div class="col-md-6 mb-3">
 
                       <strong>
-                        Caste:
+                        Category:
                       </strong>
 
-                      <?= esc($student['Student_Caste'] ?? '-') ?>
+                      <?= esc($student['Category_Name'] ?? '-') ?>
 
                     </div>
 

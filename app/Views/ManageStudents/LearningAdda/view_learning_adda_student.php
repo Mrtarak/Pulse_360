@@ -49,13 +49,19 @@
                           <?php if (!empty($student['Photo_URL'])) : ?>
 
                             <a href="<?= base_url('uploads/students/photos/' . $student['Photo_URL']) ?>" target="_blank">
-
                               <img src="<?= base_url('uploads/students/photos/' . $student['Photo_URL']) ?>"
                                 class="img-thumbnail shadow"
                                 style="width:250px;height:250px;object-fit:cover;border-radius:10px;"
                                 alt="Student Photo">
-
                             </a>
+
+                            <div class="mt-3">
+                              <a href="<?= base_url('uploads/students/photos/' . $student['Photo_URL']) ?>"
+                                download="<?= esc($student['Photo_URL']) ?>"
+                                class="btn btn-primary btn-sm">
+                                <i class="mdi mdi-download me-1"></i> Download Student Photo
+                              </a>
+                            </div>
 
                           <?php else : ?>
 
@@ -89,13 +95,19 @@
                           <?php if (!empty($student['Aadhar_Photo_URL'])) : ?>
 
                             <a href="<?= base_url('uploads/students/aadhar/' . $student['Aadhar_Photo_URL']) ?>" target="_blank">
-
                               <img src="<?= base_url('uploads/students/aadhar/' . $student['Aadhar_Photo_URL']) ?>"
                                 class="img-thumbnail shadow"
                                 style="width:250px;height:250px;object-fit:cover;border-radius:10px;"
                                 alt="Aadhaar Photo">
-
                             </a>
+
+                            <div class="mt-3">
+                              <a href="<?= base_url('uploads/students/aadhar/' . $student['Aadhar_Photo_URL']) ?>"
+                                download="<?= esc($student['Aadhar_Photo_URL']) ?>"
+                                class="btn btn-success btn-sm">
+                                <i class="mdi mdi-download me-1"></i> Download Aadhaar Photo
+                              </a>
+                            </div>
 
                           <?php else : ?>
 
@@ -168,10 +180,9 @@
                     </div>
 
                     <div class="col-md-6 mb-2">
-                      <strong>Caste:</strong>
-                      <?= esc($student['Student_Caste'] ?? '') ?>
+                      <strong>Category:</strong>
+                      <?= esc($student['Category_Name'] ?? 'Not Available') ?>
                     </div>
-
                     <div class="col-md-12 mb-2">
                       <strong>Address:</strong>
                       <?= esc($student['Address']) ?>

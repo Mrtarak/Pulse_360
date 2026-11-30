@@ -21,6 +21,7 @@ class DigitalShaktiModel extends Model
         'Student_Class',
         'Enrollment_Date',
         'Completion_Date',
+        'Marital_Status',
         'DS_Status',
         'Remarks',
         'Rec_Added_By',
@@ -38,27 +39,36 @@ class DigitalShaktiModel extends Model
     {
         return $this->db->table('digital_shakti_stu ds')
             ->select("
-            ds.DS_Stu_Id,
-            ds.Student_Id,
-            ds.DS_Status,
+                ds.DS_Stu_Id,
+                ds.Student_Id,
+                ds.DS_Status,
 
-            s.First_Name,
-            s.Last_Name,
-            s.Gender,
-            s.DOB,
-            s.Phone_No,
-            s.Email_Id,
-            
+                s.First_Name,
+                s.Last_Name,
+                s.Gender,
+                s.DOB,
+                s.Phone_No,
+                s.Email_Id,
 
-            p.Program_Name,
-            c.Center_Name,
-            b.Batch_Name
-        ")
+                scm.Category_Name,
+
+                p.Program_Name,
+                c.Center_Name,
+                b.Batch_Name
+            ")
 
             ->join(
                 'student s',
                 's.Student_Id = ds.Student_Id',
                 'left'
+            )
+
+            ->join(
+                'student_category_m scm',
+                'scm.Category_Id COLLATE utf8mb4_unicode_ci =
+                 s.Category_Id COLLATE utf8mb4_unicode_ci',
+                'left',
+                false
             )
 
             ->join(
@@ -99,38 +109,48 @@ class DigitalShaktiModel extends Model
         return $this->db->table('digital_shakti_stu ds')
 
             ->select("
-            ds.*,
+                ds.*,
 
-            s.*,
+                s.*,
 
-            sp.Student_Program_Id,
-            sp.Program_Id,
-            sp.Center_Id,
-            sp.Batch_Id,
-            sp.Student_Status,
+                scm.Category_Name,
 
-            p.Program_Name,
+                sp.Student_Program_Id,
+                sp.Program_Id,
+                sp.Center_Id,
+                sp.Batch_Id,
+                sp.Student_Status,
 
-            c.Center_Name,
+                p.Program_Name,
 
-            b.Batch_Name,
+                c.Center_Name,
 
-            sm.Mentor_Status,
-            sm.From_Date,
-            sm.To_Date,
-            sm.Mentor_For,
+                b.Batch_Name,
 
-            CONCAT(
-                um.User_FirstName,
-                ' ',
-                um.User_LastName
-            ) AS Mentor_Name
-        ")
+                sm.Mentor_Status,
+                sm.From_Date,
+                sm.To_Date,
+                sm.Mentor_For,
+
+                CONCAT(
+                    um.User_FirstName,
+                    ' ',
+                    um.User_LastName
+                ) AS Mentor_Name
+            ")
 
             ->join(
                 'student s',
                 's.Student_Id = ds.Student_Id',
                 'left'
+            )
+
+            ->join(
+                'student_category_m scm',
+                'scm.Category_Id COLLATE utf8mb4_unicode_ci =
+                 s.Category_Id COLLATE utf8mb4_unicode_ci',
+                'left',
+                false
             )
 
             ->join(
@@ -172,7 +192,6 @@ class DigitalShaktiModel extends Model
             ->where('ds.DS_Stu_Id', $id)
 
             ->get()
-
             ->getRowArray();
     }
-};
+}
