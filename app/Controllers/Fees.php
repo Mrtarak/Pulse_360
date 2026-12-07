@@ -20,6 +20,107 @@ class Fees extends BaseController
     }
 
 
+    /*
+|--------------------------------------------------------------------------
+| GET ACTIVE STUDENT ROSTER BY PROGRAM
+|--------------------------------------------------------------------------
+*/
+
+    private function getActiveStudentRoster($programId, $centerId, $batchId)
+    {
+        $programTables = [
+            \Config\CorePrograms::DIGITAL_SHAKTI => [
+                'table'  => 'digital_shakti_stu',
+                'status' => 'DS_Status',
+                'direct' => true
+            ],
+            \Config\CorePrograms::DOOSRA_MAUKA => [
+                'table'  => 'doosra_mauka_stu',
+                'status' => 'DM_Status',
+                'direct' => true
+            ],
+            \Config\CorePrograms::LEARNING_ADDA => [
+                'table'  => 'learning_adda_stu',
+                'status' => 'LA_Status',
+                'direct' => true
+            ],
+            \Config\CorePrograms::SCHOOL_SAHYOG => [
+                'table'  => 'school_sahyog_stu',
+                'status' => 'SS_Status',
+                'direct' => true
+            ],
+            \Config\CorePrograms::VIJEETAS => [
+                'table'  => 'vijetaas_stu',
+                'status' => 'Vijeta_Status',
+                'direct' => false
+            ]
+        ];
+
+        if (!isset($programTables[$programId])) {
+            return [];
+        }
+
+        $config = $programTables[$programId];
+
+        $builder = $this->db
+            ->table($config['table'] . ' ps')
+            ->distinct()
+            ->select('
+            ps.Student_Id,
+            s.First_Name,
+            s.Last_Name,
+            s.Phone_No
+        ')
+            ->join(
+                'student s',
+                's.Student_Id = ps.Student_Id',
+                'inner'
+            )
+            ->where('ps.Program_Id', $programId)
+            ->where('ps.' . $config['status'], 'Active');
+
+        if ($config['direct']) {
+
+            // Digital Shakti, Doosra Mauka, Learning Adda, School Sahyog
+            $builder
+                ->where('ps.Center_Id', $centerId)
+                ->where('ps.Batch_Id', $batchId);
+        } else {
+
+            // Vijetaas: Center and Batch are maintained in student_program
+            $builder
+                ->join(
+                    'student_program sp',
+                    'sp.Student_Id = ps.Student_Id
+                 AND sp.Program_Id = ps.Program_Id',
+                    'inner'
+                )
+                ->where('sp.Program_Id', $programId)
+                ->where('sp.Center_Id', $centerId)
+                ->where('sp.Batch_Id', $batchId)
+                ->where('sp.Student_Status', 'Active');
+        }
+
+        $students = $builder
+            ->orderBy('s.First_Name', 'ASC')
+            ->orderBy('s.Last_Name', 'ASC')
+            ->get()
+            ->getResultArray();
+
+        // Keep the common fields expected by the Fees view.
+        foreach ($students as &$student) {
+            $student['Program_Id'] = $programId;
+            $student['Center_Id']  = $centerId;
+            $student['Batch_Id']   = $batchId;
+        }
+
+        unset($student);
+
+        return $students;
+    }
+
+
+
     /**
      * ==========================================
      * FEES MAIN PAGE
@@ -432,35 +533,19 @@ class Fees extends BaseController
 
         try {
 
-            /*
-             * ==========================================
-             * GET ACTIVE STUDENTS
-             * ==========================================
-             */
 
-            $students = $this->db
-                ->table('student_program sp')
-                ->select('
-                    sp.Student_Program_Id,
-                    sp.Student_Id,
-                    sp.Program_Id,
-                    sp.Center_Id,
-                    sp.Batch_Id,
-                    s.First_Name,
-                    s.Last_Name,
-                    s.Phone_No
-                ')
-                ->join(
-                    'student s',
-                    's.Student_Id = sp.Student_Id'
-                )
-                ->where('sp.Program_Id', $programId)
-                ->where('sp.Center_Id', $centerId)
-                ->where('sp.Batch_Id', $batchId)
-                ->where('sp.Student_Status', 'Active')
-                ->orderBy('s.First_Name', 'ASC')
-                ->get()
-                ->getResultArray();
+            /*
+|--------------------------------------------------------------------------
+| GET ACTIVE STUDENTS FROM THE CORRECT PROGRAM TABLE
+|--------------------------------------------------------------------------
+*/
+
+            $students = $this->getActiveStudentRoster(
+                $programId,
+                $centerId,
+                $batchId
+            );
+
 
 
             /*
@@ -735,6 +820,33 @@ class Fees extends BaseController
 
 
         /*
+|--------------------------------------------------------------------------
+| GET VALID ACTIVE STUDENTS FOR SELECTED PROGRAM
+|--------------------------------------------------------------------------
+*/
+
+        $activeStudents = $this->getActiveStudentRoster(
+            $programId,
+            $centerId,
+            $batchId
+        );
+
+        if (empty($activeStudents)) {
+            return $this->response->setJSON([
+                'status'  => false,
+                'message' => 'No active students were found in this batch.'
+            ]);
+        }
+
+        // Build a lookup for secure student validation.
+        $validStudentIds = array_fill_keys(
+            array_column($activeStudents, 'Student_Id'),
+            true
+        );
+
+
+
+        /*
          * ======================================
          * DATABASE TRANSACTION
          * ======================================
@@ -768,28 +880,24 @@ class Fees extends BaseController
             }
 
 
+
             /*
-             * ==========================================
-             * IMPORTANT SECURITY CHECK
-             *
-             * Student must belong to the selected
-             * Program + Center + Batch.
-             * ==========================================
-             */
+|--------------------------------------------------------------------------
+| SECURITY CHECK
+|--------------------------------------------------------------------------
+| Submitted student must exist in the actual active program roster.
+*/
 
-            $studentValid = $this->db
-                ->table('student_program')
-                ->where('Student_Id', $studentId)
-                ->where('Program_Id', $programId)
-                ->where('Center_Id', $centerId)
-                ->where('Batch_Id', $batchId)
-                ->where('Student_Status', 'Active')
-                ->countAllResults();
+            if (!isset($validStudentIds[$studentId])) {
 
+                $this->db->transRollback();
 
-            if (!$studentValid) {
-                continue;
+                return $this->response->setJSON([
+                    'status'  => false,
+                    'message' => 'Invalid or inactive student submitted: ' . $studentId
+                ]);
             }
+
 
 
             /*

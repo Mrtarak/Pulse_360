@@ -1,210 +1,220 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Enrollment Reports | Pulse 360</title>
-
+    <title>Pulse 360 | Enrolment Report</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <style>
+        :root {
+            --pulse-blue: #1B4482;
+            --pulse-light: #eef3fa;
+            --ink: #243247;
+            --muted: #718096;
+        }
+
         body {
-            background: #f3f4f6;
-            font-family: Arial, sans-serif;
-            color: #333;
+            background: #f5f7fb;
+            color: var(--ink);
+            font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
         }
 
-        .page-shell {
-            max-width: 1515px;
-            margin: 25px auto;
-            padding: 30px;
+        .topbar {
             background: #fff;
-            border-radius: 18px;
-            min-height: 600px;
-            box-shadow: 0 3px 15px rgba(0,0,0,.05);
+            border-bottom: 1px solid #e7ebf2;
         }
 
-        .breadcrumb {
-            font-size: 13px;
-            margin-bottom: 18px;
-        }
-
-        .breadcrumb a {
-            color: #1d477f;
-            text-decoration: none;
+        .brand-mark {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: var(--pulse-blue);
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-size: 20px;
         }
 
         .page-title {
-            color: #1d477f;
-            font-weight: 700;
-            font-size: 25px;
+            color: var(--pulse-blue);
+            font-weight: 750;
+            letter-spacing: -.4px;
         }
 
-        .page-subtitle {
-            color: #777;
-            font-size: 14px;
+        .muted {
+            color: var(--muted);
         }
 
-        .filter-card,
-        .report-card {
-            border: 1px solid #e4e8ef;
-            border-radius: 12px;
+        .panel,
+        .stat-card {
             background: #fff;
-            box-shadow: 0 2px 8px rgba(0,0,0,.035);
+            border: 1px solid #e8edf4;
+            border-radius: 14px;
+            box-shadow: 0 3px 14px rgba(20, 45, 80, .035);
         }
 
-        .filter-card {
-            padding: 20px;
-        }
-
-        .report-card {
-            padding: 20px;
+        .stat-card {
+            padding: 18px 19px;
+            cursor: pointer;
+            transition: .18s ease;
             height: 100%;
         }
 
-        .section-heading {
-            color: #1d477f;
-            font-size: 17px;
+        .stat-card:hover,
+        .stat-card.active {
+            border-color: var(--pulse-blue);
+            box-shadow: 0 5px 18px rgba(27, 68, 130, .10);
+            transform: translateY(-1px);
+        }
+
+        .stat-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: var(--pulse-light);
+            color: var(--pulse-blue);
+            display: grid;
+            place-items: center;
+            font-size: 19px;
+        }
+
+        .stat-value {
+            font-size: 27px;
+            font-weight: 750;
+            line-height: 1.1;
+        }
+
+        .section-label {
+            color: var(--pulse-blue);
             font-weight: 700;
-            margin-bottom: 18px;
+            font-size: 15px;
         }
 
         .form-label {
-            font-size: 13px;
-            font-weight: 600;
-            color: #444;
+            font-size: 12px;
+            font-weight: 650;
+            color: #536176;
+            margin-bottom: 6px;
         }
 
-        .form-control,
-        .form-select {
-            font-size: 13px;
+        .form-select,
+        .form-control {
+            border-color: #dce3ed;
+            border-radius: 8px;
             min-height: 39px;
-            border-color: #d8dee8;
+            font-size: 13px;
+        }
+
+        .form-select:focus,
+        .form-control:focus {
+            border-color: #7895c0;
+            box-shadow: 0 0 0 .2rem rgba(27, 68, 130, .10);
         }
 
         .btn-primary {
-            background: #1d477f;
-            border-color: #1d477f;
+            background: var(--pulse-blue);
+            border-color: var(--pulse-blue);
         }
 
         .btn-primary:hover {
-            background: #15365f;
-            border-color: #15365f;
+            background: #143666;
+            border-color: #143666;
         }
 
         .btn-outline-primary {
-            color: #1d477f;
-            border-color: #1d477f;
+            color: var(--pulse-blue);
+            border-color: var(--pulse-blue);
         }
 
         .btn-outline-primary:hover {
-            background: #1d477f;
-            color: #fff;
+            background: var(--pulse-blue);
+            border-color: var(--pulse-blue);
         }
 
-        .summary-card {
-            border: 1px solid #e5e9f0;
-            border-radius: 12px;
-            padding: 19px;
-            background: #fff;
-            height: 100%;
-        }
-
-        .summary-icon {
-            width: 43px;
-            height: 43px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 23px;
-            margin-bottom: 12px;
-        }
-
-        .icon-blue {
-            background: #e8efff;
-            color: #315b91;
-        }
-
-        .icon-green {
-            background: #e5f7ed;
-            color: #45a477;
-        }
-
-        .icon-orange {
-            background: #fff1df;
-            color: #e5a34b;
-        }
-
-        .icon-purple {
-            background: #f1eaff;
-            color: #8767b5;
-        }
-
-        .summary-label {
-            font-size: 13px;
-            color: #777;
-            margin-bottom: 5px;
-        }
-
-        .summary-value {
-            font-size: 25px;
-            font-weight: 700;
-            color: #1d477f;
-        }
-
-        .chart-container {
+        .chart-wrap {
+            height: 260px;
             position: relative;
-            height: 280px;
         }
 
         .table thead th {
-            background: #eef2f8;
-            color: #1d477f;
-            font-size: 13px;
+            background: #f0f4fa;
+            color: #42536c;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .35px;
             white-space: nowrap;
+            padding: 12px 11px;
+            border-bottom: 1px solid #e2e8f0;
         }
 
         .table tbody td {
-            font-size: 13px;
+            font-size: 12px;
+            white-space: nowrap;
+            padding: 11px;
+            border-color: #edf0f5;
             vertical-align: middle;
         }
 
-        .badge-active {
-            background: #e3f6eb;
-            color: #198754;
-        }
-
-        .badge-completed {
-            background: #e8efff;
-            color: #2454a6;
-        }
-
-        .badge-dropout {
-            background: #fde8e8;
-            color: #c0392b;
+        .table tbody tr:hover {
+            background: #f8faff;
         }
 
         .table-responsive {
-            border-radius: 8px;
+            border-radius: 10px;
         }
 
-        .record-count {
-            font-size: 13px;
-            color: #777;
+        .pill {
+            display: inline-block;
+            padding: 4px 9px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 700;
         }
 
-        @media(max-width: 768px) {
-            .page-shell {
-                margin: 10px;
-                padding: 18px;
+        .pill-active {
+            background: #e6f6ed;
+            color: #18834b;
+        }
+
+        .pill-inactive {
+            background: #fff0ed;
+            color: #c24b37;
+        }
+
+        .pill-completed {
+            background: #fff5d9;
+            color: #987000;
+        }
+
+        .pill-other {
+            background: #edf1f6;
+            color: #58677a;
+        }
+
+        .table-footer {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .filter-chip {
+            font-size: 11px;
+            background: #eef3fa;
+            color: var(--pulse-blue);
+            border-radius: 20px;
+            padding: 5px 9px;
+        }
+
+        @media(max-width:767px) {
+            .page-heading-row {
+                align-items: flex-start !important;
+                gap: 12px;
+                flex-direction: column;
             }
 
-            .page-title {
-                font-size: 21px;
+            .chart-wrap {
+                height: 230px;
             }
         }
     </style>
@@ -212,739 +222,311 @@
 
 <body>
 
-<div class="page-shell">
-
-    <!-- Breadcrumb -->
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item">
-                <a href="dashboard.html">Dashboard</a>
-            </li>
-            <li class="breadcrumb-item">
-                <a href="reports-dashboard.html">Reports</a>
-            </li>
-            <li class="breadcrumb-item active" aria-current="page">
-                Enrollment Reports
-            </li>
-        </ol>
-    </nav>
-
-    <!-- Page Header -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
-        <div>
-            <h3 class="page-title">
-                <i class="mdi mdi-account-group-outline me-2"></i>
-                Enrollment Reports
-            </h3>
-            <p class="page-subtitle mb-0">
-                Analyse participant enrollment across programmes, centres and locations.
-            </p>
-        </div>
-
-        <button class="btn btn-success btn-sm" onclick="exportCSV()">
-            <i class="mdi mdi-microsoft-excel me-1"></i>
-            Export Excel
-        </button>
-    </div>
-
-    <!-- Filters -->
-    <div class="filter-card mb-4">
-
-        <h5 class="section-heading">
-            <i class="mdi mdi-filter-outline me-2"></i>
-            Report Filters
-        </h5>
-
-        <div class="row g-3">
-
-            <div class="col-lg-3 col-md-4">
-                <label class="form-label">From Date</label>
-                <input type="date" class="form-control" id="fromDate">
-            </div>
-
-            <div class="col-lg-3 col-md-4">
-                <label class="form-label">To Date</label>
-                <input type="date" class="form-control" id="toDate">
-            </div>
-
-            <div class="col-lg-3 col-md-4">
-                <label class="form-label">Programme</label>
-                <select class="form-select" id="programFilter">
-                    <option value="">All Programmes</option>
-                    <option value="Learning Adda">Learning Adda</option>
-                    <option value="Doosra Mauka">Doosra Mauka</option>
-                    <option value="Digital Shakti">Digital Shakti</option>
-                    <option value="Vijetaas">Vijetaas</option>
-                    <option value="School Sahyog">School Sahyog</option>
-                </select>
-            </div>
-
-            <div class="col-lg-3 col-md-4">
-                <label class="form-label">Centre</label>
-                <select class="form-select" id="centerFilter">
-                    <option value="">All Centres</option>
-                    <option value="Siliguri Centre">Siliguri Centre</option>
-                    <option value="Kolkata Centre">Kolkata Centre</option>
-                    <option value="Jalpaiguri Centre">Jalpaiguri Centre</option>
-                    <option value="Darjeeling Centre">Darjeeling Centre</option>
-                </select>
-            </div>
-
-            <div class="col-lg-3 col-md-4">
-                <label class="form-label">Batch</label>
-                <select class="form-select" id="batchFilter">
-                    <option value="">All Batches</option>
-                    <option value="Batch A">Batch A</option>
-                    <option value="Batch B">Batch B</option>
-                    <option value="Batch C">Batch C</option>
-                    <option value="Batch D">Batch D</option>
-                </select>
-            </div>
-
-            <div class="col-lg-3 col-md-4">
-                <label class="form-label">Session</label>
-                <select class="form-select" id="sessionFilter">
-                    <option value="">All Sessions</option>
-                    <option value="2024-2025">2024-2025</option>
-                    <option value="2025-2026">2025-2026</option>
-                    <option value="2026-2027">2026-2027</option>
-                </select>
-            </div>
-
-            <div class="col-lg-3 col-md-4">
-                <label class="form-label">Gender</label>
-                <select class="form-select" id="genderFilter">
-                    <option value="">All</option>
-                    <option value="Female">Female</option>
-                    <option value="Male">Male</option>
-                    <option value="Other">Other</option>
-                </select>
-            </div>
-
-            <div class="col-lg-3 col-md-4">
-                <label class="form-label">Participant Group</label>
-                <select class="form-select" id="groupFilter">
-                    <option value="">All Groups</option>
-                    <option value="Children">Children</option>
-                    <option value="Women">Women</option>
-                    <option value="Youth">Youth</option>
-                </select>
-            </div>
-
-        </div>
-
-        <div class="d-flex flex-wrap gap-2 mt-4">
-            <button class="btn btn-primary btn-sm px-4" onclick="applyFilters()">
-                <i class="mdi mdi-filter-check me-1"></i>
-                Apply Filters
-            </button>
-
-            <button class="btn btn-outline-secondary btn-sm px-4" onclick="resetFilters()">
-                <i class="mdi mdi-refresh me-1"></i>
-                Reset
-            </button>
-        </div>
-
-    </div>
-
-    <!-- Summary Cards -->
-    <div class="row g-3 mb-4">
-
-        <div class="col-xl col-md-4 col-sm-6">
-            <div class="summary-card">
-                <div class="summary-icon icon-blue">
-                    <i class="mdi mdi-account-group"></i>
-                </div>
-                <div class="summary-label">Total Enrolled</div>
-                <div class="summary-value" id="totalEnrolled">0</div>
-            </div>
-        </div>
-
-        <div class="col-xl col-md-4 col-sm-6">
-            <div class="summary-card">
-                <div class="summary-icon icon-green">
-                    <i class="mdi mdi-account-plus"></i>
-                </div>
-                <div class="summary-label">New Enrollments</div>
-                <div class="summary-value" id="newEnrollments">0</div>
-            </div>
-        </div>
-
-        <div class="col-xl col-md-4 col-sm-6">
-            <div class="summary-card">
-                <div class="summary-icon icon-purple">
-                    <i class="mdi mdi-gender-female"></i>
-                </div>
-                <div class="summary-label">Female Participants</div>
-                <div class="summary-value" id="femaleParticipants">0</div>
-            </div>
-        </div>
-
-        <div class="col-xl col-md-4 col-sm-6">
-            <div class="summary-card">
-                <div class="summary-icon icon-orange">
-                    <i class="mdi mdi-map-marker-multiple"></i>
-                </div>
-                <div class="summary-label">Total Centres</div>
-                <div class="summary-value" id="totalCenters">0</div>
-            </div>
-        </div>
-
-        <div class="col-xl col-md-4 col-sm-6">
-            <div class="summary-card">
-                <div class="summary-icon icon-blue">
-                    <i class="mdi mdi-book-multiple"></i>
-                </div>
-                <div class="summary-label">Programmes</div>
-                <div class="summary-value" id="totalPrograms">0</div>
-            </div>
-        </div>
-
-    </div>
-
-    <!-- Charts -->
-    <div class="row g-4 mb-4">
-
-        <div class="col-lg-6">
-            <div class="report-card">
-                <h5 class="section-heading">Year-wise Enrollment Growth</h5>
-                <div class="chart-container">
-                    <canvas id="yearChart"></canvas>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-lg-6">
-            <div class="report-card">
-                <h5 class="section-heading">Programme-wise Enrollment</h5>
-                <div class="chart-container">
-                    <canvas id="programChart"></canvas>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-lg-6">
-            <div class="report-card">
-                <h5 class="section-heading">Centre-wise Enrollment</h5>
-                <div class="chart-container">
-                    <canvas id="centerChart"></canvas>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-lg-6">
-            <div class="report-card">
-                <h5 class="section-heading">Gender-wise Distribution</h5>
-                <div class="chart-container">
-                    <canvas id="genderChart"></canvas>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-lg-6">
-            <div class="report-card">
-                <h5 class="section-heading">Participant Group Distribution</h5>
-                <div class="chart-container">
-                    <canvas id="groupChart"></canvas>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-lg-6">
-            <div class="report-card">
-                <h5 class="section-heading">Location-wise Enrollment</h5>
-                <div class="chart-container">
-                    <canvas id="locationChart"></canvas>
-                </div>
-            </div>
-        </div>
-
-    </div>
-
-    <!-- Participant Details -->
-    <div class="report-card">
-
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <main class="container-fluid px-3 px-lg-4 py-4">
+        <div class="d-flex justify-content-between page-heading-row align-items-center mb-4">
             <div>
-                <h5 class="section-heading mb-1">Participant Enrollment Details</h5>
-                <span class="record-count" id="recordCount">Showing 0 records</span>
+                <div class="small muted mb-1">Reports / Enrolment</div>
+                <h2 class="page-title mb-1">Enrolment Report</h2>
+                <div class="muted small">Overview of student enrolments across all five core programs.</div>
             </div>
-
-            <div style="max-width:250px;width:100%;">
-                <input type="text" class="form-control" id="tableSearch"
-                       placeholder="Search participant...">
+            <div class="d-flex gap-2 flex-wrap">
+                <button class="btn btn-outline-primary btn-sm px-3" id="resetBtn"><i
+                        class="bi bi-arrow-counterclockwise me-1"></i>Reset Filters</button>
+                <button class="btn btn-primary btn-sm px-3" id="exportBtn"><i
+                        class="bi bi-file-earmark-excel me-1"></i>Export Excel</button>
             </div>
         </div>
 
-        <div class="table-responsive">
-            <table class="table table-bordered table-hover mb-0">
-                <thead>
-                    <tr>
-                        <th>Sl. No.</th>
-                        <th>Participant Name</th>
-                        <th>Programme</th>
-                        <th>Centre</th>
-                        <th>Batch</th>
-                        <th>Session</th>
-                        <th>Enrollment Date</th>
-                        <th>Gender</th>
-                        <th>Group</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-
-                <tbody id="enrollmentTable"></tbody>
-            </table>
+        <div class="row g-3 mb-4" id="statCards">
+            <div class="col-6 col-xl-3">
+                <div class="stat-card active" data-card-filter="all">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="muted small mb-2">Total Enrolments</div>
+                            <div class="stat-value" id="totalCount">0</div>
+                            <div class="muted small mt-2">All programs</div>
+                        </div>
+                        <div class="stat-icon"><i class="bi bi-people"></i></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-3">
+                <div class="stat-card" data-card-filter="Active">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="muted small mb-2">Active Students</div>
+                            <div class="stat-value" id="activeCount">0</div>
+                            <div class="muted small mt-2">Currently active</div>
+                        </div>
+                        <div class="stat-icon"><i class="bi bi-person-check"></i></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-3">
+                <div class="stat-card" data-card-filter="Inactive">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="muted small mb-2">Inactive Students</div>
+                            <div class="stat-value" id="inactiveCount">0</div>
+                            <div class="muted small mt-2">Inactive enrolments</div>
+                        </div>
+                        <div class="stat-icon"><i class="bi bi-person-dash"></i></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-3">
+                <div class="stat-card" data-card-filter="programs">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="muted small mb-2">Programs</div>
+                            <div class="stat-value" id="programCount">5</div>
+                            <div class="muted small mt-2">Core programs</div>
+                        </div>
+                        <div class="stat-icon"><i class="bi bi-grid"></i></div>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <div id="noRecords" class="text-center text-muted py-4 d-none">
-            <i class="mdi mdi-database-search-outline fs-2"></i>
-            <p class="mb-0">No enrollment records found.</p>
+        <section class="panel p-3 p-lg-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <div class="section-label"><i class="bi bi-funnel me-2"></i>Report Filters</div>
+                    <div class="muted small">Choose one or more filters to update the report.</div>
+                </div>
+                <span class="filter-chip" id="activeFilterLabel">Showing all enrolments</span>
+            </div>
+            <div class="row g-3">
+                <div class="col-12 col-sm-6 col-lg-3"><label class="form-label">Program</label><select
+                        id="programFilter" class="form-select">
+                        <option value="">All Programs</option>
+                    </select></div>
+                <div class="col-12 col-sm-6 col-lg-3"><label class="form-label">Student Status</label><select
+                        id="statusFilter" class="form-select">
+                        <option value="">All Statuses</option>
+                        <option>Active</option>
+                        <option>Inactive</option>
+                        <option>Completed</option>
+                    </select></div>
+                <div class="col-12 col-sm-6 col-lg-3"><label class="form-label">Gender</label><select id="genderFilter"
+                        class="form-select">
+                        <option value="">All Genders</option>
+                        <option>Female</option>
+                        <option>Male</option>
+                        <option>Other</option>
+                    </select></div>
+                <div class="col-12 col-sm-6 col-lg-3"><label class="form-label">Category</label><select
+                        id="categoryFilter" class="form-select">
+                        <option value="">All Categories</option>
+                    </select></div>
+                <div class="col-12 col-sm-6 col-lg-3"><label class="form-label">Center</label><select id="centerFilter"
+                        class="form-select">
+                        <option value="">All Centers</option>
+                    </select></div>
+                <div class="col-12 col-sm-6 col-lg-3"><label class="form-label">Batch</label><select id="batchFilter"
+                        class="form-select">
+                        <option value="">All Batches</option>
+                    </select></div>
+                <div class="col-12 col-sm-6 col-lg-3"><label class="form-label">Enrolled From</label><input type="date"
+                        id="fromDate" class="form-control"></div>
+                <div class="col-12 col-sm-6 col-lg-3"><label class="form-label">Enrolled To</label><input type="date"
+                        id="toDate" class="form-control"></div>
+            </div>
+        </section>
+
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-xl-6">
+                <section class="panel p-3 p-lg-4 h-100">
+                    <div class="section-label mb-1">Enrolments by Program</div>
+                    <div class="muted small mb-3">Distribution across core programs</div>
+                    <div class="chart-wrap"><canvas id="programChart"></canvas></div>
+                </section>
+            </div>
+            <div class="col-12 col-xl-6">
+                <section class="panel p-3 p-lg-4 h-100">
+                    <div class="section-label mb-1">Student Status</div>
+                    <div class="muted small mb-3">Active, inactive and completed enrolments</div>
+                    <div class="chart-wrap"><canvas id="statusChart"></canvas></div>
+                </section>
+            </div>
+            <div class="col-12 col-xl-6">
+                <section class="panel p-3 p-lg-4 h-100">
+                    <div class="section-label mb-1">Gender Distribution</div>
+                    <div class="muted small mb-3">Student count by gender</div>
+                    <div class="chart-wrap"><canvas id="genderChart"></canvas></div>
+                </section>
+            </div>
+            <div class="col-12 col-xl-6">
+                <section class="panel p-3 p-lg-4 h-100">
+                    <div class="section-label mb-1">Monthly Enrolment Trend</div>
+                    <div class="muted small mb-3">Number of enrolments by month</div>
+                    <div class="chart-wrap"><canvas id="monthlyChart"></canvas></div>
+                </section>
+            </div>
         </div>
 
-    </div>
-
-</div>
-
-<script>
-    // Demo enrollment data
-    const enrollmentData = [
-        {name:"Aarohi Sharma",program:"Learning Adda",center:"Siliguri Centre",batch:"Batch A",session:"2024-2025",date:"2024-06-15",gender:"Female",group:"Children",status:"Active",location:"Siliguri"},
-        {name:"Riya Das",program:"Vijetaas",center:"Kolkata Centre",batch:"Batch B",session:"2024-2025",date:"2024-08-10",gender:"Female",group:"Youth",status:"Active",location:"Kolkata"},
-        {name:"Rahul Roy",program:"Digital Shakti",center:"Jalpaiguri Centre",batch:"Batch A",session:"2024-2025",date:"2024-09-20",gender:"Male",group:"Children",status:"Completed",location:"Jalpaiguri"},
-        {name:"Priya Singh",program:"Doosra Mauka",center:"Siliguri Centre",batch:"Batch C",session:"2025-2026",date:"2025-04-12",gender:"Female",group:"Women",status:"Active",location:"Siliguri"},
-        {name:"Ananya Roy",program:"Learning Adda",center:"Darjeeling Centre",batch:"Batch B",session:"2025-2026",date:"2025-05-18",gender:"Female",group:"Children",status:"Active",location:"Darjeeling"},
-        {name:"Amit Das",program:"School Sahyog",center:"Kolkata Centre",batch:"Batch D",session:"2025-2026",date:"2025-06-22",gender:"Male",group:"Youth",status:"Dropout",location:"Kolkata"},
-        {name:"Sneha Gupta",program:"Vijetaas",center:"Jalpaiguri Centre",batch:"Batch A",session:"2025-2026",date:"2025-08-05",gender:"Female",group:"Youth",status:"Active",location:"Jalpaiguri"},
-        {name:"Pooja Sharma",program:"Doosra Mauka",center:"Darjeeling Centre",batch:"Batch C",session:"2025-2026",date:"2025-10-14",gender:"Female",group:"Women",status:"Completed",location:"Darjeeling"},
-        {name:"Suman Das",program:"Digital Shakti",center:"Siliguri Centre",batch:"Batch D",session:"2026-2027",date:"2026-04-08",gender:"Male",group:"Youth",status:"Active",location:"Siliguri"},
-        {name:"Moumita Sen",program:"Learning Adda",center:"Kolkata Centre",batch:"Batch A",session:"2026-2027",date:"2026-04-19",gender:"Female",group:"Children",status:"Active",location:"Kolkata"},
-        {name:"Neha Roy",program:"Vijetaas",center:"Darjeeling Centre",batch:"Batch B",session:"2026-2027",date:"2026-05-11",gender:"Female",group:"Youth",status:"Active",location:"Darjeeling"},
-        {name:"Karan Singh",program:"School Sahyog",center:"Jalpaiguri Centre",batch:"Batch D",session:"2026-2027",date:"2026-06-16",gender:"Male",group:"Children",status:"Active",location:"Jalpaiguri"},
-        {name:"Meena Devi",program:"Doosra Mauka",center:"Siliguri Centre",batch:"Batch C",session:"2026-2027",date:"2026-07-02",gender:"Female",group:"Women",status:"Active",location:"Siliguri"},
-        {name:"Arjun Paul",program:"Digital Shakti",center:"Kolkata Centre",batch:"Batch A",session:"2026-2027",date:"2026-08-21",gender:"Male",group:"Youth",status:"Completed",location:"Kolkata"},
-        {name:"Ishita Roy",program:"Learning Adda",center:"Jalpaiguri Centre",batch:"Batch B",session:"2026-2026",date:"2026-09-10",gender:"Female",group:"Children",status:"Active",location:"Jalpaiguri"}
-    ];
-
-    let filteredData = [...enrollmentData];
-    let charts = {};
-
-    // Previous chart colour palette
-    const chartColors = [
-        '#315b91',
-        '#45a477',
-        '#e5a34b',
-        '#8767b5',
-        '#d66c6c'
-    ];
-
-    // Shared chart styling
-    const commonChartOptions = {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-            legend: {
-                position: 'bottom',
-                labels: {
-                    usePointStyle: true,
-                    pointStyle: 'circle',
-                    padding: 18,
-                    boxWidth: 8,
-                    boxHeight: 8,
-                    font: {
-                        size: 11
-                    }
-                }
-            }
-        }
-    };
-
-    // Count records by a field
-    function getCounts(data, key) {
-        const counts = {};
-
-        data.forEach(item => {
-            const value = item[key] || 'Not specified';
-            counts[value] = (counts[value] || 0) + 1;
-        });
-
-        return counts;
-    }
-
-    // Destroy old chart before drawing updated chart
-    function destroyChart(id) {
-        if (charts[id]) {
-            charts[id].destroy();
-        }
-    }
-
-    // Previous bar chart style
-    function createBarChart(id, labels, values, horizontal = false) {
-        destroyChart(id);
-
-        const options = {
-            ...commonChartOptions,
-            plugins: {
-                legend: { display: false }
-            },
-            scales: {
-                x: {
-                    beginAtZero: true,
-                    grid: {
-                        color: '#edf0f4'
-                    },
-                    ticks: {
-                        precision: 0
-                    }
-                },
-                y: {
-                    beginAtZero: true,
-                    grid: {
-                        color: horizontal ? '#edf0f4' : 'transparent'
-                    },
-                    ticks: {
-                        precision: 0
-                    }
-                }
-            }
-        };
-
-        if (horizontal) {
-            options.indexAxis = 'y';
-        }
-
-        charts[id] = new Chart(document.getElementById(id), {
-            type: 'bar',
-            data: {
-                labels: labels,
-                datasets: [{
-                    label: 'Participants',
-                    data: values,
-                    backgroundColor: chartColors,
-                    borderRadius: 6,
-                    borderSkipped: false,
-                    barThickness: 'flex',
-                    maxBarThickness: 38
-                }]
-            },
-            options: options
-        });
-    }
-
-    // Previous doughnut chart style
-    function createDoughnutChart(id, labels, values) {
-        destroyChart(id);
-
-        charts[id] = new Chart(document.getElementById(id), {
-            type: 'doughnut',
-            data: {
-                labels: labels,
-                datasets: [{
-                    data: values,
-                    backgroundColor: chartColors,
-                    borderColor: '#fff',
-                    borderWidth: 3,
-                    hoverOffset: 6
-                }]
-            },
-            options: {
-                ...commonChartOptions,
-                cutout: '62%'
-            }
-        });
-    }
-
-    // Previous pie chart style
-    function createPieChart(id, labels, values) {
-        destroyChart(id);
-
-        charts[id] = new Chart(document.getElementById(id), {
-            type: 'pie',
-            data: {
-                labels: labels,
-                datasets: [{
-                    data: values,
-                    backgroundColor: chartColors,
-                    borderColor: '#fff',
-                    borderWidth: 3,
-                    hoverOffset: 6
-                }]
-            },
-            options: commonChartOptions
-        });
-    }
-
-    // Update all report cards, charts and table
-    function updateReport(data) {
-
-        // Summary cards
-        document.getElementById('totalEnrolled').textContent = data.length;
-
-        const currentYear = new Date().getFullYear();
-
-        const newCount = data.filter(item =>
-            new Date(item.date + 'T00:00:00').getFullYear() === currentYear
-        ).length;
-
-        document.getElementById('newEnrollments').textContent = newCount;
-
-        document.getElementById('femaleParticipants').textContent =
-            data.filter(item => item.gender === 'Female').length;
-
-        document.getElementById('totalCenters').textContent =
-            new Set(data.map(item => item.center)).size;
-
-        document.getElementById('totalPrograms').textContent =
-            new Set(data.map(item => item.program)).size;
-
-        // Year-wise Enrollment Growth - Bar chart
-        const yearCounts = {};
-
-        data.forEach(item => {
-            const year = item.date.substring(0, 4);
-            yearCounts[year] = (yearCounts[year] || 0) + 1;
-        });
-
-        const years = Object.keys(yearCounts).sort();
-
-        createBarChart(
-            'yearChart',
-            years,
-            years.map(year => yearCounts[year])
-        );
-
-        // Programme-wise Enrollment - Doughnut chart
-        const programCounts = getCounts(data, 'program');
-
-        createDoughnutChart(
-            'programChart',
-            Object.keys(programCounts),
-            Object.values(programCounts)
-        );
-
-        // Centre-wise Enrollment - Horizontal bar chart
-        const centerCounts = getCounts(data, 'center');
-
-        createBarChart(
-            'centerChart',
-            Object.keys(centerCounts),
-            Object.values(centerCounts),
-            true
-        );
-
-        // Gender-wise Distribution - Pie chart
-        const genderCounts = getCounts(data, 'gender');
-
-        createPieChart(
-            'genderChart',
-            Object.keys(genderCounts),
-            Object.values(genderCounts)
-        );
-
-        // Participant Group Distribution - Bar chart
-        const groupCounts = getCounts(data, 'group');
-
-        createBarChart(
-            'groupChart',
-            Object.keys(groupCounts),
-            Object.values(groupCounts)
-        );
-
-        // Location-wise Enrollment - Bar chart
-        const locationCounts = getCounts(data, 'location');
-
-        createBarChart(
-            'locationChart',
-            Object.keys(locationCounts),
-            Object.values(locationCounts)
-        );
-
-        renderTable(data);
-    }
-
-    // Format date for display
-    function formatDate(dateString) {
-        const parts = dateString.split('-');
-        return parts[2] + '-' + parts[1] + '-' + parts[0];
-    }
-
-    // Render participant table
-    function renderTable(data) {
-
-        const tbody = document.getElementById('enrollmentTable');
-        const search = document.getElementById('tableSearch').value.toLowerCase();
-
-        const searchedData = data.filter(item =>
-            item.name.toLowerCase().includes(search) ||
-            item.program.toLowerCase().includes(search) ||
-            item.center.toLowerCase().includes(search)
-        );
-
-        tbody.innerHTML = '';
-
-        document.getElementById('recordCount').textContent =
-            'Showing ' + searchedData.length + ' of ' + data.length + ' records';
-
-        document.getElementById('noRecords').classList.toggle(
-            'd-none',
-            searchedData.length !== 0
-        );
-
-        searchedData.forEach((item, index) => {
-
-            let badgeClass = 'badge-active';
-
-            if (item.status === 'Completed') {
-                badgeClass = 'badge-completed';
-            } else if (item.status === 'Dropout') {
-                badgeClass = 'badge-dropout';
-            }
-
-            const row = `
-                <tr>
-                    <td>${index + 1}</td>
-                    <td>${item.name}</td>
-                    <td>${item.program}</td>
-                    <td>${item.center}</td>
-                    <td>${item.batch}</td>
-                    <td>${item.session}</td>
-                    <td>${formatDate(item.date)}</td>
-                    <td>${item.gender}</td>
-                    <td>${item.group}</td>
-                    <td>
-                        <span class="badge ${badgeClass}">
-                            ${item.status}
-                        </span>
-                    </td>
-                </tr>
-            `;
-
-            tbody.insertAdjacentHTML('beforeend', row);
-        });
-    }
-
-    // Apply all filters
-    function applyFilters() {
-
-        const fromDate = document.getElementById('fromDate').value;
-        const toDate = document.getElementById('toDate').value;
-
-        const program = document.getElementById('programFilter').value;
-        const center = document.getElementById('centerFilter').value;
-        const batch = document.getElementById('batchFilter').value;
-        const session = document.getElementById('sessionFilter').value;
-        const gender = document.getElementById('genderFilter').value;
-        const group = document.getElementById('groupFilter').value;
-
-        if (fromDate && toDate && fromDate > toDate) {
-            alert('To Date should not be earlier than From Date.');
-            return;
-        }
-
-        filteredData = enrollmentData.filter(item => {
-
-            const dateMatch =
-                (!fromDate || item.date >= fromDate) &&
-                (!toDate || item.date <= toDate);
-
-            return dateMatch &&
-                (!program || item.program === program) &&
-                (!center || item.center === center) &&
-                (!batch || item.batch === batch) &&
-                (!session || item.session === session) &&
-                (!gender || item.gender === gender) &&
-                (!group || item.group === group);
-        });
-
-        updateReport(filteredData);
-    }
-
-    // Reset all filters
-    function resetFilters() {
-
-        document.getElementById('fromDate').value = '';
-        document.getElementById('toDate').value = '';
-        document.getElementById('programFilter').value = '';
-        document.getElementById('centerFilter').value = '';
-        document.getElementById('batchFilter').value = '';
-        document.getElementById('sessionFilter').value = '';
-        document.getElementById('genderFilter').value = '';
-        document.getElementById('groupFilter').value = '';
-        document.getElementById('tableSearch').value = '';
-
-        filteredData = [...enrollmentData];
-
-        updateReport(filteredData);
-    }
-
-    // Search table records
-    document.getElementById('tableSearch').addEventListener('input', function() {
-        renderTable(filteredData);
-    });
-
-    // Export filtered records as CSV
-    function exportCSV() {
-
-        if (filteredData.length === 0) {
-            alert('No records available to export.');
-            return;
-        }
-
-        const headers = [
-            'Participant Name',
-            'Programme',
-            'Centre',
-            'Batch',
-            'Session',
-            'Enrollment Date',
-            'Gender',
-            'Participant Group',
-            'Status',
-            'Location'
+        <section class="panel p-3 p-lg-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div>
+                    <div class="section-label">Enrolment Details</div>
+                    <div class="muted small">Student-level enrolment records matching the selected filters.</div>
+                </div>
+                <div class="d-flex gap-2 align-items-center">
+                    <input type="search" id="searchInput" class="form-control form-control-sm" style="width:220px"
+                        placeholder="Search name, ID, phone...">
+                    <span class="filter-chip" id="recordCount">0 records</span>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0" id="enrolmentTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Student ID</th>
+                            <th>Student Name</th>
+                            <th>Program</th>
+                            <th>Center</th>
+                            <th>Batch</th>
+                            <th>Enrollment Date</th>
+                            <th>Status</th>
+                            <th>Gender</th>
+                            <th>Date of Birth</th>
+                            <th>Category</th>
+                            <th>Marital Status</th>
+                            <th>Phone</th>
+                            <th>Email</th>
+                            <th>Address</th>
+                            <th>District</th>
+                            <th>State</th>
+                            <th>Education</th>
+                            <th>Mentor</th>
+                            <th>Goal</th>
+                            <th>Program-specific Details</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
+                <div class="table-footer" id="tableSummary">Showing 0 records</div>
+                <div class="table-footer">Excel export includes the currently filtered records.</div>
+            </div>
+        </section>
+
+        <div class="small muted text-center mt-4">Pulse 360 · Enrolment Analytics · Static HTML preview</div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script>
+        // DEMO DATA: replace these sample rows with records from your CI4 controller/API.
+        // Keep the property names consistent to use the filters, charts and Excel export.
+        const enrolments = [
+            { studentId: 'STU260001', name: 'Aarushi Das', program: 'Vijetaas', center: 'Siliguri Centre', batch: 'VJ Batch 01', enrollmentDate: '2026-01-12', status: 'Active', gender: 'Female', dob: '2005-04-18', category: 'OBC', maritalStatus: 'Single', phone: '9876501001', email: 'aarushi@example.com', address: 'Pradhan Nagar', district: 'Darjeeling', state: 'West Bengal', education: 'Undergraduate', mentor: 'Riya Sharma', goal: 'Career Development', details: 'Highest Education: Graduation' },
+            { studentId: 'STU260002', name: 'Rahul Roy', program: 'Learning Adda', center: 'Matigara Centre', batch: 'LA Batch 03', enrollmentDate: '2026-02-05', status: 'Active', gender: 'Male', dob: '2007-08-11', category: 'General', maritalStatus: 'Single', phone: '9876501002', email: 'rahul@example.com', address: 'Matigara', district: 'Darjeeling', state: 'West Bengal', education: 'Class 10', mentor: '—', goal: '—', details: 'Assessment: Baseline' },
+            { studentId: 'STU260003', name: 'Moumita Das', program: 'School Sahyog', center: 'Naxalbari Centre', batch: 'SS Batch 02', enrollmentDate: '2026-02-19', status: 'Completed', gender: 'Female', dob: '2008-01-20', category: 'SC', maritalStatus: 'Single', phone: '9876501003', email: 'moumita@example.com', address: 'Naxalbari', district: 'Darjeeling', state: 'West Bengal', education: 'Class 12', mentor: '—', goal: '—', details: 'Event-based enrolment' },
+            { studentId: 'STU260004', name: 'Sanjay Barman', program: 'Digital Shakti', center: 'Siliguri Centre', batch: 'DS Batch 01', enrollmentDate: '2026-03-08', status: 'Active', gender: 'Male', dob: '1998-06-09', category: 'OBC', maritalStatus: 'Married', phone: '9876501004', email: 'sanjay@example.com', address: 'Champasari', district: 'Darjeeling', state: 'West Bengal', education: 'Graduate', mentor: '—', goal: '—', details: 'Assessment: Endline' },
+            { studentId: 'STU260005', name: 'Puja Khatun', program: 'Doosra Mauka', center: 'Kharibari Centre', batch: 'DM Batch 01', enrollmentDate: '2026-04-14', status: 'Active', gender: 'Female', dob: '1995-11-02', category: 'Minority', maritalStatus: 'Married', phone: '9876501005', email: 'puja@example.com', address: 'Kharibari', district: 'Darjeeling', state: 'West Bengal', education: 'Class 10', mentor: '—', goal: '—', details: 'Siblings: 2' },
+            { studentId: 'STU260006', name: 'Ankit Sharma', program: 'Vijetaas', center: 'Matigara Centre', batch: 'VJ Batch 02', enrollmentDate: '2026-05-22', status: 'Inactive', gender: 'Male', dob: '2004-02-14', category: 'General', maritalStatus: 'Single', phone: '9876501006', email: 'ankit@example.com', address: 'Shiv Mandir', district: 'Darjeeling', state: 'West Bengal', education: 'Diploma', mentor: 'Riya Sharma', goal: 'Employment', details: 'Highest Education: Diploma' },
+            { studentId: 'STU260007', name: 'Rina Toppo', program: 'Learning Adda', center: 'Naxalbari Centre', batch: 'LA Batch 04', enrollmentDate: '2026-06-03', status: 'Active', gender: 'Female', dob: '2006-09-30', category: 'ST', maritalStatus: 'Single', phone: '9876501007', email: 'rina@example.com', address: 'Hatighisa', district: 'Darjeeling', state: 'West Bengal', education: 'Class 9', mentor: '—', goal: '—', details: 'Assessment: Midline' },
+            { studentId: 'STU260008', name: 'Bikash Ghosh', program: 'Doosra Mauka', center: 'Siliguri Centre', batch: 'DM Batch 02', enrollmentDate: '2026-07-17', status: 'Inactive', gender: 'Male', dob: '1992-12-05', category: 'General', maritalStatus: 'Married', phone: '9876501008', email: 'bikash@example.com', address: 'Dabgram', district: 'Jalpaiguri', state: 'West Bengal', education: 'Class 8', mentor: '—', goal: '—', details: 'Siblings: 1' }
         ];
 
-        const rows = filteredData.map(item => [
-            item.name,
-            item.program,
-            item.center,
-            item.batch,
-            item.session,
-            item.date,
-            item.gender,
-            item.group,
-            item.status,
-            item.location
-        ]);
+        const $ = id => document.getElementById(id);
+        const programs = ['Vijetaas', 'Learning Adda', 'School Sahyog', 'Digital Shakti', 'Doosra Mauka'];
+        let filteredRows = [...enrolments];
+        let cardStatus = '';
+        const chartRefs = {};
 
-        const csvContent = [headers, ...rows]
-            .map(row => row.map(value =>
-                '"' + String(value).replace(/"/g, '""') + '"'
-            ).join(','))
-            .join('\n');
+        function fillSelect(id, values) {
+            const select = $(id);
+            [...new Set(values.filter(Boolean))].sort().forEach(value => {
+                const option = document.createElement('option'); option.value = value; option.textContent = value; select.appendChild(option);
+            });
+        }
+        fillSelect('programFilter', programs);
+        fillSelect('categoryFilter', enrolments.map(x => x.category));
+        fillSelect('centerFilter', enrolments.map(x => x.center));
+        fillSelect('batchFilter', enrolments.map(x => x.batch));
 
-        const blob = new Blob(
-            ['\uFEFF' + csvContent],
-            { type: 'text/csv;charset=utf-8;' }
-        );
-
-        const link = document.createElement('a');
-        const url = URL.createObjectURL(blob);
-
-        link.href = url;
-        link.download = 'Enrollment_Report.csv';
-        link.style.display = 'none';
-
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-
-        URL.revokeObjectURL(url);
-    }
-
-    // Initial page load
-    updateReport(filteredData);
-
-</script>
-
+        function getFilteredRows() {
+            const program = $('programFilter').value, status = $('statusFilter').value, gender = $('genderFilter').value;
+            const category = $('categoryFilter').value, center = $('centerFilter').value, batch = $('batchFilter').value;
+            const from = $('fromDate').value, to = $('toDate').value, search = $('searchInput').value.trim().toLowerCase();
+            return enrolments.filter(r => {
+                const haystack = [r.studentId, r.name, r.phone, r.email, r.program, r.center, r.batch].join(' ').toLowerCase();
+                return (!program || r.program === program) && (!status || r.status === status) && (!gender || r.gender === gender) &&
+                    (!category || r.category === category) && (!center || r.center === center) && (!batch || r.batch === batch) &&
+                    (!from || r.enrollmentDate >= from) && (!to || r.enrollmentDate <= to) && (!search || haystack.includes(search)) &&
+                    (!cardStatus || r.status === cardStatus);
+            });
+        }
+        function statusClass(status) {
+            if (status === 'Active') return 'pill pill-active';
+            if (status === 'Inactive') return 'pill pill-inactive';
+            if (status === 'Completed') return 'pill pill-completed';
+            return 'pill pill-other';
+        }
+        function renderTable(rows) {
+            $('tableBody').innerHTML = rows.map((r, i) => `<tr>
+        <td>${i + 1}</td><td class="fw-semibold">${r.studentId}</td><td class="fw-semibold">${r.name}</td><td>${r.program}</td>
+        <td>${r.center}</td><td>${r.batch}</td><td>${r.enrollmentDate}</td><td><span class="${statusClass(r.status)}">${r.status}</span></td>
+        <td>${r.gender}</td><td>${r.dob}</td><td>${r.category}</td><td>${r.maritalStatus}</td><td>${r.phone}</td><td>${r.email}</td>
+        <td>${r.address}</td><td>${r.district}</td><td>${r.state}</td><td>${r.education}</td><td>${r.mentor}</td><td>${r.goal}</td><td>${r.details}</td>
+      </tr>`).join('');
+            $('recordCount').textContent = `${rows.length} records`;
+            $('tableSummary').textContent = rows.length ? `Showing ${rows.length} of ${enrolments.length} enrolment records` : 'No records match the selected filters.';
+        }
+        function countBy(rows, key, order) {
+            const counts = {}; rows.forEach(r => counts[r[key] || 'Not specified'] = (counts[r[key] || 'Not specified'] || 0) + 1);
+            const labels = order || Object.keys(counts).sort(); return { labels, values: labels.map(x => counts[x] || 0) };
+        }
+        function createChart(id, type, labels, values, label) {
+            if (chartRefs[id]) chartRefs[id].destroy();
+            chartRefs[id] = new Chart($(id), {
+                type, data: { labels, datasets: [{ label, data: values, borderWidth: 2, borderRadius: type === 'bar' ? 6 : 0, backgroundColor: type === 'line' ? 'rgba(27,68,130,.12)' : undefined, borderColor: type === 'line' ? '#1B4482' : undefined, fill: type === 'line', tension: .35 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: type === 'doughnut' || type === 'pie', position: 'bottom' } }, scales: (type === 'bar' || type === 'line') ? { y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#edf1f6' } }, x: { grid: { display: false } } } : {} }
+            });
+        }
+        function renderCharts(rows) {
+            let d = countBy(rows, 'program', programs); createChart('programChart', 'bar', d.labels, d.values, 'Students');
+            d = countBy(rows, 'status', ['Active', 'Inactive', 'Completed']); createChart('statusChart', 'doughnut', d.labels, d.values, 'Students');
+            d = countBy(rows, 'gender', ['Female', 'Male', 'Other']); createChart('genderChart', 'pie', d.labels, d.values, 'Students');
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const monthCounts = Array(12).fill(0); rows.forEach(r => { const month = Number(r.enrollmentDate.slice(5, 7)) - 1; if (month >= 0 && month < 12) monthCounts[month]++; });
+            createChart('monthlyChart', 'line', months, monthCounts, 'Enrolments');
+        }
+        function render() {
+            filteredRows = getFilteredRows();
+            $('totalCount').textContent = enrolments.length;
+            $('activeCount').textContent = enrolments.filter(r => r.status === 'Active').length;
+            $('inactiveCount').textContent = enrolments.filter(r => r.status === 'Inactive').length;
+            $('programCount').textContent = programs.length;
+            renderTable(filteredRows); renderCharts(filteredRows);
+            const hasFilters = [$('programFilter').value, $('statusFilter').value, $('genderFilter').value, $('categoryFilter').value, $('centerFilter').value, $('batchFilter').value, $('fromDate').value, $('toDate').value, $('searchInput').value, cardStatus].some(Boolean);
+            $('activeFilterLabel').textContent = hasFilters ? `${filteredRows.length} matching enrolments` : 'Showing all enrolments';
+        }
+        ['programFilter', 'statusFilter', 'genderFilter', 'categoryFilter', 'centerFilter', 'batchFilter', 'fromDate', 'toDate', 'searchInput'].forEach(id => $(id).addEventListener('input', () => { cardStatus = ''; document.querySelectorAll('.stat-card').forEach(c => c.classList.remove('active')); document.querySelector('[data-card-filter="all"]').classList.add('active'); render(); }));
+        document.querySelectorAll('.stat-card').forEach(card => card.addEventListener('click', () => {
+            document.querySelectorAll('.stat-card').forEach(c => c.classList.remove('active')); card.classList.add('active');
+            const value = card.dataset.cardFilter; cardStatus = (value === 'Active' || value === 'Inactive') ? value : '';
+            if (value === 'programs') $('programFilter').value = '';
+            render();
+        }));
+        $('resetBtn').addEventListener('click', () => {
+            ['programFilter', 'statusFilter', 'genderFilter', 'categoryFilter', 'centerFilter', 'batchFilter', 'fromDate', 'toDate', 'searchInput'].forEach(id => $(id).value = '');
+            cardStatus = ''; document.querySelectorAll('.stat-card').forEach(c => c.classList.remove('active')); document.querySelector('[data-card-filter="all"]').classList.add('active'); render();
+        });
+        $('exportBtn').addEventListener('click', () => {
+            if (!window.XLSX) { alert('Excel export library could not be loaded. Please check your internet connection.'); return; }
+            const exportRows = filteredRows.map((r, i) => ({ 'S. No.': i + 1, 'Student ID': r.studentId, 'Student Name': r.name, 'Program': r.program, 'Center': r.center, 'Batch': r.batch, 'Enrollment Date': r.enrollmentDate, 'Student Status': r.status, 'Gender': r.gender, 'Date of Birth': r.dob, 'Category': r.category, 'Marital Status': r.maritalStatus, 'Phone': r.phone, 'Email': r.email, 'Address': r.address, 'District': r.district, 'State': r.state, 'Education': r.education, 'Mentor': r.mentor, 'Goal': r.goal, 'Program-specific Details': r.details }));
+            const ws = XLSX.utils.json_to_sheet(exportRows);
+            ws['!cols'] = Object.keys(exportRows[0] || { 'S. No.': 0 }).map(k => ({ wch: Math.max(k.length, 16) }));
+            const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Enrolment Report');
+            XLSX.writeFile(wb, 'Pulse360_Enrolment_Report.xlsx');
+        });
+        render();
+    </script>
 </body>
+
 </html>

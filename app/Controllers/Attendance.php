@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\ProgramModel;
+use Config\CorePrograms;
 
 class Attendance extends BaseController
 {
@@ -192,6 +193,44 @@ class Attendance extends BaseController
     }
 
 
+    private function getProgramStudentConfig($programId)
+    {
+        $config = [
+            CorePrograms::DIGITAL_SHAKTI => [
+                'table'       => 'digital_shakti_stu',
+                'status'      => 'DS_Status',
+                'directBatch' => true
+            ],
+
+            CorePrograms::DOOSRA_MAUKA => [
+                'table'       => 'doosra_mauka_stu',
+                'status'      => 'DM_Status',
+                'directBatch' => true
+            ],
+
+            CorePrograms::LEARNING_ADDA => [
+                'table'       => 'learning_adda_stu',
+                'status'      => 'LA_Status',
+                'directBatch' => true
+            ],
+
+            CorePrograms::SCHOOL_SAHYOG => [
+                'table'       => 'school_sahyog_stu',
+                'status'      => 'SS_Status',
+                'directBatch' => true
+            ],
+
+            CorePrograms::VIJEETAS => [
+                'table'       => 'vijetaas_stu',
+                'status'      => 'Vijeta_Status',
+                'directBatch' => false
+            ],
+        ];
+
+        return $config[$programId] ?? null;
+    }
+
+
     /*
     |--------------------------------------------------------------------------
     | GET STUDENTS
@@ -244,31 +283,83 @@ class Attendance extends BaseController
          * +
          * Batch
          */
-        $students = $this->db
-            ->table('student_program sp')
+
+        $programConfig = $this->getProgramStudentConfig($programId);
+
+        if (!$programConfig) {
+            return $this->response->setJSON([
+                'status'  => false,
+                'message' => 'Invalid program selected.'
+            ]);
+        }
+
+        $studentTable = $programConfig['table'];
+        $statusColumn = $programConfig['status'];
+
+        $builder = $this->db
+            ->table($studentTable . ' ps')
             ->select("
-                sp.Student_Id,
-                s.First_Name,
-                s.Last_Name,
-                sa.Attendance_Status,
-                sa.Remarks
-            ")
+        ps.Student_Id,
+        s.First_Name,
+        s.Last_Name,
+        sa.Attendance_Status,
+        sa.Remarks
+    ")
             ->join(
                 'student s',
-                's.Student_Id = sp.Student_Id'
-            )
+                's.Student_Id = ps.Student_Id',
+                'inner'
+            );
+
+        if ($programConfig['directBatch']) {
+
+            // Digital Shakti, Doosra Mauka,
+            // Learning Adda and School Sahyog
+
+            $builder
+                ->where('ps.Program_Id', $programId)
+                ->where('ps.Center_Id', $batch['Center_Id'])
+                ->where('ps.Batch_Id', $batchId);
+        } else {
+
+            // Vijetaas uses student_program for
+            // Center and Batch mapping
+
+            $builder->join(
+                'student_program sp',
+                'sp.Student_Id = ps.Student_Id
+         AND sp.Program_Id = ps.Program_Id',
+                'inner'
+            );
+
+            $builder
+                ->where('sp.Program_Id', $programId)
+                ->where('sp.Center_Id', $batch['Center_Id'])
+                ->where('sp.Batch_Id', $batchId)
+                ->where('sp.Student_Status', 'Active');
+        }
+
+        $students = $builder
             ->join(
                 'stu_attendance sa',
-                "sa.Student_Id = sp.Student_Id
-                 AND sa.Batch_Id = sp.Batch_Id
-                 AND sa.Program_Id = sp.Program_Id
-                 AND sa.Attendance_Date = " . $this->db->escape($date),
+                "sa.Student_Id = ps.Student_Id
+         AND sa.Program_Id = " . $this->db->escape($programId) . "
+         AND sa.Center_Id = " . $this->db->escape($batch['Center_Id']) . "
+         AND sa.Batch_Id = " . $this->db->escape($batchId) . "
+         AND sa.Attendance_Date = " . $this->db->escape($date),
                 'left'
             )
-            ->where('sp.Program_Id', $programId)
-            ->where('sp.Batch_Id', $batchId)
+            ->where('ps.' . $statusColumn, 'Active')
+            ->groupBy([
+                'ps.Student_Id',
+                's.First_Name',
+                's.Last_Name',
+                'sa.Attendance_Status',
+                'sa.Remarks'
+            ])
             ->get()
             ->getResultArray();
+
 
 
         return view(
@@ -352,11 +443,14 @@ class Attendance extends BaseController
              * This prevents manually sending another
              * student's ID through the browser.
              */
+
             $studentValid = $this->db
                 ->table('student_program')
                 ->where('Student_Id', $studentId)
                 ->where('Program_Id', $programId)
+                ->where('Center_Id', $centerId)
                 ->where('Batch_Id', $batchId)
+                ->where('Student_Status', 'Active')
                 ->countAllResults();
 
 

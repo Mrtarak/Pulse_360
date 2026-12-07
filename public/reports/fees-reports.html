@@ -1,111 +1,95 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Fees Reports | Pulse 360</title>
+  <title>Pulse 360 - Fees Report</title>
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.materialdesignicons.com/7.4.47/css/materialdesignicons.min.css" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
   <style>
+    :root {
+      --primary: #1B4482;
+      --light: #f4f7fc;
+    }
+
     body {
-      background: #f3f4f6;
+      background: #f4f6f9;
       font-family: Arial, sans-serif;
       color: #333;
     }
 
-    .page-shell {
-      max-width: 1515px;
-      margin: 25px auto;
-      padding: 30px;
-      background: #fff;
-      border-radius: 18px;
-      min-height: 600px;
-    }
-
-    .breadcrumb {
-      font-size: 14px;
-      margin-bottom: 20px;
-    }
-
-    .breadcrumb-item a {
-      color: #315b91;
-      text-decoration: none;
+    .page-container {
+      max-width: 1500px;
+      margin: auto;
+      padding: 25px;
     }
 
     .page-title {
-      color: #1d477f;
+      color: var(--primary);
       font-weight: 700;
-      font-size: 26px;
     }
 
-    .section-card {
-      border: 1px solid #e5e7eb;
+    .card {
+      border: none;
       border-radius: 12px;
-      padding: 20px;
-      background: #fff;
-      height: 100%;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, .06);
+      margin-bottom: 20px;
     }
 
-    .section-title {
-      color: #1d477f;
-      font-size: 17px;
-      font-weight: 700;
-      margin-bottom: 18px;
-    }
-
-    .filter-label {
-      font-size: 13px;
+    .card-header {
+      background: white;
+      border-bottom: 1px solid #eee;
       font-weight: 600;
-      margin-bottom: 7px;
-      color: #444;
+      color: var(--primary);
+      padding: 16px;
     }
 
-    .form-control, .form-select {
-      font-size: 13px;
-      min-height: 39px;
-      border-color: #d8dee8;
+    .form-label {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .form-select,
+    .form-control {
+      min-height: 42px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background: #143566;
     }
 
     .summary-card {
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
-      padding: 18px;
-      background: #fff;
+      padding: 20px;
       height: 100%;
-      position: relative;
-      overflow: hidden;
     }
 
-    .summary-card::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 0;
-      height: 100%;
-      width: 4px;
-      background: var(--card-color);
+    .summary-card .icon {
+      font-size: 27px;
+      color: var(--primary);
     }
 
-    .summary-icon {
-      font-size: 25px;
-      color: var(--card-color);
+    .summary-card h6 {
+      color: #777;
+      margin-top: 12px;
+      font-size: 14px;
     }
 
-    .summary-label {
-      color: #6b7280;
-      font-size: 13px;
-      margin-top: 8px;
-    }
-
-    .summary-value {
-      font-size: 23px;
+    .summary-card h3 {
       font-weight: 700;
-      color: #26364a;
-      margin-top: 5px;
+      margin-top: 6px;
+    }
+
+    .chart-card {
+      padding: 18px;
+      height: 100%;
     }
 
     .chart-container {
@@ -114,81 +98,54 @@
     }
 
     .table thead th {
-      background: #edf2f8;
-      color: #1d477f;
-      font-size: 13px;
+      background: var(--primary);
+      color: white;
       white-space: nowrap;
-      padding: 12px;
+      font-size: 13px;
     }
 
-    .table tbody td {
-      font-size: 13px;
+    .table td {
       vertical-align: middle;
-      padding: 11px 12px;
+      white-space: nowrap;
+      font-size: 13px;
     }
 
     .table-responsive {
       border-radius: 8px;
     }
 
-    .btn-primary {
-      background: #315b91;
-      border-color: #315b91;
+    .badge-paid {
+      background: #e8f5e9;
+      color: #198754;
     }
 
-    .btn-primary:hover {
-      background: #244875;
-      border-color: #244875;
+    .badge-pending {
+      background: #fff3cd;
+      color: #856404;
     }
 
-    .status-badge {
-      padding: 5px 10px;
-      border-radius: 20px;
-      font-size: 11px;
+    .badge-overdue {
+      background: #fde8e8;
+      color: #c0392b;
+    }
+
+    .table tfoot td {
       font-weight: 700;
-      display: inline-block;
+      background: #eef2f8;
     }
 
-    .status-paid {
-      color: #23734c;
-      background: #e5f5ec;
-    }
-
-    .status-pending {
-      color: #a66a16;
-      background: #fff2dc;
-    }
-
-    .amount-paid {
-      color: #278354;
-      font-weight: 700;
-    }
-
-    .amount-pending {
-      color: #c16c35;
-      font-weight: 700;
-    }
-
-    .progress {
-      background: #e9edf3;
-    }
-
-    .progress-bar {
-      background: #45a477;
+    .filter-note {
+      font-size: 12px;
+      color: #777;
     }
 
     @media(max-width:768px) {
-      .page-shell {
-        margin: 10px;
-        padding: 16px;
-      }
-
-      .page-title {
-        font-size: 21px;
+      .page-container {
+        padding: 15px;
       }
 
       .chart-container {
-        height: 260px;
+        height: 250px;
       }
     }
   </style>
@@ -196,705 +153,783 @@
 
 <body>
 
-<div class="container-fluid">
-  <div class="page-shell">
+  <div class="page-container">
 
-    <!-- BREADCRUMB -->
-    <nav aria-label="breadcrumb">
-      <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="#">Dashboard</a></li>
-        <li class="breadcrumb-item"><a href="#">Reports</a></li>
-        <li class="breadcrumb-item active">Fees Reports</li>
-      </ol>
-    </nav>
-
-    <!-- PAGE HEADING -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <!-- PAGE HEADER -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
       <div>
-        <h3 class="page-title mb-1">
-          <i class="mdi mdi-currency-inr"></i> Fees Reports
-        </h3>
-        <p class="text-muted mb-0 small">
-          Fee collection, pending payments and participant-wise fee analysis
+        <h2 class="page-title">
+          <i class="bi bi-cash-stack me-2"></i>Fees Report
+        </h2>
+        <p class="text-muted mb-0">
+          Monitor student fee dues, payments and late fines
         </p>
       </div>
 
-      <button class="btn btn-primary btn-sm" onclick="exportCSV()">
-        <i class="mdi mdi-file-excel"></i> Export Excel
-      </button>
-    </div>
-
-    <!-- FILTERS -->
-    <div class="section-card mb-4">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h5 class="section-title mb-0">
-          <i class="mdi mdi-filter-variant"></i> Filters
-        </h5>
-
-        <button class="btn btn-outline-secondary btn-sm" onclick="resetFilters()">
-          <i class="mdi mdi-refresh"></i> Reset
+      <div class="mt-3 mt-md-0">
+        <button class="btn btn-success" onclick="exportExcel()">
+          <i class="bi bi-file-earmark-excel me-1"></i> Export Excel
         </button>
       </div>
+    </div>
 
-      <div class="row g-3">
+    <!-- FILTER CARD -->
+    <div class="card">
+      <div class="card-header">
+        <i class="bi bi-funnel me-2"></i>Report Filters
+      </div>
 
-        <div class="col-lg-3 col-md-4 col-sm-6">
-          <label class="filter-label">From Date</label>
-          <input type="date" id="fromDate" class="form-control">
+      <div class="card-body">
+        <div class="row g-3">
+
+          <div class="col-md-3">
+            <label class="form-label">Program</label>
+            <select class="form-select" id="program">
+              <option value="">All Programs</option>
+              <option value="Learning Adda">Learning Adda</option>
+              <option value="School Sahyog">School Sahyog</option>
+              <option value="Digital Shakti">Digital Shakti</option>
+              <option value="Doosra Mauka">Doosra Mauka</option>
+            </select>
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label">Center</label>
+            <select class="form-select" id="center">
+              <option value="">All Centers</option>
+            </select>
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label">Batch</label>
+            <select class="form-select" id="batch">
+              <option value="">All Batches</option>
+            </select>
+          </div>
+
+
+          <div class="col-md-3">
+            <label class="form-label">From Date</label>
+            <input type="date" class="form-control" id="fromDate">
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label">To Date</label>
+            <input type="date" class="form-control" id="toDate">
+          </div>
+
+          <div class="col-md-6 d-flex align-items-end gap-2 flex-wrap">
+            <button class="btn btn-primary" onclick="applyFilters()">
+              <i class="bi bi-search me-1"></i> Fetch Data
+            </button>
+
+            <button class="btn btn-outline-secondary" onclick="resetFilters()">
+              <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
+            </button>
+          </div>
+
         </div>
 
-        <div class="col-lg-3 col-md-4 col-sm-6">
-          <label class="filter-label">To Date</label>
-          <input type="date" id="toDate" class="form-control">
-        </div>
-
-        <div class="col-lg-3 col-md-4 col-sm-6">
-          <label class="filter-label">Programme</label>
-          <select id="programmeFilter" class="form-select">
-            <option value="">All Programmes</option>
-            <option>Learning Adda</option>
-            <option>Doosra Mauka</option>
-            <option>Digital Shakti</option>
-            <option>School Shyaog</option>
-          </select>
-        </div>
-
-        <div class="col-lg-3 col-md-4 col-sm-6">
-          <label class="filter-label">Centre</label>
-          <select id="centreFilter" class="form-select">
-            <option value="">All Centres</option>
-            <option>Siliguri Centre</option>
-            <option>Matigara Centre</option>
-            <option>Bagdogra Centre</option>
-            <option>Jalpaiguri Centre</option>
-          </select>
-        </div>
-
-        <div class="col-lg-3 col-md-4 col-sm-6">
-          <label class="filter-label">Batch</label>
-          <select id="batchFilter" class="form-select">
-            <option value="">All Batches</option>
-            <option>Batch 2024-25</option>
-            <option>Batch 2025-26</option>
-            <option>Batch 2026-27</option>
-          </select>
-        </div>
-
-        <div class="col-lg-3 col-md-4 col-sm-6">
-          <label class="filter-label">Payment Status</label>
-          <select id="statusFilter" class="form-select">
-            <option value="">All Status</option>
-            <option value="Paid">Paid</option>
-            <option value="Pending">Pending</option>
-          </select>
-        </div>
-
+        <p class="filter-note mt-3 mb-0">
+          <i class="bi bi-info-circle me-1"></i>
+          Select your filters and click Fetch Data to view the report.
+        </p>
       </div>
     </div>
 
     <!-- SUMMARY CARDS -->
-    <div class="row g-3 mb-4">
+    <div class="row g-3 mb-3">
 
-      <div class="col-xl-3 col-md-6">
-        <div class="summary-card" style="--card-color:#315b91">
-          <i class="mdi mdi-cash-multiple summary-icon"></i>
-          <div class="summary-label">Total Fees Due</div>
-          <div class="summary-value" id="totalDue">₹0</div>
+      <div class="col-md-3 col-sm-6">
+        <div class="card summary-card">
+          <div class="icon"><i class="bi bi-people"></i></div>
+          <h6>Total Students</h6>
+          <h3 id="totalStudents">0</h3>
         </div>
       </div>
 
-      <div class="col-xl-3 col-md-6">
-        <div class="summary-card" style="--card-color:#45a477">
-          <i class="mdi mdi-cash-check summary-icon"></i>
-          <div class="summary-label">Total Fees Collected</div>
-          <div class="summary-value" id="totalCollected">₹0</div>
+      <div class="col-md-3 col-sm-6">
+        <div class="card summary-card">
+          <div class="icon"><i class="bi bi-wallet2"></i></div>
+          <h6>Total Due Amount</h6>
+          <h3 id="totalDue">₹0</h3>
         </div>
       </div>
 
-      <div class="col-xl-3 col-md-6">
-        <div class="summary-card" style="--card-color:#e5a34b">
-          <i class="mdi mdi-cash-clock summary-icon"></i>
-          <div class="summary-label">Pending Amount</div>
-          <div class="summary-value" id="pendingAmount">₹0</div>
+      <div class="col-md-3 col-sm-6">
+        <div class="card summary-card">
+          <div class="icon"><i class="bi bi-exclamation-circle"></i></div>
+          <h6>Total Late Fine</h6>
+          <h3 id="totalFine">₹0</h3>
         </div>
       </div>
 
-      <div class="col-xl-3 col-md-6">
-        <div class="summary-card" style="--card-color:#8767b5">
-          <i class="mdi mdi-chart-donut summary-icon"></i>
-          <div class="summary-label">Collection Percentage</div>
-          <div class="summary-value" id="collectionPercentage">0%</div>
+      <div class="col-md-3 col-sm-6">
+        <div class="card summary-card">
+          <div class="icon"><i class="bi bi-check-circle"></i></div>
+          <h6>Total Paid Amount</h6>
+          <h3 id="totalPaid">₹0</h3>
         </div>
       </div>
 
     </div>
 
     <!-- CHARTS -->
-    <div class="row g-4 mb-4">
+    <div class="row g-3 mb-3">
 
-      <div class="col-lg-8">
-        <div class="section-card">
-          <h5 class="section-title">Monthly Fees Collection</h5>
+      <div class="col-lg-6">
+        <div class="card chart-card">
+          <h6 class="fw-bold mb-3">Fee Collection Overview</h6>
           <div class="chart-container">
-            <canvas id="monthlyCollectionChart"></canvas>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-lg-4">
-        <div class="section-card">
-          <h5 class="section-title">Paid vs Pending Fees</h5>
-          <div class="chart-container">
-            <canvas id="paidPendingChart"></canvas>
+            <canvas id="collectionChart"></canvas>
           </div>
         </div>
       </div>
 
       <div class="col-lg-6">
-        <div class="section-card">
-          <h5 class="section-title">Programme-wise Fees Collection</h5>
+        <div class="card chart-card">
+          <h6 class="fw-bold mb-3">Student Payment Status</h6>
           <div class="chart-container">
-            <canvas id="programmeCollectionChart"></canvas>
+            <canvas id="paymentStatusChart"></canvas>
           </div>
         </div>
       </div>
 
-      <div class="col-lg-6">
-        <div class="section-card">
-          <h5 class="section-title">Centre-wise Fees Collection</h5>
+      <div class="col-12">
+        <div class="card chart-card">
+          <h6 class="fw-bold mb-3">Program-wise Fee Summary</h6>
           <div class="chart-container">
-            <canvas id="centreCollectionChart"></canvas>
+            <canvas id="programChart"></canvas>
           </div>
         </div>
       </div>
 
     </div>
 
-    <!-- PROGRAMME-WISE FEE SUMMARY -->
-    <div class="section-card mb-4">
-      <h5 class="section-title">
-        <i class="mdi mdi-book-multiple"></i> Programme-wise Fee Summary
-      </h5>
+    <!-- REPORT TABLE -->
+    <div class="card">
 
-      <div class="table-responsive">
-        <table class="table table-bordered table-hover mb-0">
-          <thead>
-            <tr>
-              <th>Programme</th>
-              <th>Total Fees Due</th>
-              <th>Fees Collected</th>
-              <th>Pending Amount</th>
-              <th>Collection %</th>
-            </tr>
-          </thead>
-          <tbody id="programmeSummaryTable"></tbody>
-        </table>
+      <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span><i class="bi bi-table me-2"></i>Fees Details</span>
+
+        <input type="text" class="form-control" id="searchInput" placeholder="Search student..." style="max-width:280px"
+          oninput="renderTable()">
+      </div>
+
+      <div class="card-body">
+
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover mb-0" id="feesTable">
+
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Student Name</th>
+                <th>Program</th>
+                <th>Center</th>
+                <th>Batch</th>
+                <th>Session</th>
+                <th>From Date</th>
+                <th>To Date</th>
+                <th>Pending Amount</th>
+                <th>Due Amount</th>
+                <th>Late Fine</th>
+                <th>Total Due Amount</th>
+                <th>Paid Amount</th>
+                <th>Remark</th>
+              </tr>
+            </thead>
+
+            <tbody id="tableBody"></tbody>
+            <tfoot id="tableFooter"></tfoot>
+
+          </table>
+        </div>
+
+        <div id="noData" class="text-center text-muted py-4" style="display:none">
+          <i class="bi bi-search fs-2"></i>
+          <p class="mb-0 mt-2">No data found.</p>
+        </div>
+
       </div>
     </div>
 
-    <!-- PARTICIPANT-WISE FEE DETAILS -->
-    <div class="section-card">
-      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h5 class="section-title mb-0">
-          <i class="mdi mdi-account-group"></i> Participant-wise Fee Details
-        </h5>
+  </div>
 
-        <input type="text" id="participantSearch"
-               class="form-control" style="max-width:260px"
-               placeholder="Search student name...">
-      </div>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
-      <div class="table-responsive">
-        <table class="table table-bordered table-hover mb-0">
-          <thead>
-            <tr>
-              <th>Student Name</th>
-              <th>Programme</th>
-              <th>Centre</th>
-              <th>Batch</th>
-              <th>Total Fees</th>
-              <th>Amount Paid</th>
-              <th>Pending Amount</th>
-              <th>Payment Date</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody id="participantTable"></tbody>
-        </table>
-      </div>
-    </div>
+  <script>
 
-     </div>
-</div>
+    // ----------------------------------------------------
+    // STATIC DEMO DATA
+    // ----------------------------------------------------
 
-<script>
-  // SAMPLE FEES DATA
-  const feesData = [
-    {
-      name:"Ananya Sharma",
-      programme:"Learning Adda",
-      centre:"Siliguri Centre",
-      batch:"Batch 2025-26",
-      date:"2026-01-05",
-      due:3000,
-      paid:3000
-    },
-    {
-      name:"Rahul Das",
-      programme:"Doosra Mauka",
-      centre:"Matigara Centre",
-      batch:"Batch 2025-26",
-      date:"2026-01-10",
-      due:4000,
-      paid:2000
-    },
-    {
-      name:"Priya Roy",
-      programme:"Digital Shakti",
-      centre:"Bagdogra Centre",
-      batch:"Batch 2026-27",
-      date:"2026-02-05",
-      due:2500,
-      paid:2500
-    },
-    {
-      name:"Sneha Gupta",
-      programme:"School Shyaog",
-      centre:"Jalpaiguri Centre",
-      batch:"Batch 2024-25",
-      date:"2026-02-12",
-      due:5000,
-      paid:3000
-    },
-    {
-      name:"Riya Sharma",
-      programme:"Learning Adda",
-      centre:"Siliguri Centre",
-      batch:"Batch 2025-26",
-      date:"2026-03-08",
-      due:3000,
-      paid:1500
-    },
-    {
-      name:"Amit Roy",
-      programme:"Doosra Mauka",
-      centre:"Matigara Centre",
-      batch:"Batch 2025-26",
-      date:"2026-03-15",
-      due:4000,
-      paid:4000
-    },
-    {
-      name:"Pooja Das",
-      programme:"Digital Shakti",
-      centre:"Bagdogra Centre",
-      batch:"Batch 2026-27",
-      date:"2026-04-04",
-      due:2500,
-      paid:1000
-    },
-    {
-      name:"Moumita Sen",
-      programme:"School Shyaog",
-      centre:"Jalpaiguri Centre",
-      batch:"Batch 2024-25",
-      date:"2026-04-11",
-      due:5000,
-      paid:5000
-    },
-    {
-      name:"Suman Das",
-      programme:"Learning Adda",
-      centre:"Siliguri Centre",
-      batch:"Batch 2025-26",
-      date:"2026-05-06",
-      due:3000,
-      paid:2000
-    },
-    {
-      name:"Neha Roy",
-      programme:"Doosra Mauka",
-      centre:"Matigara Centre",
-      batch:"Batch 2025-26",
-      date:"2026-05-14",
-      due:4000,
-      paid:0
-    },
-    {
-      name:"Kajal Sharma",
-      programme:"Digital Shakti",
-      centre:"Bagdogra Centre",
-      batch:"Batch 2026-27",
-      date:"2026-06-03",
-      due:2500,
-      paid:2500
-    },
-    {
-      name:"Ritika Das",
-      programme:"School Shyaog",
-      centre:"Jalpaiguri Centre",
-      batch:"Batch 2024-25",
-      date:"2026-06-15",
-      due:5000,
-      paid:2500
-    }
-  ];
+    const feesData = [
 
-  const chartColors = {
-    blue:"#315b91",
-    green:"#45a477",
-    orange:"#e5a34b",
-    purple:"#8767b5",
-    red:"#d66c6c"
-  };
+      { name: "Rahul Sharma", program: "Learning Adda", center: "Siliguri Center", batch: "LA Batch 01", session: "1 Month", from: "2026-11-01", to: "2026-11-30", pending: 500, due: 1500, fine: 100, total: 1600, paid: 1000, remark: "Partial Payment" },
 
-  let monthlyChart, paidPendingChart, programmeChart, centreChart;
+      { name: "Priya Das", program: "Learning Adda", center: "Siliguri Center", batch: "LA Batch 01", session: "3 Months", from: "2026-09-01", to: "2026-11-30", pending: 0, due: 3000, fine: 0, total: 3000, paid: 3000, remark: "Paid in Full" },
 
-  function formatCurrency(value) {
-    return "₹" + Number(value).toLocaleString("en-IN");
-  }
+      { name: "Amit Roy", program: "Learning Adda", center: "Matigara Center", batch: "LA Batch 02", session: "1 Month", from: "2026-11-01", to: "2026-11-30", pending: 1000, due: 1500, fine: 200, total: 1700, paid: 500, remark: "Payment Pending" },
 
-  function getFilteredData() {
-    const from = document.getElementById("fromDate").value;
-    const to = document.getElementById("toDate").value;
-    const programme = document.getElementById("programmeFilter").value;
-    const centre = document.getElementById("centreFilter").value;
-    const batch = document.getElementById("batchFilter").value;
-    const status = document.getElementById("statusFilter").value;
+      { name: "Sneha Gupta", program: "School Sahyog", center: "Matigara Center", batch: "SS Batch 01", session: "6 Months", from: "2026-06-01", to: "2026-11-30", pending: 1000, due: 6000, fine: 500, total: 6500, paid: 5000, remark: "Late Payment" },
 
-    return feesData.filter(item => {
-      const pending = item.due - item.paid;
-      const itemStatus = pending <= 0 ? "Paid" : "Pending";
+      { name: "Rohan Singh", program: "School Sahyog", center: "Matigara Center", batch: "SS Batch 01", session: "3 Months", from: "2026-09-01", to: "2026-11-30", pending: 0, due: 3000, fine: 0, total: 3000, paid: 3000, remark: "Paid in Full" },
 
-      return (!from || item.date >= from) &&
-        (!to || item.date <= to) &&
-        (!programme || item.programme === programme) &&
-        (!centre || item.centre === centre) &&
-        (!batch || item.batch === batch) &&
-        (!status || itemStatus === status);
-    });
-  }
+      { name: "Anjali Verma", program: "Digital Shakti", center: "Siliguri Center", batch: "DS Batch 01", session: "1 Month", from: "2026-11-01", to: "2026-11-30", pending: 700, due: 1200, fine: 100, total: 1300, paid: 500, remark: "Partial Payment" },
 
-  function getCollectionPercentage(paid, due) {
-    return due ? ((paid / due) * 100).toFixed(1) : "0.0";
-  }
+      { name: "Pooja Thapa", program: "Digital Shakti", center: "Siliguri Center", batch: "DS Batch 01", session: "3 Months", from: "2026-09-01", to: "2026-11-30", pending: 0, due: 3600, fine: 0, total: 3600, paid: 3600, remark: "Paid in Full" },
 
-  function aggregate(data, key) {
-    const result = {};
+      { name: "Karan Mehta", program: "Digital Shakti", center: "Kurseong Center", batch: "DS Batch 02", session: "1 Month", from: "2026-11-01", to: "2026-11-30", pending: 1200, due: 1200, fine: 300, total: 1500, paid: 0, remark: "Not Paid" },
 
-    data.forEach(item => {
-      if (!result[item[key]]) {
-        result[item[key]] = {due:0, paid:0, pending:0};
-      }
+      { name: "Meena Rai", program: "Doosra Mauka", center: "Kurseong Center", batch: "DM Batch 01", session: "6 Months", from: "2026-06-01", to: "2026-11-30", pending: 1500, due: 6000, fine: 300, total: 6300, paid: 4500, remark: "Partial Payment" },
 
-      result[item[key]].due += item.due;
-      result[item[key]].paid += item.paid;
-      result[item[key]].pending += item.due - item.paid;
-    });
+      { name: "Arjun Chettri", program: "Doosra Mauka", center: "Kurseong Center", batch: "DM Batch 01", session: "3 Months", from: "2026-09-01", to: "2026-11-30", pending: 0, due: 3000, fine: 0, total: 3000, paid: 3000, remark: "Paid in Full" },
 
-    return result;
-  }
+      { name: "Neha Kumari", program: "Doosra Mauka", center: "Siliguri Center", batch: "DM Batch 02", session: "1 Month", from: "2026-11-01", to: "2026-11-30", pending: 900, due: 1500, fine: 150, total: 1650, paid: 600, remark: "Payment Pending" },
 
-  function updateSummary(data) {
-    const totalDue = data.reduce((sum, item) => sum + item.due, 0);
-    const totalPaid = data.reduce((sum, item) => sum + item.paid, 0);
-    const totalPending = totalDue - totalPaid;
+      { name: "Suman Das", program: "Learning Adda", center: "Matigara Center", batch: "LA Batch 02", session: "1 Month", from: "2026-11-01", to: "2026-11-30", pending: 0, due: 1500, fine: 0, total: 1500, paid: 1500, remark: "Paid in Full" },
 
-    document.getElementById("totalDue").textContent = formatCurrency(totalDue);
-    document.getElementById("totalCollected").textContent = formatCurrency(totalPaid);
-    document.getElementById("pendingAmount").textContent = formatCurrency(totalPending);
+      { name: "Riya Sharma", program: "School Sahyog", center: "Siliguri Center", batch: "SS Batch 02", session: "3 Months", from: "2026-09-01", to: "2026-11-30", pending: 2000, due: 3000, fine: 200, total: 3200, paid: 1000, remark: "Payment Pending" },
 
-    document.getElementById("collectionPercentage").textContent =
-      getCollectionPercentage(totalPaid, totalDue) + "%";
-  }
+      { name: "Vikash Paul", program: "Digital Shakti", center: "Kurseong Center", batch: "DS Batch 02", session: "6 Months", from: "2026-06-01", to: "2026-11-30", pending: 0, due: 6000, fine: 0, total: 6000, paid: 6000, remark: "Paid in Full" },
 
-  function updateProgrammeTable(data) {
-    const programmes = aggregate(data, "programme");
-    const tbody = document.getElementById("programmeSummaryTable");
-    tbody.innerHTML = "";
+      { name: "Tina Lepcha", program: "Doosra Mauka", center: "Siliguri Center", batch: "DM Batch 02", session: "1 Month", from: "2026-11-01", to: "2026-11-30", pending: 500, due: 1500, fine: 100, total: 1600, paid: 1000, remark: "Partial Payment" },
 
-    Object.entries(programmes).forEach(([name, values]) => {
-      const collection = getCollectionPercentage(values.paid, values.due);
+      { name: "Deepak Sharma", program: "Learning Adda", center: "Siliguri Center", batch: "LA Batch 01", session: "6 Months", from: "2026-06-01", to: "2026-11-30", pending: 0, due: 6000, fine: 0, total: 6000, paid: 6000, remark: "Paid in Full" }
 
-      tbody.innerHTML += `
-        <tr>
-          <td>${name}</td>
-          <td>${formatCurrency(values.due)}</td>
-          <td class="amount-paid">${formatCurrency(values.paid)}</td>
-          <td class="amount-pending">${formatCurrency(values.pending)}</td>
-          <td>
-            <div class="d-flex align-items-center gap-2">
-              <strong>${collection}%</strong>
-              <div class="progress flex-grow-1" style="min-width:65px;height:7px">
-                <div class="progress-bar" style="width:${collection}%"></div>
-              </div>
-            </div>
-          </td>
-        </tr>`;
-    });
-
-    if (!Object.keys(programmes).length) {
-      tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted">No records found</td></tr>`;
-    }
-  }
-
-  function updateParticipantTable(data) {
-    const search = document.getElementById("participantSearch").value.toLowerCase();
-    const tbody = document.getElementById("participantTable");
-    tbody.innerHTML = "";
-
-    data.filter(item => item.name.toLowerCase().includes(search))
-      .forEach(item => {
-        const pending = item.due - item.paid;
-        const status = pending <= 0 ? "Paid" : "Pending";
-
-        tbody.innerHTML += `
-          <tr>
-            <td>${item.name}</td>
-            <td>${item.programme}</td>
-            <td>${item.centre}</td>
-            <td>${item.batch}</td>
-            <td>${formatCurrency(item.due)}</td>
-            <td class="amount-paid">${formatCurrency(item.paid)}</td>
-            <td class="amount-pending">${formatCurrency(pending)}</td>
-            <td>${item.date}</td>
-            <td>
-              <span class="status-badge ${status === "Paid" ? "status-paid" : "status-pending"}">
-                ${status}
-              </span>
-            </td>
-          </tr>`;
-      });
-
-    if (!tbody.innerHTML) {
-      tbody.innerHTML = `<tr><td colspan="9" class="text-center text-muted">No participant records found</td></tr>`;
-    }
-  }
-
-  function chartOptions(horizontal = false) {
-    return {
-      responsive:true,
-      maintainAspectRatio:false,
-      indexAxis:horizontal ? "y" : "x",
-      plugins:{
-        legend:{position:"bottom"}
-      },
-      scales:{
-        y:{
-          beginAtZero:true,
-          grid:{color:"#edf0f4"}
-        },
-        x:{
-          grid:{display:false}
-        }
-      }
-    };
-  }
-
-  function updateCharts(data) {
-    const monthly = {};
-    const programmes = aggregate(data, "programme");
-    const centres = aggregate(data, "centre");
-
-    data.forEach(item => {
-      const month = item.date.substring(0,7);
-
-      if (!monthly[month]) {
-        monthly[month] = {paid:0, pending:0};
-      }
-
-      monthly[month].paid += item.paid;
-      monthly[month].pending += item.due - item.paid;
-    });
-
-    const months = Object.keys(monthly).sort();
-
-    if (monthlyChart) monthlyChart.destroy();
-
-    monthlyChart = new Chart(document.getElementById("monthlyCollectionChart"), {
-      type:"bar",
-      data:{
-        labels:months,
-        datasets:[
-          {
-            label:"Fees Collected",
-            data:months.map(m => monthly[m].paid),
-            backgroundColor:chartColors.green,
-            borderRadius:5
-          },
-          {
-            label:"Pending Fees",
-            data:months.map(m => monthly[m].pending),
-            backgroundColor:chartColors.orange,
-            borderRadius:5
-          }
-        ]
-      },
-      options:chartOptions()
-    });
-
-    const totalPaid = data.reduce((sum,item)=>sum+item.paid,0);
-    const totalPending = data.reduce((sum,item)=>sum+(item.due-item.paid),0);
-
-    if (paidPendingChart) paidPendingChart.destroy();
-
-    paidPendingChart = new Chart(document.getElementById("paidPendingChart"), {
-      type:"doughnut",
-      data:{
-        labels:["Fees Collected","Pending Fees"],
-        datasets:[{
-          data:[totalPaid,totalPending],
-          backgroundColor:[chartColors.green,chartColors.orange],
-          borderWidth:0
-        }]
-      },
-      options:{
-        responsive:true,
-        maintainAspectRatio:false,
-        cutout:"62%",
-        plugins:{legend:{position:"bottom"}}
-      }
-    });
-
-    const programmeNames = Object.keys(programmes);
-
-    if (programmeChart) programmeChart.destroy();
-
-    programmeChart = new Chart(document.getElementById("programmeCollectionChart"), {
-      type:"bar",
-      data:{
-        labels:programmeNames,
-        datasets:[
-          {
-            label:"Collected",
-            data:programmeNames.map(name=>programmes[name].paid),
-            backgroundColor:chartColors.blue,
-            borderRadius:5
-          },
-          {
-            label:"Pending",
-            data:programmeNames.map(name=>programmes[name].pending),
-            backgroundColor:chartColors.orange,
-            borderRadius:5
-          }
-        ]
-      },
-      options:chartOptions()
-    });
-
-    const centreNames = Object.keys(centres);
-
-    if (centreChart) centreChart.destroy();
-
-    centreChart = new Chart(document.getElementById("centreCollectionChart"), {
-      type:"bar",
-      data:{
-        labels:centreNames,
-        datasets:[
-          {
-            label:"Fees Collected",
-            data:centreNames.map(name=>centres[name].paid),
-            backgroundColor:chartColors.purple,
-            borderRadius:5
-          },
-          {
-            label:"Pending Fees",
-            data:centreNames.map(name=>centres[name].pending),
-            backgroundColor:chartColors.red,
-            borderRadius:5
-          }
-        ]
-      },
-      options:chartOptions(true)
-    });
-  }
-
-  function renderReport() {
-    const data = getFilteredData();
-
-    updateSummary(data);
-    updateProgrammeTable(data);
-    updateParticipantTable(data);
-    updateCharts(data);
-  }
-
-  function resetFilters() {
-    [
-      "fromDate",
-      "toDate",
-      "programmeFilter",
-      "centreFilter",
-      "batchFilter",
-      "statusFilter",
-      "participantSearch"
-    ].forEach(id => {
-      document.getElementById(id).value = "";
-    });
-
-    renderReport();
-  }
-
-  function exportCSV() {
-    const data = getFilteredData();
-
-    const rows = [
-      [
-        "Student Name",
-        "Programme",
-        "Centre",
-        "Batch",
-        "Total Fees",
-        "Amount Paid",
-        "Pending Amount",
-        "Payment Date",
-        "Status"
-      ]
     ];
 
-    data.forEach(item => {
-      const pending = item.due - item.paid;
-      const status = pending <= 0 ? "Paid" : "Pending";
+    // ----------------------------------------------------
+    // CHART VARIABLES
+    // ----------------------------------------------------
 
-      rows.push([
-        item.name,
-        item.programme,
-        item.centre,
-        item.batch,
-        item.due,
-        item.paid,
-        pending,
-        item.date,
-        status
-      ]);
+    let collectionChart = null;
+    let paymentStatusChart = null;
+    let programChart = null;
+
+    const chartColors = {
+      blue: "#1B4482",
+      green: "#28a745",
+      orange: "#f0ad4e",
+      red: "#dc3545",
+      purple: "#7654a5"
+    };
+
+    // ----------------------------------------------------
+    // DYNAMIC CENTER AND BATCH FILTERS
+    // ----------------------------------------------------
+
+    document.getElementById("program").addEventListener("change", function () {
+
+      updateCenters();
+
+      document.getElementById("batch").innerHTML =
+        '<option value="">All Batches</option>';
+
     });
 
-    const csv = rows.map(row =>
-      row.map(value => `"${String(value).replace(/"/g,'""')}"`).join(",")
-    ).join("\n");
+    document.getElementById("center").addEventListener("change", function () {
 
-    const blob = new Blob(["\uFEFF" + csv], {
-      type:"text/csv;charset=utf-8;"
+      updateBatches();
+
     });
 
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = "fees-report.csv";
-    link.click();
+    function updateCenters() {
 
-    URL.revokeObjectURL(link.href);
-  }
+      const program = document.getElementById("program").value;
+      const centerSelect = document.getElementById("center");
 
-  document.querySelectorAll(
-    "#fromDate,#toDate,#programmeFilter,#centreFilter,#batchFilter,#statusFilter"
-  ).forEach(element => {
-    element.addEventListener("change", renderReport);
-  });
+      centerSelect.innerHTML = '<option value="">All Centers</option>';
 
-  document.getElementById("participantSearch")
-    .addEventListener("input", () => updateParticipantTable(getFilteredData()));
+      let centers = feesData
+        .filter(d => !program || d.program === program)
+        .map(d => d.center);
 
-  renderReport();
-</script>
+      centers = [...new Set(centers)];
+
+      centers.forEach(center => {
+
+        centerSelect.innerHTML +=
+          `<option value="${center}">${center}</option>`;
+
+      });
+
+    }
+
+    function updateBatches() {
+
+      const center = document.getElementById("center").value;
+      const program = document.getElementById("program").value;
+      const batchSelect = document.getElementById("batch");
+
+      batchSelect.innerHTML = '<option value="">All Batches</option>';
+
+      let batches = feesData.filter(d => {
+
+        return (!program || d.program === program) &&
+          (!center || d.center === center);
+
+      }).map(d => d.batch);
+
+      batches = [...new Set(batches)];
+
+      batches.forEach(batch => {
+
+        batchSelect.innerHTML +=
+          `<option value="${batch}">${batch}</option>`;
+
+      });
+
+    }
+
+    // ----------------------------------------------------
+    // FILTER DATA
+    // ----------------------------------------------------
+
+    let filteredData = [...feesData];
+
+    function applyFilters() {
+
+      const program = document.getElementById("program").value;
+      const center = document.getElementById("center").value;
+      const batch = document.getElementById("batch").value;
+      const session = document.getElementById("session").value;
+      const fromDate = document.getElementById("fromDate").value;
+      const toDate = document.getElementById("toDate").value;
+
+      if (fromDate && toDate && fromDate > toDate) {
+
+        alert("From Date cannot be later than To Date.");
+        return;
+
+      }
+
+      filteredData = feesData.filter(d => {
+
+        return (!program || d.program === program) &&
+          (!center || d.center === center) &&
+          (!batch || d.batch === batch) &&
+          (!session || d.session === session) &&
+          (!fromDate || d.from >= fromDate) &&
+          (!toDate || d.to <= toDate);
+
+      });
+
+      renderTable();
+
+    }
+
+    function resetFilters() {
+
+      document.getElementById("program").value = "";
+      document.getElementById("center").innerHTML =
+        '<option value="">All Centers</option>';
+      document.getElementById("batch").innerHTML =
+        '<option value="">All Batches</option>';
+      document.getElementById("session").value = "";
+      document.getElementById("fromDate").value = "";
+      document.getElementById("toDate").value = "";
+      document.getElementById("searchInput").value = "";
+
+      filteredData = [...feesData];
+
+      renderTable();
+
+    }
+
+    // ----------------------------------------------------
+    // CURRENCY FORMAT
+    // ----------------------------------------------------
+
+    function formatCurrency(value) {
+
+      return "₹" + Number(value).toLocaleString("en-IN");
+
+    }
+
+    // ----------------------------------------------------
+    // GET SEARCHED DATA
+    // ----------------------------------------------------
+
+    function getVisibleData() {
+
+      const search = document.getElementById("searchInput")
+        .value.toLowerCase();
+
+      return filteredData.filter(d => {
+
+        return Object.values(d).some(value =>
+          String(value).toLowerCase().includes(search)
+        );
+
+      });
+
+    }
+
+    // ----------------------------------------------------
+    // TABLE RENDERING
+    // ----------------------------------------------------
+
+    function renderTable() {
+
+      const data = getVisibleData();
+
+      const tbody = document.getElementById("tableBody");
+      const footer = document.getElementById("tableFooter");
+
+      tbody.innerHTML = "";
+      footer.innerHTML = "";
+
+      let pendingTotal = 0;
+      let dueTotal = 0;
+      let fineTotal = 0;
+      let totalDueTotal = 0;
+      let paidTotal = 0;
+
+      data.forEach((d, i) => {
+
+        pendingTotal += d.pending;
+        dueTotal += d.due;
+        fineTotal += d.fine;
+        totalDueTotal += d.total;
+        paidTotal += d.paid;
+
+        let remarkClass = "badge-pending";
+
+        if (d.remark === "Paid in Full") {
+          remarkClass = "badge-paid";
+        }
+
+        if (d.remark === "Not Paid" || d.remark === "Late Payment") {
+          remarkClass = "badge-overdue";
+        }
+
+        tbody.innerHTML += `
+        <tr>
+            <td>${i + 1}</td>
+            <td><strong>${d.name}</strong></td>
+            <td>${d.program}</td>
+            <td>${d.center}</td>
+            <td>${d.batch}</td>
+            <td>${d.session}</td>
+            <td>${d.from}</td>
+            <td>${d.to}</td>
+            <td>${formatCurrency(d.pending)}</td>
+            <td>${formatCurrency(d.due)}</td>
+            <td>${formatCurrency(d.fine)}</td>
+            <td><strong>${formatCurrency(d.total)}</strong></td>
+            <td class="text-success">${formatCurrency(d.paid)}</td>
+            <td><span class="badge ${remarkClass}">${d.remark}</span></td>
+        </tr>
+        `;
+
+      });
+
+      if (data.length) {
+
+        footer.innerHTML = `
+        <tr>
+            <td colspan="8" class="text-end">Total</td>
+            <td>${formatCurrency(pendingTotal)}</td>
+            <td>${formatCurrency(dueTotal)}</td>
+            <td>${formatCurrency(fineTotal)}</td>
+            <td>${formatCurrency(totalDueTotal)}</td>
+            <td>${formatCurrency(paidTotal)}</td>
+            <td></td>
+        </tr>
+        `;
+
+      }
+
+      document.getElementById("noData").style.display =
+        data.length ? "none" : "block";
+
+      document.getElementById("feesTable").style.display =
+        data.length ? "table" : "none";
+
+      // Summary cards
+      document.getElementById("totalStudents").innerText =
+        data.length;
+
+      document.getElementById("totalDue").innerText =
+        formatCurrency(totalDueTotal);
+
+      document.getElementById("totalFine").innerText =
+        formatCurrency(fineTotal);
+
+      document.getElementById("totalPaid").innerText =
+        formatCurrency(paidTotal);
+
+      // Update charts using the same visible data
+      updateCharts(data);
+
+    }
+
+    // ----------------------------------------------------
+    // UPDATE CHARTS
+    // ----------------------------------------------------
+
+    function updateCharts(data) {
+
+      let dueTotal = 0;
+      let fineTotal = 0;
+      let paidTotal = 0;
+
+      data.forEach(d => {
+
+        dueTotal += d.due;
+        fineTotal += d.fine;
+        paidTotal += d.paid;
+
+      });
+
+      // 1. Fee Collection Overview
+      if (collectionChart) {
+        collectionChart.destroy();
+      }
+
+      collectionChart = new Chart(
+        document.getElementById("collectionChart"),
+        {
+          type: "bar",
+          data: {
+            labels: ["Fee Due", "Late Fine", "Paid Amount"],
+            datasets: [{
+              label: "Amount (₹)",
+              data: [dueTotal, fineTotal, paidTotal],
+              backgroundColor: [
+                chartColors.blue,
+                chartColors.orange,
+                chartColors.green
+              ],
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: function (context) {
+                    return formatCurrency(context.raw);
+                  }
+                }
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: {
+                  callback: function (value) {
+                    return "₹" + value.toLocaleString("en-IN");
+                  }
+                }
+              }
+            }
+          }
+        }
+      );
+
+      // 2. Student Payment Status
+      let paidCount = 0;
+      let partialCount = 0;
+      let unpaidCount = 0;
+
+      data.forEach(d => {
+
+        if (d.paid <= 0) {
+          unpaidCount++;
+        }
+        else if (d.paid >= d.total) {
+          paidCount++;
+        }
+        else {
+          partialCount++;
+        }
+
+      });
+
+      if (paymentStatusChart) {
+        paymentStatusChart.destroy();
+      }
+
+      paymentStatusChart = new Chart(
+        document.getElementById("paymentStatusChart"),
+        {
+          type: "doughnut",
+          data: {
+            labels: ["Paid", "Partially Paid", "Unpaid"],
+            datasets: [{
+              data: [paidCount, partialCount, unpaidCount],
+              backgroundColor: [
+                chartColors.green,
+                chartColors.orange,
+                chartColors.red
+              ],
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: "bottom"
+              }
+            }
+          }
+        }
+      );
+
+      // 3. Program-wise Fee Summary
+      const programs = [
+        "Learning Adda",
+        "School Sahyog",
+        "Digital Shakti",
+        "Doosra Mauka"
+      ];
+
+      const programDue = [];
+      const programFine = [];
+      const programPaid = [];
+
+      programs.forEach(program => {
+
+        const rows = data.filter(d => d.program === program);
+
+        programDue.push(
+          rows.reduce((sum, d) => sum + d.due, 0)
+        );
+
+        programFine.push(
+          rows.reduce((sum, d) => sum + d.fine, 0)
+        );
+
+        programPaid.push(
+          rows.reduce((sum, d) => sum + d.paid, 0)
+        );
+
+      });
+
+      if (programChart) {
+        programChart.destroy();
+      }
+
+      programChart = new Chart(
+        document.getElementById("programChart"),
+        {
+          type: "bar",
+          data: {
+            labels: programs,
+            datasets: [
+              {
+                label: "Due Amount",
+                data: programDue,
+                backgroundColor: chartColors.blue,
+                borderRadius: 4
+              },
+              {
+                label: "Late Fine",
+                data: programFine,
+                backgroundColor: chartColors.orange,
+                borderRadius: 4
+              },
+              {
+                label: "Paid Amount",
+                data: programPaid,
+                backgroundColor: chartColors.green,
+                borderRadius: 4
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: "bottom"
+              },
+              tooltip: {
+                callbacks: {
+                  label: function (context) {
+                    return context.dataset.label + ": " +
+                      formatCurrency(context.raw);
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                stacked: false
+              },
+              y: {
+                beginAtZero: true,
+                ticks: {
+                  callback: function (value) {
+                    return "₹" + value.toLocaleString("en-IN");
+                  }
+                }
+              }
+            }
+          }
+        }
+      );
+
+    }
+
+    // ----------------------------------------------------
+    // EXCEL EXPORT
+    // ----------------------------------------------------
+
+    function exportExcel() {
+
+      const data = getVisibleData();
+
+      if (!data.length) {
+
+        alert("No data available to export.");
+        return;
+
+      }
+
+      const exportData = data.map((d, i) => ({
+        "Sl No": i + 1,
+        "Student Name": d.name,
+        "Program": d.program,
+        "Center": d.center,
+        "Batch": d.batch,
+        "Session": d.session,
+        "From Date": d.from,
+        "To Date": d.to,
+        "Pending Amount": d.pending,
+        "Due Amount": d.due,
+        "Late Fine": d.fine,
+        "Total Due Amount": d.total,
+        "Paid Amount": d.paid,
+        "Remark": d.remark
+      }));
+
+      const worksheet = XLSX.utils.json_to_sheet(exportData);
+      const workbook = XLSX.utils.book_new();
+
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Fees Report");
+
+      XLSX.writeFile(workbook, "Pulse360_Fees_Report.xlsx");
+
+    }
+
+    // ----------------------------------------------------
+    // INITIAL LOAD
+    // ----------------------------------------------------
+
+    renderTable();
+
+  </script>
 
 </body>
+
 </html>

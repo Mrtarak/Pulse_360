@@ -1,4 +1,3 @@
-
 <?php
 
 use CodeIgniter\Router\RouteCollection;
@@ -248,12 +247,77 @@ $routes->group('students/vijetaas', [
 });
 
 
+
+
 // Vijetaas Education Qualifications AJAX
 $routes->get(
     'students/vijetaas/getQualifications/(:num)',
     'ManageStudents\Vijetaas::getQualifications/$1',
     $permission('vijetaas_students')
 );
+
+
+
+// =========================================================
+// VIJETAAS EDUCATION JOURNEY
+// Independent permission and controller
+// =========================================================
+
+$routes->group('students/vijetaas/education', [
+    'filter' => 'permission:vijetaas_education'
+], function ($routes) {
+
+    // Education Journey student listing
+    $routes->get(
+        '/',
+        'ManageStudents\VijetaasEducation::index'
+    );
+
+    // Individual student's education records
+    $routes->get(
+        '(:segment)',
+        'ManageStudents\VijetaasEducation::index/$1'
+    );
+
+    // Course management
+    $routes->post(
+        'course/store/(:segment)',
+        'ManageStudents\VijetaasEducation::storeCourse/$1'
+    );
+
+    $routes->post(
+        'course/update/(:segment)',
+        'ManageStudents\VijetaasEducation::updateCourse/$1'
+    );
+
+    // Semester / Year / Degree progress
+    $routes->post(
+        'progress/store/(:segment)',
+        'ManageStudents\VijetaasEducation::storeProgress/$1'
+    );
+
+    $routes->post(
+        'progress/update/(:segment)',
+        'ManageStudents\VijetaasEducation::updateProgress/$1'
+    );
+
+    // Result / Certificate download
+    $routes->get(
+        'document/(:segment)',
+        'ManageStudents\VijetaasEducation::downloadDocument/$1'
+    );
+
+    $routes->get(
+        'qualifications/(:num)',
+        'ManageStudents\VijetaasEducation::getQualifications/$1'
+    );
+
+    // View student's education records (read-only)
+    $routes->get(
+        'view/(:segment)',
+        'ManageStudents\VijetaasEducation::viewDetails/$1'
+    );
+});
 
 
 // ======================================
@@ -275,6 +339,22 @@ $routes->group('students/learning_adda', [
     $routes->post('update/(:segment)', 'ManageStudents\LearningAdda::update/$1');
 
     $routes->get('delete/(:segment)', 'ManageStudents\LearningAdda::delete/$1');
+
+    // Student Promotion
+    $routes->get('promotion', 'ManageStudents\StudentPromotion::learningAdda');
+    $routes->post('promotion/fetch', 'ManageStudents\StudentPromotion::fetchLearningAdda');
+    $routes->post('promotion/execute', 'ManageStudents\StudentPromotion::promoteLearningAdda');
+
+    // Student Promotion Filters
+    $routes->post(
+        'promotion/get-centers',
+        'ManageStudents\StudentPromotion::getLearningAddaCenters'
+    );
+
+    $routes->post(
+        'promotion/get-batches',
+        'ManageStudents\StudentPromotion::getLearningAddaBatches'
+    );
 });
 
 
@@ -310,6 +390,45 @@ $routes->get(
     $permission('digital_shakti_students')
 );
 
+
+// ======================================
+// DAILY SESSION CHECKLIST
+// ======================================
+
+$routes->get(
+    'daily-session-checklist',
+    'DailySessionChecklist::index'
+);
+
+$routes->post(
+    'daily-session-checklist/get-centers',
+    'DailySessionChecklist::getCenters'
+);
+
+$routes->post(
+    'daily-session-checklist/get-batches',
+    'DailySessionChecklist::getBatches'
+);
+
+$routes->post(
+    'daily-session-checklist/check-attendance',
+    'DailySessionChecklist::checkAttendance'
+);
+
+$routes->post(
+    'daily-session-checklist/save',
+    'DailySessionChecklist::save'
+);
+
+$routes->post(
+    'daily-session-checklist/get-checklist-dates',
+    'DailySessionChecklist::getChecklistDates'
+);
+
+$routes->post(
+    'daily-session-checklist/get-checklist',
+    'DailySessionChecklist::getChecklist'
+);
 
 // ======================================
 // DOOSRA MAUKA STUDENTS
@@ -385,6 +504,22 @@ $routes->group('students/school_sahyog', [
     $routes->get(
         'delete/(:segment)',
         'ManageStudents\SchoolSahyog::delete/$1'
+    );
+
+    // Student Promotion
+    $routes->get('promotion', 'ManageStudents\StudentPromotion::schoolSahyog');
+    $routes->post('promotion/fetch', 'ManageStudents\StudentPromotion::fetchSchoolSahyog');
+    $routes->post('promotion/execute', 'ManageStudents\StudentPromotion::promoteSchoolSahyog');
+
+    // Student Promotion Filters
+    $routes->post(
+        'promotion/get-centers',
+        'ManageStudents\StudentPromotion::getSchoolSahyogCenters'
+    );
+
+    $routes->post(
+        'promotion/get-batches',
+        'ManageStudents\StudentPromotion::getSchoolSahyogBatches'
     );
 });
 

@@ -87,6 +87,7 @@ class LearningAdda extends BaseController
     /**
      * Get LA students based on Center + Batch + Assessment Type
      */
+
     public function getStudents()
     {
         $centerId = $this->request->getPost('center_id');
@@ -103,7 +104,7 @@ class LearningAdda extends BaseController
 
         $allowedTypes = ['Baseline', 'Midline', 'Endline'];
 
-        if (!in_array($assessmentType, $allowedTypes)) {
+        if (!in_array($assessmentType, $allowedTypes, true)) {
             return $this->response->setJSON([
                 'status' => false,
                 'message' => 'Invalid Assessment Type.',
@@ -114,62 +115,68 @@ class LearningAdda extends BaseController
         $db = \Config\Database::connect();
 
         /*
-         * Get students enrolled in Learning Adda
-         * for the selected Center and Batch.
-         */
-        $students = $db->table('student_program sp')
+    |--------------------------------------------------------------------------
+    | Fetch ONLY students enrolled in Learning Adda
+    |--------------------------------------------------------------------------
+    */
+
+        $students = $db->table('learning_adda_stu la')
+            ->distinct()
             ->select('
-                sp.Student_Id,
-                sp.Program_Id,
-                sp.Center_Id,
-                sp.Batch_Id,
-                s.First_Name,
-                s.Last_Name,
-                s.Photo_URL,
-                sa.Student_Assessment_Id
-            ')
+            la.Student_Id,
+            la.Program_Id,
+            la.Center_Id,
+            la.Batch_Id,
+            s.First_Name,
+            s.Last_Name,
+            s.Photo_URL,
+            sa.Student_Assessment_Id
+        ')
             ->join(
                 'student s',
-                's.Student_Id = sp.Student_Id',
+                's.Student_Id = la.Student_Id',
                 'inner'
             )
             ->join(
                 'student_assessment sa',
-                "sa.Student_Id = sp.Student_Id
-                 AND sa.Program_Id = sp.Program_Id
-                 AND sa.Center_Id = sp.Center_Id
-                 AND sa.Batch_Id = sp.Batch_Id
-                 AND sa.Assessment_Type = " . $db->escape($assessmentType),
+                "sa.Student_Id = la.Student_Id
+             AND sa.Program_Id = la.Program_Id
+             AND sa.Center_Id = la.Center_Id
+             AND sa.Batch_Id = la.Batch_Id
+             AND sa.Assessment_Type = " . $db->escape($assessmentType),
                 'left'
             )
-            ->where('sp.Program_Id', $this->programId)
-            ->where('sp.Center_Id', $centerId)
-            ->where('sp.Batch_Id', $batchId)
-            ->where('sp.Student_Status', 'Active')
+            ->where('la.Program_Id', $this->programId)
+            ->where('la.Center_Id', $centerId)
+            ->where('la.Batch_Id', $batchId)
+            ->where('la.LA_Status', 'Active')
             ->orderBy('s.First_Name', 'ASC')
             ->get()
             ->getResultArray();
 
-
         /*
-         * Add assessment status and action information.
-         */
+    |--------------------------------------------------------------------------
+    | Assessment Status
+    |--------------------------------------------------------------------------
+    */
+
         foreach ($students as &$student) {
 
             $student['Student_Name'] = trim(
-                $student['First_Name'] . ' ' . $student['Last_Name']
+                ($student['First_Name'] ?? '') . ' ' .
+                    ($student['Last_Name'] ?? '')
             );
 
             if (!empty($student['Student_Assessment_Id'])) {
-
                 $student['assessment_status'] = 'Completed';
                 $student['action'] = 'view_edit';
             } else {
-
                 $student['assessment_status'] = 'Pending';
                 $student['action'] = 'add';
             }
         }
+
+        unset($student);
 
         return $this->response->setJSON([
             'status' => true,
@@ -177,6 +184,7 @@ class LearningAdda extends BaseController
             'total' => count($students)
         ]);
     }
+
 
 
     /**

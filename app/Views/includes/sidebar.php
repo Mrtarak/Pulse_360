@@ -89,7 +89,7 @@ $hasAnyRight = static function (array $rightKeys) use ($hasRight): bool {
               <li class="nav-item">
                 <a class="nav-link"
                   href="<?= site_url('program_theme') ?>">
-                  Program Themes
+                  Manage Themes
                 </a>
               </li>
             <?php endif; ?>
@@ -142,25 +142,6 @@ $hasAnyRight = static function (array $rightKeys) use ($hasRight): bool {
 
           <i class="mdi mdi-calendar-clock menu-icon"></i>
           <span class="menu-title">Manage Batches</span>
-
-        </a>
-
-      </li>
-
-
-    <?php endif; ?>
-
-    <?php if ($hasRight('goal_types')): ?>
-      <!-- =========================================================
-         GOAL TYPES
-    ========================================================== -->
-      <li class="nav-item">
-
-        <a class="nav-link"
-          href="<?= site_url('goals/types') ?>">
-
-          <i class="mdi mdi-calendar-multiselect menu-icon"></i>
-          <span class="menu-title">Goal Types</span>
 
         </a>
 
@@ -259,6 +240,9 @@ $hasAnyRight = static function (array $rightKeys) use ($hasRight): bool {
     ========================================================== -->
     <?php if ($hasAnyRight([
       'vijetaas_students',
+      'vijetaas_assign_goals',
+      'vijetaas_education',
+      'goal_types',
       'learning_adda_students',
       'learning_adda_assessment',
       'learning_adda_attendance',
@@ -274,16 +258,29 @@ $hasAnyRight = static function (array $rightKeys) use ($hasRight): bool {
       'doosra_mauka_students',
       'doosra_mauka_assessment',
       'doosra_mauka_attendance',
-      'doosra_mauka_fees'
+      'doosra_mauka_fees',
+      'learning_adda_checklist',
+      'school_sahyog_checklist',
+      'digital_shakti_checklist',
+      'doosra_mauka_checklist',
+      'learning_adda_promotion',
+      'school_sahyog_promotion',
     ])): ?>
       <li class="nav-item nav-category">PROGRAM</li>
     <?php endif; ?>
 
 
-    <?php if ($hasVisibleRight('project_vijetaas') && $hasRight('vijetaas_students')): ?>
-      <!-- =========================================================
-         PROJECT VIJETAAS
-    ========================================================== -->
+    <?php if (
+      $hasVisibleRight('project_vijetaas') &&
+      $hasAnyRight([
+        'vijetaas_students',
+        'vijetaas_assign_goals',
+        'vijetaas_education',
+        'goal_types'
+      ])
+    ): ?>
+
+      <!-- PROJECT VIJETAAS -->
       <li class="nav-item">
 
         <a class="nav-link"
@@ -296,7 +293,6 @@ $hasAnyRight = static function (array $rightKeys) use ($hasRight): bool {
           <i class="menu-arrow"></i>
 
         </a>
-
 
         <div class="collapse" id="vijetaasProgramSubmenu">
 
@@ -312,6 +308,16 @@ $hasAnyRight = static function (array $rightKeys) use ($hasRight): bool {
               </li>
             <?php endif; ?>
 
+            <!-- Goal Types -->
+            <?php if ($hasRight('goal_types')): ?>
+              <li class="nav-item">
+                <a class="nav-link"
+                  href="<?= site_url('goals/types') ?>">
+                  Goal Types
+                </a>
+              </li>
+            <?php endif; ?>
+
             <!-- Assign Goals -->
             <?php if ($hasRight('vijetaas_assign_goals')): ?>
               <li class="nav-item">
@@ -322,16 +328,32 @@ $hasAnyRight = static function (array $rightKeys) use ($hasRight): bool {
               </li>
             <?php endif; ?>
 
+            <!-- Education Journey -->
+            <?php if ($hasRight('vijetaas_education')): ?>
+              <li class="nav-item">
+                <a class="nav-link"
+                  href="<?= site_url('students/vijetaas/education') ?>">
+                  Education Journey
+                </a>
+              </li>
+            <?php endif; ?>
+
           </ul>
 
         </div>
 
       </li>
 
-
     <?php endif; ?>
 
-    <?php if ($hasVisibleRight('learning_adda') && $hasAnyRight(['learning_adda_students', 'learning_adda_assessment', 'learning_adda_attendance', 'learning_adda_fees'])): ?>
+    <?php if ($hasVisibleRight('learning_adda') && $hasAnyRight([
+      'learning_adda_students',
+      'learning_adda_promotion',
+      'learning_adda_assessment',
+      'learning_adda_attendance',
+      'learning_adda_fees',
+      'learning_adda_checklist'
+    ])): ?>
       <!-- LEARNING ADDA -->
       <li class="nav-item">
 
@@ -361,6 +383,15 @@ $hasAnyRight = static function (array $rightKeys) use ($hasRight): bool {
               </li>
             <?php endif; ?>
 
+            <?php if ($hasRight('learning_adda_promotion')): ?>
+              <li class="nav-item">
+                <a class="nav-link"
+                  href="<?= site_url('students/learning_adda/promotion') ?>">
+                  Student Promotion
+                </a>
+              </li>
+            <?php endif; ?>
+
             <!-- Assessment -->
             <?php if ($hasRight('learning_adda_assessment')): ?>
               <li class="nav-item">
@@ -377,6 +408,16 @@ $hasAnyRight = static function (array $rightKeys) use ($hasRight): bool {
                 <a class="nav-link"
                   href="<?= site_url('attendance/class?program_id=' . CorePrograms::LEARNING_ADDA) ?>">
                   Attendance
+                </a>
+              </li>
+            <?php endif; ?>
+
+            <!-- Daily Session Checklist -->
+            <?php if ($hasRight('learning_adda_checklist')): ?>
+              <li class="nav-item">
+                <a class="nav-link"
+                  href="<?= site_url('daily-session-checklist?program_id=' . CorePrograms::LEARNING_ADDA) ?>">
+                  Daily Session Checklist
                 </a>
               </li>
             <?php endif; ?>
@@ -400,7 +441,14 @@ $hasAnyRight = static function (array $rightKeys) use ($hasRight): bool {
 
     <?php endif; ?>
 
-    <?php if ($hasVisibleRight('school_sahyog') && $hasAnyRight(['school_sahyog_students', 'school_sahyog_assessment', 'school_sahyog_attendance', 'school_sahyog_fees'])): ?>
+    <?php if ($hasVisibleRight('school_sahyog') && $hasAnyRight([
+      'school_sahyog_students',
+      'school_sahyog_promotion',
+      'school_sahyog_assessment',
+      'school_sahyog_attendance',
+      'school_sahyog_fees',
+      'school_sahyog_checklist'
+    ])): ?>
       <!-- SCHOOL SAHYOG -->
       <li class="nav-item">
 
@@ -430,6 +478,15 @@ $hasAnyRight = static function (array $rightKeys) use ($hasRight): bool {
               </li>
             <?php endif; ?>
 
+            <?php if ($hasRight('school_sahyog_promotion')): ?>
+              <li class="nav-item">
+                <a class="nav-link"
+                  href="<?= site_url('students/school_sahyog/promotion') ?>">
+                  Student Promotion
+                </a>
+              </li>
+            <?php endif; ?>
+
             <!-- Assessment -->
             <?php if ($hasRight('school_sahyog_assessment')): ?>
               <li class="nav-item">
@@ -446,6 +503,16 @@ $hasAnyRight = static function (array $rightKeys) use ($hasRight): bool {
                 <a class="nav-link"
                   href="<?= site_url('attendance/class?program_id=' . CorePrograms::SCHOOL_SAHYOG) ?>">
                   Attendance
+                </a>
+              </li>
+            <?php endif; ?>
+
+            <!-- Daily Session Checklist -->
+            <?php if ($hasRight('school_sahyog_checklist')): ?>
+              <li class="nav-item">
+                <a class="nav-link"
+                  href="<?= site_url('daily-session-checklist?program_id=' . CorePrograms::SCHOOL_SAHYOG) ?>">
+                  Daily Session Checklist
                 </a>
               </li>
             <?php endif; ?>
@@ -519,6 +586,16 @@ $hasAnyRight = static function (array $rightKeys) use ($hasRight): bool {
               </li>
             <?php endif; ?>
 
+            <!-- Daily Session Checklist -->
+            <?php if ($hasRight('digital_shakti_checklist')): ?>
+              <li class="nav-item">
+                <a class="nav-link"
+                  href="<?= site_url('daily-session-checklist?program_id=' . CorePrograms::DIGITAL_SHAKTI) ?>">
+                  Daily Session Checklist
+                </a>
+              </li>
+            <?php endif; ?>
+
             <!-- Fees -->
             <?php if ($hasRight('digital_shakti_fees')): ?>
               <li class="nav-item">
@@ -584,6 +661,16 @@ $hasAnyRight = static function (array $rightKeys) use ($hasRight): bool {
                 <a class="nav-link"
                   href="<?= site_url('attendance/class?program_id=' . CorePrograms::DOOSRA_MAUKA) ?>">
                   Attendance
+                </a>
+              </li>
+            <?php endif; ?>
+
+            <!-- Daily Session Checklist -->
+            <?php if ($hasRight('doosra_mauka_checklist')): ?>
+              <li class="nav-item">
+                <a class="nav-link"
+                  href="<?= site_url('daily-session-checklist?program_id=' . CorePrograms::DOOSRA_MAUKA) ?>">
+                  Daily Session Checklist
                 </a>
               </li>
             <?php endif; ?>
@@ -661,7 +748,7 @@ $hasAnyRight = static function (array $rightKeys) use ($hasRight): bool {
 
       <!-- =========================================================
        REPORTS
-  ========================================================== 
+  ========================================================== -->
 
       <li class="nav-item nav-category">REPORTS</li>
 
@@ -744,7 +831,7 @@ $hasAnyRight = static function (array $rightKeys) use ($hasRight): bool {
 
         </div>
 
-      </li>-->
+      </li>
 
     <?php endif; ?>
 

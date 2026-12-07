@@ -1,174 +1,121 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Attendance Reports | Pulse 360</title>
+  <title>Pulse 360 - Attendance Report</title>
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.materialdesignicons.com/7.4.47/css/materialdesignicons.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
 
   <style>
+    :root {
+      --primary: #1B4482;
+      --light: #f4f7fb;
+    }
+
     body {
-      background: #f3f4f6;
+      background: var(--light);
       font-family: Arial, sans-serif;
       color: #333;
     }
 
-    .page-shell {
-      max-width: 1515px;
-      margin: 25px auto;
-      padding: 30px;
-      background: #fff;
-      border-radius: 18px;
-      min-height: 600px;
-    }
-
-    .breadcrumb {
-      font-size: 14px;
-      margin-bottom: 20px;
-    }
-
-    .breadcrumb-item a {
-      color: #315b91;
-      text-decoration: none;
+    .container-fluid {
+      padding: 25px;
     }
 
     .page-title {
-      color: #1d477f;
+      color: var(--primary);
       font-weight: 700;
-      font-size: 26px;
     }
 
-    .section-card {
-      border: 1px solid #e5e7eb;
+    .card {
+      border: none;
       border-radius: 12px;
-      padding: 20px;
-      background: #fff;
-      height: 100%;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.07);
+      margin-bottom: 20px;
     }
 
-    .section-title {
-      color: #1d477f;
-      font-size: 17px;
-      font-weight: 700;
-      margin-bottom: 18px;
-    }
-
-    .filter-label {
-      font-size: 13px;
+    .card-header {
+      background: white;
+      color: var(--primary);
       font-weight: 600;
-      margin-bottom: 7px;
-      color: #444;
-    }
-
-    .form-control, .form-select {
-      font-size: 13px;
-      min-height: 39px;
-      border-color: #d8dee8;
+      border-bottom: 1px solid #eee;
+      padding: 15px 20px;
     }
 
     .summary-card {
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
-      padding: 18px;
-      background: #fff;
-      height: 100%;
-      position: relative;
-      overflow: hidden;
+      padding: 20px;
+      min-height: 125px;
     }
 
-    .summary-card::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 0;
-      height: 100%;
-      width: 4px;
-      background: var(--card-color);
+    .summary-card h6 {
+      color: #777;
+      font-size: 14px;
+    }
+
+    .summary-card h3 {
+      font-weight: bold;
+      margin-top: 10px;
     }
 
     .summary-icon {
-      font-size: 25px;
-      color: var(--card-color);
+      font-size: 26px;
+      color: var(--primary);
     }
 
-    .summary-label {
-      color: #6b7280;
-      font-size: 13px;
-      margin-top: 8px;
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
     }
 
-    .summary-value {
-      font-size: 25px;
-      font-weight: 700;
-      color: #26364a;
-      margin-top: 5px;
+    .btn-primary:hover {
+      background: #123363;
     }
 
     .chart-container {
       position: relative;
       height: 300px;
+      padding: 15px;
     }
 
-    .table thead th {
-      background: #edf2f8;
-      color: #1d477f;
-      font-size: 13px;
+    .table th {
+      background: var(--primary);
+      color: white;
       white-space: nowrap;
-      padding: 12px;
     }
 
-    .table tbody td {
-      font-size: 13px;
+    .table td {
       vertical-align: middle;
-      padding: 11px 12px;
+      white-space: nowrap;
     }
 
-    .table-responsive {
-      border-radius: 8px;
+    .badge-present {
+      background: #198754;
     }
 
-    .btn-primary {
-      background: #315b91;
-      border-color: #315b91;
+    .badge-absent {
+      background: #dc3545;
     }
 
-    .btn-primary:hover {
-      background: #244875;
-      border-color: #244875;
+    .badge-leave {
+      background: #ffc107;
+      color: #333;
     }
 
-    .percentage {
-      font-weight: 700;
-      color: #315b91;
+    .filter-label {
+      font-weight: 600;
+      font-size: 13px;
+      margin-bottom: 6px;
     }
 
-    .progress {
-      height: 7px;
-      min-width: 75px;
-      background: #e9edf3;
-    }
-
-    .progress-bar {
-      background: #45a477;
-    }
-
-    @media (max-width: 768px) {
-      .page-shell {
-        margin: 10px;
-        padding: 16px;
-      }
-
-      .page-title {
-        font-size: 21px;
-      }
-
-      .chart-container {
-        height: 260px;
+    @media(max-width: 768px) {
+      .container-fluid {
+        padding: 12px;
       }
     }
   </style>
@@ -176,615 +123,588 @@
 
 <body>
 
-<div class="container-fluid">
-  <div class="page-shell">
+  <div class="container-fluid">
 
-    <!-- BREADCRUMB -->
-    <nav aria-label="breadcrumb">
-      <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="#">Dashboard</a></li>
-        <li class="breadcrumb-item"><a href="#">Reports</a></li>
-        <li class="breadcrumb-item active">Attendance Reports</li>
-      </ol>
-    </nav>
-
-    <!-- PAGE HEADING -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <!-- HEADER -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
       <div>
-        <h3 class="page-title mb-1">
-          <i class="mdi mdi-calendar-check"></i> Attendance Reports
-        </h3>
-        <p class="text-muted mb-0 small">Attendance performance and participant-wise attendance analysis</p>
+        <h2 class="page-title">
+          <i class="bi bi-calendar-check me-2"></i>Attendance Report
+        </h2>
+        <p class="text-muted mb-0">Attendance analytics and student attendance records</p>
       </div>
 
-      <button class="btn btn-primary btn-sm" onclick="exportCSV()">
-        <i class="mdi mdi-file-excel"></i> Export Excel
+      <button class="btn btn-success mt-2" onclick="exportExcel()">
+        <i class="bi bi-file-earmark-excel me-1"></i> Export Excel
       </button>
     </div>
 
-    <!-- FILTERS -->
-    <div class="section-card mb-4">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h5 class="section-title mb-0">
-          <i class="mdi mdi-filter-variant"></i> Filters
-        </h5>
-        <button class="btn btn-outline-secondary btn-sm" onclick="resetFilters()">
-          <i class="mdi mdi-refresh"></i> Reset
-        </button>
+    <!-- FILTER CARD -->
+    <div class="card">
+      <div class="card-header">
+        <i class="bi bi-funnel me-2"></i>Report Filters
       </div>
 
-      <div class="row g-3">
-        <div class="col-lg-3 col-md-4 col-sm-6">
-          <label class="filter-label">From Date</label>
-          <input type="date" id="fromDate" class="form-control">
-        </div>
+      <div class="card-body">
+        <div class="row g-3">
 
-        <div class="col-lg-3 col-md-4 col-sm-6">
-          <label class="filter-label">To Date</label>
-          <input type="date" id="toDate" class="form-control">
-        </div>
+          <div class="col-md-3">
+            <label class="filter-label">Program</label>
+            <select class="form-select" id="programFilter">
+              <option value="">All Programs</option>
+              <option value="Learning Adda">Learning Adda</option>
+              <option value="School Sahyog">School Sahyog</option>
+              <option value="Digital Shakti">Digital Shakti</option>
+              <option value="Doosra Mauka">Doosra Mauka</option>
+            </select>
+          </div>
 
-        <div class="col-lg-3 col-md-4 col-sm-6">
-          <label class="filter-label">Programme</label>
-          <select id="programmeFilter" class="form-select">
-            <option value="">All Programmes</option>
-            <option>Learning Adda</option>
-            <option>Doosra Mauka</option>
-            <option>Digital Shakti</option>
-            <option>Vijetaas</option>
-          </select>
-        </div>
+          <div class="col-md-3">
+            <label class="filter-label">Center</label>
+            <select class="form-select" id="centerFilter">
+              <option value="">All Centers</option>
+              <option value="Siliguri Center">Siliguri Center</option>
+              <option value="Bagdogra Center">Bagdogra Center</option>
+              <option value="Naxalbari Center">Naxalbari Center</option>
+              <option value="Kharibari Center">Kharibari Center</option>
+            </select>
+          </div>
 
-        <div class="col-lg-3 col-md-4 col-sm-6">
-          <label class="filter-label">Centre</label>
-          <select id="centreFilter" class="form-select">
-            <option value="">All Centres</option>
-            <option>Siliguri Centre</option>
-            <option>Matigara Centre</option>
-            <option>Bagdogra Centre</option>
-            <option>Jalpaiguri Centre</option>
-          </select>
-        </div>
+          <div class="col-md-3">
+            <label class="filter-label">Batch</label>
+            <select class="form-select" id="batchFilter">
+              <option value="">All Batches</option>
+              <option value="Batch A">Batch A</option>
+              <option value="Batch B">Batch B</option>
+              <option value="Batch C">Batch C</option>
+            </select>
+          </div>
 
-        <div class="col-lg-3 col-md-4 col-sm-6">
-          <label class="filter-label">Batch</label>
-          <select id="batchFilter" class="form-select">
-            <option value="">All Batches</option>
-            <option>Batch 2024-25</option>
-            <option>Batch 2025-26</option>
-            <option>Batch 2026-27</option>
-          </select>
-        </div>
+          <div class="col-md-3">
+            <label class="filter-label">From Date</label>
+            <input type="date" class="form-control" id="fromDate">
+          </div>
 
-        <div class="col-lg-3 col-md-4 col-sm-6">
-          <label class="filter-label">Attendance Status</label>
-          <select id="statusFilter" class="form-select">
-            <option value="">All Status</option>
-            <option>Present</option>
-            <option>Absent</option>
-            <option>Leave</option>
-          </select>
+          <div class="col-md-3">
+            <label class="filter-label">To Date</label>
+            <input type="date" class="form-control" id="toDate">
+          </div>
+
+          <div class="col-md-9 d-flex align-items-end gap-2 flex-wrap">
+            <button class="btn btn-primary" onclick="applyFilters()">
+              <i class="bi bi-search me-1"></i>Fetch Report
+            </button>
+
+            <button class="btn btn-outline-primary" onclick="resetFilters()">
+              <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+            </button>
+          </div>
+
         </div>
       </div>
     </div>
 
     <!-- SUMMARY CARDS -->
-    <div class="row g-3 mb-4">
+    <div class="row">
 
-      <div class="col-xl-3 col-md-6">
-        <div class="summary-card" style="--card-color:#315b91">
-          <i class="mdi mdi-account-check summary-icon"></i>
-          <div class="summary-label">Present Attendance</div>
-          <div class="summary-value" id="presentPercentage">0%</div>
+      <div class="col-md-3 col-sm-6">
+        <div class="card summary-card">
+          <div class="d-flex justify-content-between">
+            <div>
+              <h6>Attendance Records</h6>
+              <h3 id="totalRecords">0</h3>
+            </div>
+            <i class="bi bi-clipboard-data summary-icon"></i>
+          </div>
         </div>
       </div>
 
-      <div class="col-xl-3 col-md-6">
-        <div class="summary-card" style="--card-color:#d66c6c">
-          <i class="mdi mdi-account-cancel summary-icon"></i>
-          <div class="summary-label">Absent Attendance</div>
-          <div class="summary-value" id="absentPercentage">0%</div>
+      <div class="col-md-3 col-sm-6">
+        <div class="card summary-card">
+          <div class="d-flex justify-content-between">
+            <div>
+              <h6>Present</h6>
+              <h3 class="text-success" id="presentCount">0</h3>
+            </div>
+            <i class="bi bi-check-circle summary-icon text-success"></i>
+          </div>
         </div>
       </div>
 
-      <div class="col-xl-3 col-md-6">
-        <div class="summary-card" style="--card-color:#e5a34b">
-          <i class="mdi mdi-calendar-remove summary-icon"></i>
-          <div class="summary-label">Leave Percentage</div>
-          <div class="summary-value" id="leavePercentage">0%</div>
+      <div class="col-md-3 col-sm-6">
+        <div class="card summary-card">
+          <div class="d-flex justify-content-between">
+            <div>
+              <h6>Absent</h6>
+              <h3 class="text-danger" id="absentCount">0</h3>
+            </div>
+            <i class="bi bi-x-circle summary-icon text-danger"></i>
+          </div>
         </div>
       </div>
 
-      <div class="col-xl-3 col-md-6">
-        <div class="summary-card" style="--card-color:#45a477">
-          <i class="mdi mdi-chart-donut summary-icon"></i>
-          <div class="summary-label">Overall Attendance Rate</div>
-          <div class="summary-value" id="overallPercentage">0%</div>
+      <div class="col-md-3 col-sm-6">
+        <div class="card summary-card">
+          <div class="d-flex justify-content-between">
+            <div>
+              <h6>Leave</h6>
+              <h3 class="text-warning" id="leaveCount">0</h3>
+            </div>
+            <i class="bi bi-clock summary-icon text-warning"></i>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="row">
+
+      <div class="col-md-12">
+        <div class="card summary-card">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h6>Attendance Rate</h6>
+              <h3 class="text-primary" id="attendanceRate">0%</h3>
+            </div>
+            <i class="bi bi-graph-up-arrow summary-icon"></i>
+          </div>
         </div>
       </div>
 
     </div>
 
     <!-- CHARTS -->
-    <div class="row g-4 mb-4">
+    <div class="row">
 
-      <div class="col-lg-8">
-        <div class="section-card">
-          <h5 class="section-title">Monthly Attendance Analysis</h5>
-          <div class="chart-container">
-            <canvas id="monthlyAttendanceChart"></canvas>
+      <div class="col-lg-6">
+        <div class="card">
+          <div class="card-header">
+            Attendance by Program
           </div>
-        </div>
-      </div>
-
-      <div class="col-lg-4">
-        <div class="section-card">
-          <h5 class="section-title">Present vs Absent Distribution</h5>
           <div class="chart-container">
-            <canvas id="attendanceDistributionChart"></canvas>
+            <canvas id="programChart"></canvas>
           </div>
         </div>
       </div>
 
       <div class="col-lg-6">
-        <div class="section-card">
-          <h5 class="section-title">Centre-wise Attendance Comparison</h5>
+        <div class="card">
+          <div class="card-header">
+            Attendance Status Distribution
+          </div>
           <div class="chart-container">
-            <canvas id="centreAttendanceChart"></canvas>
+            <canvas id="statusChart"></canvas>
           </div>
         </div>
       </div>
 
       <div class="col-lg-6">
-        <div class="section-card">
-          <h5 class="section-title">Programme-wise Attendance</h5>
+        <div class="card">
+          <div class="card-header">
+            Attendance by Gender
+          </div>
           <div class="chart-container">
-            <canvas id="programmeAttendanceChart"></canvas>
+            <canvas id="genderChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="card">
+          <div class="card-header">
+            Daily Attendance Trend
+          </div>
+          <div class="chart-container">
+            <canvas id="trendChart"></canvas>
           </div>
         </div>
       </div>
 
     </div>
 
-    <!-- CENTRE-WISE ATTENDANCE SUMMARY -->
-    <div class="section-card mb-4">
-      <h5 class="section-title">
-        <i class="mdi mdi-domain"></i> Centre-wise Attendance Summary
-      </h5>
+    <!-- TABLE -->
+    <div class="card">
 
-      <div class="table-responsive">
-        <table class="table table-bordered table-hover mb-0">
-          <thead>
-            <tr>
-              <th>Centre Name</th>
-              <th>Present %</th>
-              <th>Absent %</th>
-              <th>Leave %</th>
-              <th>Attendance Rate</th>
-            </tr>
-          </thead>
-          <tbody id="centreSummaryTable"></tbody>
-        </table>
+      <div class="card-header d-flex flex-wrap justify-content-between align-items-center">
+        <span><i class="bi bi-table me-2"></i>Attendance Details</span>
+
+        <input type="text" class="form-control mt-2 mt-md-0" id="tableSearch" placeholder="Search student..."
+          style="max-width:300px">
+      </div>
+
+      <div class="card-body">
+
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover" id="attendanceTable">
+
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Date</th>
+                <th>Student ID</th>
+                <th>Student Name</th>
+                <th>Program</th>
+                <th>Center</th>
+                <th>Batch</th>
+                <th>Status</th>
+                <th>Remark</th>
+                <th>Gender</th>
+                <th>Category</th>
+                <th>Phone</th>
+              </tr>
+            </thead>
+
+            <tbody id="attendanceBody"></tbody>
+
+          </table>
+        </div>
+
       </div>
     </div>
 
-    <!-- PARTICIPANT ATTENDANCE DETAILS -->
-    <div class="section-card">
-      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h5 class="section-title mb-0">
-          <i class="mdi mdi-account-group"></i> Participant Attendance Details
-        </h5>
-
-        <input type="text" id="participantSearch"
-               class="form-control" style="max-width:260px"
-               placeholder="Search student name...">
-      </div>
-
-      <div class="table-responsive">
-        <table class="table table-bordered table-hover mb-0">
-          <thead>
-            <tr>
-              <th>Student Name</th>
-              <th>Programme</th>
-              <th>Centre</th>
-              <th>Batch</th>
-              <th>Attendance Days</th>
-              <th>Absent Days</th>
-              <th>Attendance Percentage</th>
-            </tr>
-          </thead>
-          <tbody id="participantTable"></tbody>
-        </table>
-      </div>
-    </div>
-
-   
   </div>
-</div>
 
-<script>
-  // SAMPLE ATTENDANCE DATA
-  // Each record represents one student's attendance on one date.
-  const attendanceData = [
-    {name:"Ananya Sharma",programme:"Learning Adda",centre:"Siliguri Centre",batch:"Batch 2025-26",date:"2026-01-05",status:"Present"},
-    {name:"Ananya Sharma",programme:"Learning Adda",centre:"Siliguri Centre",batch:"Batch 2025-26",date:"2026-01-06",status:"Present"},
-    {name:"Ananya Sharma",programme:"Learning Adda",centre:"Siliguri Centre",batch:"Batch 2025-26",date:"2026-01-07",status:"Absent"},
-    {name:"Ananya Sharma",programme:"Learning Adda",centre:"Siliguri Centre",batch:"Batch 2025-26",date:"2026-01-08",status:"Present"},
-    {name:"Ananya Sharma",programme:"Learning Adda",centre:"Siliguri Centre",batch:"Batch 2025-26",date:"2026-01-09",status:"Leave"},
+  <script>
 
-    {name:"Rahul Das",programme:"Doosra Mauka",centre:"Matigara Centre",batch:"Batch 2025-26",date:"2026-01-05",status:"Present"},
-    {name:"Rahul Das",programme:"Doosra Mauka",centre:"Matigara Centre",batch:"Batch 2025-26",date:"2026-01-06",status:"Absent"},
-    {name:"Rahul Das",programme:"Doosra Mauka",centre:"Matigara Centre",batch:"Batch 2025-26",date:"2026-01-07",status:"Present"},
-    {name:"Rahul Das",programme:"Doosra Mauka",centre:"Matigara Centre",batch:"Batch 2025-26",date:"2026-01-08",status:"Present"},
-    {name:"Rahul Das",programme:"Doosra Mauka",centre:"Matigara Centre",batch:"Batch 2025-26",date:"2026-01-09",status:"Present"},
+    // STATIC SAMPLE DATA
+    const attendanceData = [
 
-    {name:"Priya Roy",programme:"Digital Shakti",centre:"Bagdogra Centre",batch:"Batch 2026-27",date:"2026-01-05",status:"Present"},
-    {name:"Priya Roy",programme:"Digital Shakti",centre:"Bagdogra Centre",batch:"Batch 2026-27",date:"2026-01-06",status:"Present"},
-    {name:"Priya Roy",programme:"Digital Shakti",centre:"Bagdogra Centre",batch:"Batch 2026-27",date:"2026-01-07",status:"Present"},
-    {name:"Priya Roy",programme:"Digital Shakti",centre:"Bagdogra Centre",batch:"Batch 2026-27",date:"2026-01-08",status:"Absent"},
-    {name:"Priya Roy",programme:"Digital Shakti",centre:"Bagdogra Centre",batch:"Batch 2026-27",date:"2026-01-09",status:"Present"},
+      { date: "2026-11-24", id: "STU1001", name: "Rahul Sharma", program: "Learning Adda", center: "Siliguri Center", batch: "Batch A", status: "Present", remark: "", gender: "Male", category: "General", phone: "9000000001" },
+      { date: "2026-11-24", id: "STU1002", name: "Priya Das", program: "Learning Adda", center: "Siliguri Center", batch: "Batch A", status: "Absent", remark: "Not informed", gender: "Female", category: "OBC", phone: "9000000002" },
+      { date: "2026-11-24", id: "STU1003", name: "Amit Roy", program: "Learning Adda", center: "Siliguri Center", batch: "Batch A", status: "Present", remark: "", gender: "Male", category: "SC", phone: "9000000003" },
+      { date: "2026-11-25", id: "STU1004", name: "Sneha Gupta", program: "Learning Adda", center: "Siliguri Center", batch: "Batch A", status: "Leave", remark: "Medical leave", gender: "Female", category: "General", phone: "9000000004" },
+      { date: "2026-11-25", id: "STU1005", name: "Ravi Das", program: "Learning Adda", center: "Siliguri Center", batch: "Batch B", status: "Present", remark: "", gender: "Male", category: "OBC", phone: "9000000005" },
 
-    {name:"Sneha Gupta",programme:"Vijetaas",centre:"Jalpaiguri Centre",batch:"Batch 2024-25",date:"2026-01-05",status:"Absent"},
-    {name:"Sneha Gupta",programme:"Vijetaas",centre:"Jalpaiguri Centre",batch:"Batch 2024-25",date:"2026-01-06",status:"Present"},
-    {name:"Sneha Gupta",programme:"Vijetaas",centre:"Jalpaiguri Centre",batch:"Batch 2024-25",date:"2026-01-07",status:"Present"},
-    {name:"Sneha Gupta",programme:"Vijetaas",centre:"Jalpaiguri Centre",batch:"Batch 2024-25",date:"2026-01-08",status:"Leave"},
-    {name:"Sneha Gupta",programme:"Vijetaas",centre:"Jalpaiguri Centre",batch:"Batch 2024-25",date:"2026-01-09",status:"Present"}
-  ];
+      { date: "2026-11-24", id: "STU2001", name: "Anjali Singh", program: "Digital Shakti", center: "Bagdogra Center", batch: "Batch B", status: "Present", remark: "", gender: "Female", category: "General", phone: "9000000006" },
+      { date: "2026-11-24", id: "STU2002", name: "Neha Sharma", program: "Digital Shakti", center: "Bagdogra Center", batch: "Batch B", status: "Absent", remark: "Family issue", gender: "Female", category: "SC", phone: "9000000007" },
+      { date: "2026-11-25", id: "STU2003", name: "Pooja Rai", program: "Digital Shakti", center: "Bagdogra Center", batch: "Batch B", status: "Present", remark: "", gender: "Female", category: "OBC", phone: "9000000008" },
+      { date: "2026-11-25", id: "STU2004", name: "Kiran Tamang", program: "Digital Shakti", center: "Bagdogra Center", batch: "Batch B", status: "Leave", remark: "", gender: "Female", category: "General", phone: "9000000009" },
 
-  const chartColors = {
-    blue:"#315b91",
-    green:"#45a477",
-    orange:"#e5a34b",
-    purple:"#8767b5",
-    red:"#d66c6c"
-  };
+      { date: "2026-11-24", id: "STU3001", name: "Arjun Pradhan", program: "Doosra Mauka", center: "Naxalbari Center", batch: "Batch C", status: "Present", remark: "", gender: "Male", category: "OBC", phone: "9000000010" },
+      { date: "2026-11-24", id: "STU3002", name: "Sunita Devi", program: "Doosra Mauka", center: "Naxalbari Center", batch: "Batch C", status: "Absent", remark: "", gender: "Female", category: "SC", phone: "9000000011" },
+      { date: "2026-11-25", id: "STU3003", name: "Manoj Kumar", program: "Doosra Mauka", center: "Naxalbari Center", batch: "Batch C", status: "Present", remark: "", gender: "Male", category: "General", phone: "9000000012" },
+      { date: "2026-11-25", id: "STU3004", name: "Rakesh Oraon", program: "Doosra Mauka", center: "Naxalbari Center", batch: "Batch C", status: "Leave", remark: "Personal", gender: "Male", category: "ST", phone: "9000000013" },
 
-  let monthlyChart, distributionChart, centreChart, programmeChart;
+      { date: "2026-11-26", id: "STU1006", name: "Suman Paul", program: "Learning Adda", center: "Kharibari Center", batch: "Batch A", status: "Present", remark: "", gender: "Male", category: "General", phone: "9000000014" },
+      { date: "2026-11-26", id: "STU2005", name: "Mita Das", program: "Digital Shakti", center: "Bagdogra Center", batch: "Batch C", status: "Present", remark: "", gender: "Female", category: "OBC", phone: "9000000015" },
+      { date: "2026-11-26", id: "STU3005", name: "Bikash Thapa", program: "Doosra Mauka", center: "Naxalbari Center", batch: "Batch C", status: "Absent", remark: "", gender: "Male", category: "ST", phone: "9000000016" }
 
-  function getFilteredData() {
-    const from = document.getElementById("fromDate").value;
-    const to = document.getElementById("toDate").value;
-    const programme = document.getElementById("programmeFilter").value;
-    const centre = document.getElementById("centreFilter").value;
-    const batch = document.getElementById("batchFilter").value;
-    const status = document.getElementById("statusFilter").value;
-
-    return attendanceData.filter(item => {
-      return (!from || item.date >= from) &&
-        (!to || item.date <= to) &&
-        (!programme || item.programme === programme) &&
-        (!centre || item.centre === centre) &&
-        (!batch || item.batch === batch) &&
-        (!status || item.status === status);
-    });
-  }
-
-  function percentage(value, total) {
-    return total ? ((value / total) * 100).toFixed(1) : "0.0";
-  }
-
-  function aggregate(records, key) {
-    const result = {};
-
-    records.forEach(item => {
-      if (!result[item[key]]) {
-        result[item[key]] = {present:0, absent:0, leave:0, total:0};
-      }
-
-      result[item[key]].total++;
-
-      if (item.status === "Present") result[item[key]].present++;
-      if (item.status === "Absent") result[item[key]].absent++;
-      if (item.status === "Leave") result[item[key]].leave++;
-    });
-
-    return result;
-  }
-
-  function updateSummary(data) {
-    const present = data.filter(x => x.status === "Present").length;
-    const absent = data.filter(x => x.status === "Absent").length;
-    const leave = data.filter(x => x.status === "Leave").length;
-    const total = data.length;
-
-    document.getElementById("presentPercentage").textContent =
-      percentage(present, total) + "%";
-
-    document.getElementById("absentPercentage").textContent =
-      percentage(absent, total) + "%";
-
-    document.getElementById("leavePercentage").textContent =
-      percentage(leave, total) + "%";
-
-    // Attendance rate excludes leave days.
-    const workingDays = present + absent;
-    document.getElementById("overallPercentage").textContent =
-      percentage(present, workingDays) + "%";
-  }
-
-  function updateCentreTable(data) {
-    const centres = aggregate(data, "centre");
-    const tbody = document.getElementById("centreSummaryTable");
-    tbody.innerHTML = "";
-
-    Object.entries(centres).forEach(([name, values]) => {
-      const workingDays = values.present + values.absent;
-      const rate = percentage(values.present, workingDays);
-
-      tbody.innerHTML += `
-        <tr>
-          <td>${name}</td>
-          <td>${percentage(values.present, values.total)}%</td>
-          <td>${percentage(values.absent, values.total)}%</td>
-          <td>${percentage(values.leave, values.total)}%</td>
-          <td>
-            <div class="d-flex align-items-center gap-2">
-              <span class="percentage">${rate}%</span>
-              <div class="progress flex-grow-1">
-                <div class="progress-bar" style="width:${rate}%"></div>
-              </div>
-            </div>
-          </td>
-        </tr>`;
-    });
-
-    if (!Object.keys(centres).length) {
-      tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted">No records found</td></tr>`;
-    }
-  }
-
-  function updateParticipantTable(data) {
-    const students = {};
-
-    data.forEach(item => {
-      const key = item.name + "|" + item.programme + "|" + item.centre + "|" + item.batch;
-
-      if (!students[key]) {
-        students[key] = {
-          name:item.name,
-          programme:item.programme,
-          centre:item.centre,
-          batch:item.batch,
-          present:0,
-          absent:0,
-          leave:0
-        };
-      }
-
-      if (item.status === "Present") students[key].present++;
-      if (item.status === "Absent") students[key].absent++;
-      if (item.status === "Leave") students[key].leave++;
-    });
-
-    const search = document.getElementById("participantSearch").value.toLowerCase();
-    const tbody = document.getElementById("participantTable");
-    tbody.innerHTML = "";
-
-    Object.values(students)
-      .filter(student => student.name.toLowerCase().includes(search))
-      .forEach(student => {
-        const attendanceDays = student.present;
-        const absentDays = student.absent;
-        const workingDays = attendanceDays + absentDays;
-        const rate = percentage(attendanceDays, workingDays);
-
-        tbody.innerHTML += `
-          <tr>
-            <td>${student.name}</td>
-            <td>${student.programme}</td>
-            <td>${student.centre}</td>
-            <td>${student.batch}</td>
-            <td>${attendanceDays}</td>
-            <td>${absentDays}</td>
-            <td><span class="percentage">${rate}%</span></td>
-          </tr>`;
-      });
-
-    if (!tbody.innerHTML) {
-      tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted">No participant records found</td></tr>`;
-    }
-  }
-
-  function chartOptions(horizontal = false) {
-    return {
-      responsive:true,
-      maintainAspectRatio:false,
-      indexAxis: horizontal ? "y" : "x",
-      plugins:{
-        legend:{position:"bottom"},
-      },
-      scales:{
-        y:{
-          beginAtZero:true,
-          grid:{color:"#edf0f4"}
-        },
-        x:{
-          grid:{display:false}
-        }
-      }
-    };
-  }
-
-  function updateCharts(data) {
-    const monthly = {};
-    const centres = aggregate(data, "centre");
-    const programmes = aggregate(data, "programme");
-
-    data.forEach(item => {
-      const month = item.date.substring(0,7);
-
-      if (!monthly[month]) {
-        monthly[month] = {present:0, absent:0, leave:0};
-      }
-
-      if (item.status === "Present") monthly[month].present++;
-      if (item.status === "Absent") monthly[month].absent++;
-      if (item.status === "Leave") monthly[month].leave++;
-    });
-
-    const months = Object.keys(monthly).sort();
-
-    if (monthlyChart) monthlyChart.destroy();
-    monthlyChart = new Chart(document.getElementById("monthlyAttendanceChart"), {
-      type:"bar",
-      data:{
-        labels:months,
-        datasets:[
-          {label:"Present",data:months.map(m=>monthly[m].present),backgroundColor:chartColors.green,borderRadius:5},
-          {label:"Absent",data:months.map(m=>monthly[m].absent),backgroundColor:chartColors.red,borderRadius:5},
-          {label:"Leave",data:months.map(m=>monthly[m].leave),backgroundColor:chartColors.orange,borderRadius:5}
-        ]
-      },
-      options:chartOptions()
-    });
-
-    const present = data.filter(x=>x.status==="Present").length;
-    const absent = data.filter(x=>x.status==="Absent").length;
-    const leave = data.filter(x=>x.status==="Leave").length;
-
-    if (distributionChart) distributionChart.destroy();
-    distributionChart = new Chart(document.getElementById("attendanceDistributionChart"), {
-      type:"doughnut",
-      data:{
-        labels:["Present","Absent","Leave"],
-        datasets:[{
-          data:[present,absent,leave],
-          backgroundColor:[chartColors.green,chartColors.red,chartColors.orange],
-          borderWidth:0
-        }]
-      },
-      options:{
-        responsive:true,
-        maintainAspectRatio:false,
-        cutout:"62%",
-        plugins:{legend:{position:"bottom"}}
-      }
-    });
-
-    const centreNames = Object.keys(centres);
-
-    if (centreChart) centreChart.destroy();
-    centreChart = new Chart(document.getElementById("centreAttendanceChart"), {
-      type:"bar",
-      data:{
-        labels:centreNames,
-        datasets:[{
-          label:"Attendance Rate %",
-          data:centreNames.map(name =>
-            Number(percentage(centres[name].present, centres[name].present + centres[name].absent))
-          ),
-          backgroundColor:chartColors.blue,
-          borderRadius:5
-        }]
-      },
-      options:{
-        ...chartOptions(true),
-        scales:{
-          x:{beginAtZero:true,max:100,grid:{color:"#edf0f4"}},
-          y:{grid:{display:false}}
-        }
-      }
-    });
-
-    const programmeNames = Object.keys(programmes);
-
-    if (programmeChart) programmeChart.destroy();
-    programmeChart = new Chart(document.getElementById("programmeAttendanceChart"), {
-      type:"bar",
-      data:{
-        labels:programmeNames,
-        datasets:[{
-          label:"Attendance Rate %",
-          data:programmeNames.map(name =>
-            Number(percentage(programmes[name].present, programmes[name].present + programmes[name].absent))
-          ),
-          backgroundColor:chartColors.purple,
-          borderRadius:5
-        }]
-      },
-      options:{
-        ...chartOptions(),
-        scales:{
-          y:{beginAtZero:true,max:100,grid:{color:"#edf0f4"}}
-        }
-      }
-    });
-  }
-
-  function renderReport() {
-    const data = getFilteredData();
-    updateSummary(data);
-    updateCentreTable(data);
-    updateParticipantTable(data);
-    updateCharts(data);
-  }
-
-  function resetFilters() {
-    ["fromDate","toDate","programmeFilter","centreFilter","batchFilter","statusFilter","participantSearch"]
-      .forEach(id => document.getElementById(id).value = "");
-    renderReport();
-  }
-
-  function exportCSV() {
-    const data = getFilteredData();
-    const students = {};
-
-    data.forEach(item => {
-      const key = item.name + "|" + item.programme + "|" + item.centre + "|" + item.batch;
-
-      if (!students[key]) {
-        students[key] = {
-          name:item.name,
-          programme:item.programme,
-          centre:item.centre,
-          batch:item.batch,
-          present:0,
-          absent:0
-        };
-      }
-
-      if (item.status === "Present") students[key].present++;
-      if (item.status === "Absent") students[key].absent++;
-    });
-
-    const rows = [
-      ["Student Name","Programme","Centre","Batch","Attendance Days","Absent Days","Attendance Percentage"]
     ];
 
-    Object.values(students).forEach(student => {
-      const workingDays = student.present + student.absent;
-      rows.push([
-        student.name,
-        student.programme,
-        student.centre,
-        student.batch,
-        student.present,
-        student.absent,
-        percentage(student.present, workingDays) + "%"
-      ]);
+    let filteredData = [...attendanceData];
+
+    let programChart, statusChart, genderChart, trendChart;
+
+    // INITIAL LOAD - AUTOMATICALLY DISPLAY DATA AND CHARTS
+    document.addEventListener("DOMContentLoaded", function () {
+      renderReport(attendanceData);
+      createCharts(attendanceData);
     });
 
-    const csv = rows.map(row =>
-      row.map(value => `"${String(value).replace(/"/g,'""')}"`).join(",")
-    ).join("\n");
+    // RENDER TABLE AND SUMMARY
+    function renderReport(data) {
 
-    const blob = new Blob(["\uFEFF" + csv], {type:"text/csv;charset=utf-8;"});
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = "attendance-report.csv";
-    link.click();
-    URL.revokeObjectURL(link.href);
-  }
+      filteredData = [...data];
 
-  document.querySelectorAll(
-    "#fromDate,#toDate,#programmeFilter,#centreFilter,#batchFilter,#statusFilter"
-  ).forEach(element => element.addEventListener("change", renderReport));
+      const present = data.filter(x => x.status === "Present").length;
+      const absent = data.filter(x => x.status === "Absent").length;
+      const leave = data.filter(x => x.status === "Leave").length;
 
-  document.getElementById("participantSearch")
-    .addEventListener("input", () => updateParticipantTable(getFilteredData()));
+      document.getElementById("totalRecords").textContent = data.length;
+      document.getElementById("presentCount").textContent = present;
+      document.getElementById("absentCount").textContent = absent;
+      document.getElementById("leaveCount").textContent = leave;
 
-  renderReport();
-</script>
+      const rate = data.length ? ((present / data.length) * 100).toFixed(1) : 0;
+      document.getElementById("attendanceRate").textContent = rate + "%";
+
+      const tbody = document.getElementById("attendanceBody");
+      tbody.innerHTML = "";
+
+      data.forEach((row, index) => {
+
+        let badge = "";
+
+        if (row.status === "Present")
+          badge = '<span class="badge badge-present">Present</span>';
+        else if (row.status === "Absent")
+          badge = '<span class="badge badge-absent">Absent</span>';
+        else
+          badge = '<span class="badge badge-leave">Leave</span>';
+
+        tbody.innerHTML += `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${row.date}</td>
+                <td>${row.id}</td>
+                <td>${row.name}</td>
+                <td>${row.program}</td>
+                <td>${row.center}</td>
+                <td>${row.batch}</td>
+                <td>${badge}</td>
+                <td>${row.remark || '-'}</td>
+                <td>${row.gender}</td>
+                <td>${row.category}</td>
+                <td>${row.phone}</td>
+            </tr>
+        `;
+      });
+
+      updateCharts(data);
+    }
+
+    // CHART INITIALIZATION
+    function createCharts(data) {
+
+      programChart = new Chart(document.getElementById("programChart"), {
+        type: "bar",
+        data: {
+          labels: [],
+          datasets: [
+            { label: "Present", data: [], backgroundColor: "#198754" },
+            { label: "Absent", data: [], backgroundColor: "#dc3545" },
+            { label: "Leave", data: [], backgroundColor: "#ffc107" }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } },
+          plugins: { legend: { position: "bottom" } }
+        }
+      });
+
+      statusChart = new Chart(document.getElementById("statusChart"), {
+        type: "doughnut",
+        data: {
+          labels: ["Present", "Absent", "Leave"],
+          datasets: [{
+            data: [0, 0, 0],
+            backgroundColor: ["#198754", "#dc3545", "#ffc107"]
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom" } }
+        }
+      });
+
+      genderChart = new Chart(document.getElementById("genderChart"), {
+        type: "bar",
+        data: {
+          labels: ["Male", "Female"],
+          datasets: [
+            { label: "Present", data: [0, 0], backgroundColor: "#198754" },
+            { label: "Absent", data: [0, 0], backgroundColor: "#dc3545" },
+            { label: "Leave", data: [0, 0], backgroundColor: "#ffc107" }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } },
+          plugins: { legend: { position: "bottom" } }
+        }
+      });
+
+      trendChart = new Chart(document.getElementById("trendChart"), {
+        type: "line",
+        data: {
+          labels: [],
+          datasets: [
+            {
+              label: "Present",
+              data: [],
+              borderColor: "#198754",
+              backgroundColor: "#198754",
+              tension: 0.3
+            },
+            {
+              label: "Absent",
+              data: [],
+              borderColor: "#dc3545",
+              backgroundColor: "#dc3545",
+              tension: 0.3
+            },
+            {
+              label: "Leave",
+              data: [],
+              borderColor: "#ffc107",
+              backgroundColor: "#ffc107",
+              tension: 0.3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom" } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+
+      updateCharts(data);
+    }
+
+    // UPDATE ALL CHARTS
+    function updateCharts(data) {
+
+      if (!programChart) return;
+
+      const programs = [...new Set(data.map(x => x.program))];
+
+      programChart.data.labels = programs;
+
+      programChart.data.datasets.forEach(ds => {
+        ds.data = programs.map(p =>
+          data.filter(x => x.program === p && x.status === ds.label).length
+        );
+      });
+
+      programChart.update();
+
+      statusChart.data.datasets[0].data = [
+        data.filter(x => x.status === "Present").length,
+        data.filter(x => x.status === "Absent").length,
+        data.filter(x => x.status === "Leave").length
+      ];
+
+      statusChart.update();
+
+      genderChart.data.datasets.forEach(ds => {
+        ds.data = ["Male", "Female"].map(g =>
+          data.filter(x => x.gender === g && x.status === ds.label).length
+        );
+      });
+
+      genderChart.update();
+
+      const dates = [...new Set(data.map(x => x.date))].sort();
+
+      trendChart.data.labels = dates;
+
+      trendChart.data.datasets.forEach(ds => {
+        ds.data = dates.map(d =>
+          data.filter(x => x.date === d && x.status === ds.label).length
+        );
+      });
+
+      trendChart.update();
+    }
+
+    // FILTER REPORT
+    function applyFilters() {
+
+      const program = document.getElementById("programFilter").value;
+      const center = document.getElementById("centerFilter").value;
+      const batch = document.getElementById("batchFilter").value;
+      const fromDate = document.getElementById("fromDate").value;
+      const toDate = document.getElementById("toDate").value;
+
+      if (fromDate && toDate && fromDate > toDate) {
+        alert("From Date cannot be greater than To Date.");
+        return;
+      }
+
+      const data = attendanceData.filter(row => {
+
+        return (!program || row.program === program)
+          && (!center || row.center === center)
+          && (!batch || row.batch === batch)
+          && (!fromDate || row.date >= fromDate)
+          && (!toDate || row.date <= toDate);
+      });
+
+      renderReport(data);
+    }
+
+    // RESET FILTERS
+    function resetFilters() {
+
+      document.getElementById("programFilter").value = "";
+      document.getElementById("centerFilter").value = "";
+      document.getElementById("batchFilter").value = "";
+      document.getElementById("fromDate").value = "";
+      document.getElementById("toDate").value = "";
+      document.getElementById("tableSearch").value = "";
+
+      renderReport(attendanceData);
+    }
+
+    // SEARCH TABLE
+    document.getElementById("tableSearch").addEventListener("input", function () {
+
+      const search = this.value.toLowerCase();
+
+      const data = filteredData.filter(row =>
+        Object.values(row).some(value =>
+          String(value).toLowerCase().includes(search)
+        )
+      );
+
+      const tbody = document.getElementById("attendanceBody");
+      tbody.innerHTML = "";
+
+      data.forEach((row, index) => {
+
+        let badge = row.status === "Present"
+          ? '<span class="badge badge-present">Present</span>'
+          : row.status === "Absent"
+            ? '<span class="badge badge-absent">Absent</span>'
+            : '<span class="badge badge-leave">Leave</span>';
+
+        tbody.innerHTML += `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${row.date}</td>
+                <td>${row.id}</td>
+                <td>${row.name}</td>
+                <td>${row.program}</td>
+                <td>${row.center}</td>
+                <td>${row.batch}</td>
+                <td>${badge}</td>
+                <td>${row.remark || '-'}</td>
+                <td>${row.gender}</td>
+                <td>${row.category}</td>
+                <td>${row.phone}</td>
+            </tr>
+        `;
+      });
+    });
+
+    // EXCEL EXPORT
+    function exportExcel() {
+
+      if (typeof XLSX === "undefined") {
+        alert("Excel library could not load. Please check your internet connection.");
+        return;
+      }
+
+      const rows = filteredData.map(row => ({
+        "Attendance Date": row.date,
+        "Student ID": row.id,
+        "Student Name": row.name,
+        "Program": row.program,
+        "Center": row.center,
+        "Batch": row.batch,
+        "Attendance Status": row.status,
+        "Remark": row.remark,
+        "Gender": row.gender,
+        "Category": row.category,
+        "Phone": row.phone
+      }));
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+
+      XLSX.utils.book_append_sheet(wb, ws, "Attendance Report");
+
+      XLSX.writeFile(wb, "Pulse360_Attendance_Report.xlsx");
+    }
+
+  </script>
 
 </body>
+
 </html>
