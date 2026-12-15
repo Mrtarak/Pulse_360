@@ -30,7 +30,7 @@ class DailySessionChecklist extends BaseController
             \Config\CorePrograms::DIGITAL_SHAKTI => [
                 'table'  => 'digital_shakti_stu',
                 'status' => 'DS_Status',
-                'direct' => true
+                'direct' => false
             ],
             \Config\CorePrograms::DOOSRA_MAUKA => [
                 'table'  => 'doosra_mauka_stu',
@@ -60,6 +60,7 @@ class DailySessionChecklist extends BaseController
 
         $config = $programTables[$programId];
 
+
         $builder = $this->db
             ->table($config['table'] . ' ps')
             ->distinct()
@@ -69,21 +70,29 @@ class DailySessionChecklist extends BaseController
                 's.Student_Id = ps.Student_Id',
                 'inner'
             )
-            ->where('ps.Program_Id', $programId)
             ->where('ps.' . $config['status'], 'Active');
 
+
+
         if ($config['direct']) {
-            // Digital Shakti, Doosra Mauka, Learning Adda and School Sahyog
+
+            // Doosra Mauka, Learning Adda and School Sahyog
+            // use their own tables for Center and Batch mapping.
+
             $builder
+                ->where('ps.Program_Id', $programId)
                 ->where('ps.Center_Id', $centerId)
                 ->where('ps.Batch_Id', $batchId);
         } else {
-            // Vijetaas: Center and Batch are maintained in student_program
+
+            // Digital Shakti and Vijetaas use student_program
+            // for Program, Center and Batch mapping.
+
             $builder
                 ->join(
                     'student_program sp',
                     'sp.Student_Id = ps.Student_Id
-                 AND sp.Program_Id = ps.Program_Id',
+             AND sp.Program_Id = ' . $this->db->escape($programId),
                     'inner'
                 )
                 ->where('sp.Program_Id', $programId)
@@ -91,6 +100,7 @@ class DailySessionChecklist extends BaseController
                 ->where('sp.Batch_Id', $batchId)
                 ->where('sp.Student_Status', 'Active');
         }
+
 
         return $builder
             ->orderBy('s.First_Name', 'ASC')

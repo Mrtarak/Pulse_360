@@ -750,87 +750,62 @@ $hasAnyRight = static function (array $rightKeys) use ($hasRight): bool {
        REPORTS
   ========================================================== -->
 
+      <!-- REPORTS SECTION -->
       <li class="nav-item nav-category">REPORTS</li>
 
+      <!-- Attendance Report -->
       <li class="nav-item">
-
-        <a class="nav-link"
+        <a class="nav-link collapsed"
           data-bs-toggle="collapse"
-          href="#reportsSubmenu"
-          aria-expanded="false">
+          href="#attendanceReportsSubmenu"
+          aria-expanded="false"
+          aria-controls="attendanceReportsSubmenu">
 
-          <i class="mdi mdi-chart-box-multiple menu-icon"></i>
-
-          <span class="menu-title">Reports</span>
-
+          <i class="mdi mdi-calendar-check menu-icon"></i>
+          <span class="menu-title">Attendance Report</span>
           <i class="menu-arrow"></i>
-
         </a>
 
-        <div class="collapse" id="reportsSubmenu">
-
+        <div class="collapse" id="attendanceReportsSubmenu">
           <ul class="nav flex-column sub-menu">
 
             <li class="nav-item">
               <a class="nav-link"
-                href="<?= base_url('reports/Report dashboard.html') ?>">
-                Report Dashboard
+                href="<?= base_url('reports/attendance-program-wise.html') ?>">
+                Program-wise Attendance
               </a>
             </li>
 
             <li class="nav-item">
               <a class="nav-link"
-                href="<?= base_url('reports/assessment-reports.html') ?>">
-                Assessment Reports
+                href="<?= base_url('reports/attendance-center-wise.html') ?>">
+                Center-wise Attendance
               </a>
             </li>
 
             <li class="nav-item">
               <a class="nav-link"
-                href="<?= base_url('reports/attendance-reports.html') ?>">
-                Attendance Reports
+                href="<?= base_url('reports/attendance-yearly.html') ?>">
+                Yearly / Session-wise Attendance
               </a>
             </li>
 
             <li class="nav-item">
               <a class="nav-link"
-                href="<?= base_url('reports/enrollment-reports.html') ?>">
-                Enrollment Reports
+                href="<?= base_url('reports/attendance-monthly.html') ?>">
+                Monthly Attendance
               </a>
             </li>
 
             <li class="nav-item">
               <a class="nav-link"
-                href="<?= base_url('reports/fees-reports.html') ?>">
-                Fees Reports
-              </a>
-            </li>
-
-            <li class="nav-item">
-              <a class="nav-link"
-                href="<?= base_url('reports/programme-completion-reports.html') ?>">
-                Programme Completion Reports
-              </a>
-            </li>
-
-            <li class="nav-item">
-              <a class="nav-link"
-                href="<?= base_url('reports/session-reports.html') ?>">
-                Session Reports
-              </a>
-            </li>
-
-            <li class="nav-item">
-              <a class="nav-link"
-                href="<?= base_url('reports/vijetaas-reports.html') ?>">
-                Vijetaas Reports
+                href="<?= base_url('reports/attendance-student-wise.html') ?>">
+                Student-wise Attendance
               </a>
             </li>
 
           </ul>
-
         </div>
-
       </li>
 
     <?php endif; ?>

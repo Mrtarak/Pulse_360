@@ -311,13 +311,6 @@ class VijetaasEducation extends BaseController
             );
         }
 
-        $qualification = $this->getPostValue('Qualification');
-
-        if (empty($qualification)) {
-            throw new \RuntimeException(
-                'Qualification is required.'
-            );
-        }
 
         $totalSemesters = $this->getPostValue('Total_Semesters');
         $totalYears = $this->getPostValue('Total_Years');

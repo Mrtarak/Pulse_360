@@ -1,0 +1,1071 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monthly Attendance Report | Pulse 360</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f7fb;
+            font-family: Arial, sans-serif;
+            color: #263445;
+        }
+
+        .report-container { padding: 25px; }
+
+        .page-title {
+            color: #1B4482;
+            font-size: 25px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .page-subtitle {
+            color: #7b8794;
+            font-size: 14px;
+            margin-bottom: 22px;
+        }
+
+        .report-card {
+            background: #fff;
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(20, 50, 90, 0.06);
+            margin-bottom: 22px;
+            overflow: hidden;
+        }
+
+        .report-card-header {
+            background: #1B4482;
+            color: #fff;
+            padding: 13px 18px;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .report-card-body { padding: 20px; }
+
+        .filter-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #46566b;
+            margin-bottom: 7px;
+        }
+
+        .form-select {
+            border: 1px solid #dce3ed;
+            border-radius: 6px;
+            font-size: 13px;
+            min-height: 40px;
+        }
+
+        .form-select:focus {
+            border-color: #1B4482;
+            box-shadow: 0 0 0 0.15rem rgba(27, 68, 130, 0.12);
+        }
+
+        .btn-primary-custom {
+            background: #1B4482;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 9px 17px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .btn-primary-custom:hover {
+            background: #143568;
+            color: #fff;
+        }
+
+        .btn-light-custom {
+            background: #eef2f8;
+            color: #1B4482;
+            border: 1px solid #dce3ed;
+            border-radius: 6px;
+            padding: 9px 17px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .summary-card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 18px;
+            min-height: 112px;
+            box-shadow: 0 2px 10px rgba(20, 50, 90, 0.06);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            height: 100%;
+        }
+
+        .summary-icon {
+            width: 47px;
+            height: 47px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+            flex-shrink: 0;
+        }
+
+        .icon-blue { background: #e7efff; color: #1B4482; }
+        .icon-green { background: #e5f7ed; color: #159455; }
+        .icon-red { background: #fdeaea; color: #d64545; }
+        .icon-orange { background: #fff1df; color: #d98216; }
+        .icon-purple { background: #f0eaff; color: #7652c7; }
+
+        .summary-label {
+            color: #7b8794;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .summary-value {
+            color: #263445;
+            font-size: 23px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .table {
+            margin-bottom: 0;
+            font-size: 13px;
+            vertical-align: middle;
+        }
+
+        .table thead th {
+            background: #edf2f8;
+            color: #30445e;
+            font-weight: 700;
+            white-space: nowrap;
+            padding: 12px 10px;
+            border-bottom: 1px solid #dce4ef;
+        }
+
+        .table tbody td {
+            padding: 11px 10px;
+            color: #4a596b;
+        }
+
+        .table tbody tr:hover { background: #f8faff; }
+
+        .table tfoot td {
+            background: #f1f5fa;
+            font-weight: 700;
+            color: #263445;
+            padding: 12px 10px;
+        }
+
+        .percentage {
+            font-weight: 700;
+            color: #1B4482 !important;
+        }
+
+        .section-note {
+            color: #8793a1;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .table-search {
+            max-width: 230px;
+            font-size: 13px;
+            border-radius: 6px;
+        }
+
+        .empty-row {
+            text-align: center;
+            padding: 25px !important;
+            color: #8793a1 !important;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 310px;
+            width: 100%;
+        }
+
+        .chart-card-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #30445e;
+            margin-bottom: 4px;
+        }
+
+        .report-footer {
+            color: #8793a1;
+            font-size: 12px;
+            text-align: right;
+            margin-top: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .report-container { padding: 15px; }
+            .report-card-body { padding: 14px; }
+            .summary-card { min-height: 95px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container-fluid report-container">
+
+    <!-- PAGE HEADING -->
+    <div class="d-flex flex-wrap justify-content-between align-items-start mb-3">
+        <div>
+            <h3 class="page-title">
+                <i class="bi bi-calendar-month me-2"></i>Monthly Attendance Report
+            </h3>
+            <p class="page-subtitle">
+                View and analyze monthly attendance across programs and centers.
+            </p>
+        </div>
+
+        <button class="btn btn-primary-custom" onclick="exportReport()">
+            <i class="bi bi-file-earmark-excel me-1"></i> Export Excel
+        </button>
+    </div>
+
+    <!-- FILTER SECTION -->
+    <div class="report-card">
+        <div class="report-card-header">
+            <i class="bi bi-funnel me-2"></i>Report Filters
+        </div>
+
+        <div class="report-card-body">
+            <div class="row g-3 align-items-end">
+
+                <div class="col-lg-2 col-md-6">
+                    <label class="filter-label">Year</label>
+                    <select class="form-select" id="yearFilter">
+                        <option value="2026" selected>2026</option>
+                        <option value="2025">2025</option>
+                        <option value="2024">2024</option>
+                    </select>
+                </div>
+
+                <div class="col-lg-2 col-md-6">
+                    <label class="filter-label">Month</label>
+                    <select class="form-select" id="monthFilter">
+                        <option value="all">All Months</option>
+                        <option value="0">January</option>
+                        <option value="1">February</option>
+                        <option value="2">March</option>
+                        <option value="3">April</option>
+                        <option value="4">May</option>
+                        <option value="5">June</option>
+                        <option value="6">July</option>
+                        <option value="7">August</option>
+                        <option value="8">September</option>
+                        <option value="9">October</option>
+                        <option value="10">November</option>
+                        <option value="11">December</option>
+                    </select>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <label class="filter-label">Program</label>
+                    <select class="form-select" id="programFilter">
+                        <option value="all">All Programs</option>
+                        <option value="Learning Adda">Learning Adda</option>
+                        <option value="School Sahyog">School Sahyog</option>
+                        <option value="Digital Shakti">Digital Shakti</option>
+                        <option value="Doosra Mauka">Doosra Mauka</option>
+                    </select>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <label class="filter-label">Center</label>
+                    <select class="form-select" id="centerFilter">
+                        <option value="all">All Centers</option>
+                        <option value="Siliguri">Siliguri</option>
+                        <option value="Bagdogra">Bagdogra</option>
+                        <option value="Naxalbari">Naxalbari</option>
+                        <option value="Kharibari">Kharibari</option>
+                    </select>
+                </div>
+
+                <div class="col-lg-2 col-md-12 d-flex gap-2">
+                    <button class="btn btn-primary-custom w-100" onclick="applyFilters()">
+                        <i class="bi bi-search me-1"></i> Apply
+                    </button>
+                    <button class="btn btn-light-custom" onclick="resetFilters()" title="Reset Filters">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- SUMMARY CARDS -->
+    <div class="row g-3 mb-3">
+
+        <div class="col-xl col-md-4 col-6">
+            <div class="summary-card">
+                <div class="summary-icon icon-blue">
+                    <i class="bi bi-calendar-check"></i>
+                </div>
+                <div>
+                    <div class="summary-label">Total Days of Session</div>
+                    <div class="summary-value" id="totalSessionDays">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl col-md-4 col-6">
+            <div class="summary-card">
+                <div class="summary-icon icon-green">
+                    <i class="bi bi-person-check"></i>
+                </div>
+                <div>
+                    <div class="summary-label">Present</div>
+                    <div class="summary-value" id="totalPresent">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl col-md-4 col-6">
+            <div class="summary-card">
+                <div class="summary-icon icon-red">
+                    <i class="bi bi-person-x"></i>
+                </div>
+                <div>
+                    <div class="summary-label">Absent</div>
+                    <div class="summary-value" id="totalAbsent">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl col-md-4 col-6">
+            <div class="summary-card">
+                <div class="summary-icon icon-orange">
+                    <i class="bi bi-calendar-minus"></i>
+                </div>
+                <div>
+                    <div class="summary-label">Leave</div>
+                    <div class="summary-value" id="totalLeave">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl col-md-4 col-6">
+            <div class="summary-card">
+                <div class="summary-icon icon-purple">
+                    <i class="bi bi-graph-up-arrow"></i>
+                </div>
+                <div>
+                    <div class="summary-label">Attendance Rate</div>
+                    <div class="summary-value" id="attendanceRate">0%</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- PROGRAM AND CENTER CHARTS -->
+    <div class="row g-3">
+
+        <div class="col-lg-6">
+            <div class="report-card h-100">
+                <div class="report-card-header">
+                    <i class="bi bi-collection me-2"></i>Program-wise Attendance Comparison
+                </div>
+                <div class="report-card-body">
+                    <div class="chart-card-title">Program Performance</div>
+                    <div class="section-note mb-3">Present, absent and leave attendance by program.</div>
+                    <div class="chart-container">
+                        <canvas id="programChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="report-card h-100">
+                <div class="report-card-header">
+                    <i class="bi bi-geo-alt me-2"></i>Center-wise Attendance Comparison
+                </div>
+                <div class="report-card-body">
+                    <div class="chart-card-title">Center Performance</div>
+                    <div class="section-note mb-3">Present, absent and leave attendance by center.</div>
+                    <div class="chart-container">
+                        <canvas id="centerChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- PROGRAM-WISE TABLE -->
+    <div class="report-card">
+        <div class="report-card-header">
+            <i class="bi bi-collection me-2"></i>Program-wise Attendance Distribution
+        </div>
+
+        <div class="report-card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                <div>
+                    <strong class="text-dark">Program Attendance Details</strong>
+                    <div class="section-note">Attendance breakdown for each program.</div>
+                </div>
+
+                <input type="text" class="form-control table-search mt-2 mt-md-0"
+                       id="programSearch" placeholder="Search program..." oninput="renderProgramTable()">
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead>
+                        <tr>
+                            <th>Sl. No.</th>
+                            <th>Program Name</th>
+                            <th>Days of Session</th>
+                            <th>Present</th>
+                            <th>Absent</th>
+                            <th>Leave</th>
+                            <th>Attendance %</th>
+                        </tr>
+                    </thead>
+                    <tbody id="programTableBody"></tbody>
+                    <tfoot id="programTableFoot"></tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- CENTER-WISE TABLE -->
+    <div class="report-card">
+        <div class="report-card-header">
+            <i class="bi bi-geo-alt me-2"></i>Center-wise Attendance Distribution
+        </div>
+
+        <div class="report-card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                <div>
+                    <strong class="text-dark">Center Attendance Details</strong>
+                    <div class="section-note">Attendance breakdown for each center.</div>
+                </div>
+
+                <input type="text" class="form-control table-search mt-2 mt-md-0"
+                       id="centerSearch" placeholder="Search center..." oninput="renderCenterTable()">
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead>
+                        <tr>
+                            <th>Sl. No.</th>
+                            <th>Center Name</th>
+                            <th>Days of Session</th>
+                            <th>Present</th>
+                            <th>Absent</th>
+                            <th>Leave</th>
+                            <th>Attendance %</th>
+                        </tr>
+                    </thead>
+                    <tbody id="centerTableBody"></tbody>
+                    <tfoot id="centerTableFoot"></tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ATTENDANCE SUMMARY TABLE -->
+    <div class="report-card">
+        <div class="report-card-header">
+            <i class="bi bi-clipboard-data me-2"></i>Attendance Summary
+        </div>
+
+        <div class="report-card-body">
+            <div class="mb-3">
+                <strong class="text-dark">Overall Attendance Summary</strong>
+                <div class="section-note">Consolidated status-wise attendance figures for the selected filters.</div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Attendance Status</th>
+                            <th>Total Records</th>
+                            <th>Percentage</th>
+                        </tr>
+                    </thead>
+                    <tbody id="summaryTableBody"></tbody>
+                    <tfoot id="summaryTableFoot"></tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="report-footer">
+        Pulse 360 | Monthly Attendance Report
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<script>
+    // --------------------------------------------------
+    // SAMPLE DATA FOR CLIENT DEMO
+    // Replace this array with database records in CI4.
+    // --------------------------------------------------
+
+    const programs = [
+        "Learning Adda",
+        "School Sahyog",
+        "Digital Shakti",
+        "Doosra Mauka"
+    ];
+
+    const centers = [
+        "Siliguri",
+        "Bagdogra",
+        "Naxalbari",
+        "Kharibari"
+    ];
+
+    const students = [];
+
+    programs.forEach((program, pIndex) => {
+        for (let i = 1; i <= 5; i++) {
+            students.push({
+                id: "ST" + (pIndex + 1) + String(i).padStart(2, "0"),
+                name: "Student " + (pIndex + 1) + i,
+                program: program,
+                center: centers[(pIndex + i - 1) % centers.length]
+            });
+        }
+    });
+
+    const attendanceData = [];
+
+    [2024, 2025, 2026].forEach(year => {
+        for (let month = 0; month < 12; month++) {
+            const sessionDates = [2, 5, 8, 11, 14, 17, 20, 23];
+
+            sessionDates.forEach((day, dateIndex) => {
+                students.forEach((student, studentIndex) => {
+                    const statusNumber =
+                        (year + month + dateIndex + studentIndex) % 12;
+
+                    let status = "Present";
+
+                    if ([0, 1, 2].includes(statusNumber)) {
+                        status = "Absent";
+                    } else if (statusNumber === 3) {
+                        status = "Leave";
+                    }
+
+                    attendanceData.push({
+                        date: new Date(year, month, day),
+                        year,
+                        month,
+                        studentId: student.id,
+                        studentName: student.name,
+                        program: student.program,
+                        center: student.center,
+                        status
+                    });
+                });
+            });
+        }
+    });
+
+    let filteredData = [];
+
+    let programChartInstance = null;
+    let centerChartInstance = null;
+
+    // --------------------------------------------------
+    // FILTERS
+    // --------------------------------------------------
+
+    function applyFilters() {
+        const year = parseInt(document.getElementById("yearFilter").value);
+        const month = document.getElementById("monthFilter").value;
+        const program = document.getElementById("programFilter").value;
+        const center = document.getElementById("centerFilter").value;
+
+        filteredData = attendanceData.filter(record => {
+            return record.year === year &&
+                (month === "all" || record.month === parseInt(month)) &&
+                (program === "all" || record.program === program) &&
+                (center === "all" || record.center === center);
+        });
+
+        renderAll();
+    }
+
+    function resetFilters() {
+        document.getElementById("yearFilter").value = "2026";
+        document.getElementById("monthFilter").value = "all";
+        document.getElementById("programFilter").value = "all";
+        document.getElementById("centerFilter").value = "all";
+
+        document.getElementById("programSearch").value = "";
+        document.getElementById("centerSearch").value = "";
+
+        applyFilters();
+    }
+
+    // --------------------------------------------------
+    // COMMON CALCULATIONS
+    // --------------------------------------------------
+
+    function getCounts(records) {
+        const present = records.filter(r => r.status === "Present").length;
+        const absent = records.filter(r => r.status === "Absent").length;
+        const leave = records.filter(r => r.status === "Leave").length;
+
+        const total = records.length;
+
+        const rate = total > 0
+            ? (present / total) * 100
+            : 0;
+
+        return { present, absent, leave, total, rate };
+    }
+
+    // Count distinct attendance dates, not student records.
+    function getSessionDays(records) {
+        return new Set(
+            records.map(r => r.date.toISOString().slice(0, 10))
+        ).size;
+    }
+
+    function percentage(value) {
+        return value.toFixed(1) + "%";
+    }
+
+    function renderAll() {
+        renderSummaryCards();
+        renderProgramTable();
+        renderCenterTable();
+        renderSummaryTable();
+        renderCharts();
+    }
+
+    // --------------------------------------------------
+    // SUMMARY CARDS
+    // --------------------------------------------------
+
+    function renderSummaryCards() {
+        const counts = getCounts(filteredData);
+        const sessionDays = getSessionDays(filteredData);
+
+        document.getElementById("totalSessionDays").textContent = sessionDays;
+        document.getElementById("totalPresent").textContent = counts.present;
+        document.getElementById("totalAbsent").textContent = counts.absent;
+        document.getElementById("totalLeave").textContent = counts.leave;
+        document.getElementById("attendanceRate").textContent = percentage(counts.rate);
+    }
+
+    // --------------------------------------------------
+    // GROUP RECORDS BY PROGRAM OR CENTER
+    // --------------------------------------------------
+
+    function groupRecords(field) {
+        const groups = {};
+
+        filteredData.forEach(record => {
+            const key = record[field];
+
+            if (!groups[key]) {
+                groups[key] = [];
+            }
+
+            groups[key].push(record);
+        });
+
+        return groups;
+    }
+
+    // --------------------------------------------------
+    // PROGRAM-WISE TABLE
+    // --------------------------------------------------
+
+    function renderProgramTable() {
+        const search = document.getElementById("programSearch").value.toLowerCase();
+        const groups = groupRecords("program");
+
+        const names = Object.keys(groups)
+            .filter(name => name.toLowerCase().includes(search))
+            .sort();
+
+        let html = "";
+        let totals = { present: 0, absent: 0, leave: 0, total: 0 };
+
+        names.forEach((name, index) => {
+            const records = groups[name];
+            const counts = getCounts(records);
+            const sessionDays = getSessionDays(records);
+
+            totals.present += counts.present;
+            totals.absent += counts.absent;
+            totals.leave += counts.leave;
+            totals.total += counts.total;
+
+            html += `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td class="fw-semibold">${name}</td>
+                    <td>${sessionDays}</td>
+                    <td class="text-success fw-semibold">${counts.present}</td>
+                    <td class="text-danger fw-semibold">${counts.absent}</td>
+                    <td class="text-warning fw-semibold">${counts.leave}</td>
+                    <td class="percentage">${percentage(counts.rate)}</td>
+                </tr>
+            `;
+        });
+
+        if (!names.length) {
+            html = `<tr><td colspan="7" class="empty-row">No program records found.</td></tr>`;
+        }
+
+        document.getElementById("programTableBody").innerHTML = html;
+
+        const totalRate = totals.total
+            ? (totals.present / totals.total) * 100
+            : 0;
+
+        document.getElementById("programTableFoot").innerHTML = names.length ? `
+            <tr>
+                <td colspan="2">Total</td>
+                <td>${getSessionDays(filteredData)}</td>
+                <td>${totals.present}</td>
+                <td>${totals.absent}</td>
+                <td>${totals.leave}</td>
+                <td>${percentage(totalRate)}</td>
+            </tr>
+        ` : "";
+    }
+
+    // --------------------------------------------------
+    // CENTER-WISE TABLE
+    // --------------------------------------------------
+
+    function renderCenterTable() {
+        const search = document.getElementById("centerSearch").value.toLowerCase();
+        const groups = groupRecords("center");
+
+        const names = Object.keys(groups)
+            .filter(name => name.toLowerCase().includes(search))
+            .sort();
+
+        let html = "";
+        let totals = { present: 0, absent: 0, leave: 0, total: 0 };
+
+        names.forEach((name, index) => {
+            const records = groups[name];
+            const counts = getCounts(records);
+            const sessionDays = getSessionDays(records);
+
+            totals.present += counts.present;
+            totals.absent += counts.absent;
+            totals.leave += counts.leave;
+            totals.total += counts.total;
+
+            html += `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td class="fw-semibold">${name}</td>
+                    <td>${sessionDays}</td>
+                    <td class="text-success fw-semibold">${counts.present}</td>
+                    <td class="text-danger fw-semibold">${counts.absent}</td>
+                    <td class="text-warning fw-semibold">${counts.leave}</td>
+                    <td class="percentage">${percentage(counts.rate)}</td>
+                </tr>
+            `;
+        });
+
+        if (!names.length) {
+            html = `<tr><td colspan="7" class="empty-row">No center records found.</td></tr>`;
+        }
+
+        document.getElementById("centerTableBody").innerHTML = html;
+
+        const totalRate = totals.total
+            ? (totals.present / totals.total) * 100
+            : 0;
+
+        document.getElementById("centerTableFoot").innerHTML = names.length ? `
+            <tr>
+                <td colspan="2">Total</td>
+                <td>${getSessionDays(filteredData)}</td>
+                <td>${totals.present}</td>
+                <td>${totals.absent}</td>
+                <td>${totals.leave}</td>
+                <td>${percentage(totalRate)}</td>
+            </tr>
+        ` : "";
+    }
+
+    // --------------------------------------------------
+    // OVERALL ATTENDANCE SUMMARY TABLE
+    // --------------------------------------------------
+
+    function renderSummaryTable() {
+        const counts = getCounts(filteredData);
+
+        const rows = [
+            { name: "Present", value: counts.present },
+            { name: "Absent", value: counts.absent },
+            { name: "Leave", value: counts.leave }
+        ];
+
+        let html = "";
+
+        rows.forEach(row => {
+            const rate = counts.total
+                ? (row.value / counts.total) * 100
+                : 0;
+
+            html += `
+                <tr>
+                    <td>${row.name}</td>
+                    <td>${row.value}</td>
+                    <td class="percentage">${percentage(rate)}</td>
+                </tr>
+            `;
+        });
+
+        document.getElementById("summaryTableBody").innerHTML = html;
+
+        document.getElementById("summaryTableFoot").innerHTML = `
+            <tr>
+                <td>Total Attendance Records</td>
+                <td>${counts.total}</td>
+                <td>100%</td>
+            </tr>
+        `;
+    }
+
+    // --------------------------------------------------
+    // PROGRAM AND CENTER CHARTS
+    // --------------------------------------------------
+
+    function renderCharts() {
+        renderProgramChart();
+        renderCenterChart();
+    }
+
+    function chartOptions() {
+        return {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false },
+            plugins: {
+                legend: { position: "bottom" }
+            },
+            scales: {
+                x: { grid: { display: false } },
+                y: {
+                    beginAtZero: true,
+                    ticks: { precision: 0 }
+                }
+            }
+        };
+    }
+
+    function renderProgramChart() {
+        const groups = groupRecords("program");
+        const names = Object.keys(groups).sort();
+
+        const present = names.map(name => getCounts(groups[name]).present);
+        const absent = names.map(name => getCounts(groups[name]).absent);
+        const leave = names.map(name => getCounts(groups[name]).leave);
+
+        if (programChartInstance) programChartInstance.destroy();
+
+        programChartInstance = new Chart(document.getElementById("programChart"), {
+            type: "bar",
+            data: {
+                labels: names,
+                datasets: [
+                    {
+                        label: "Present",
+                        data: present,
+                        backgroundColor: "#28a66a",
+                        borderRadius: 4
+                    },
+                    {
+                        label: "Absent",
+                        data: absent,
+                        backgroundColor: "#dc5555",
+                        borderRadius: 4
+                    },
+                    {
+                        label: "Leave",
+                        data: leave,
+                        backgroundColor: "#efa43a",
+                        borderRadius: 4
+                    }
+                ]
+            },
+            options: chartOptions()
+        });
+    }
+
+    function renderCenterChart() {
+        const groups = groupRecords("center");
+        const names = Object.keys(groups).sort();
+
+        const present = names.map(name => getCounts(groups[name]).present);
+        const absent = names.map(name => getCounts(groups[name]).absent);
+        const leave = names.map(name => getCounts(groups[name]).leave);
+
+        if (centerChartInstance) centerChartInstance.destroy();
+
+        centerChartInstance = new Chart(document.getElementById("centerChart"), {
+            type: "bar",
+            data: {
+                labels: names,
+                datasets: [
+                    {
+                        label: "Present",
+                        data: present,
+                        backgroundColor: "#28a66a",
+                        borderRadius: 4
+                    },
+                    {
+                        label: "Absent",
+                        data: absent,
+                        backgroundColor: "#dc5555",
+                        borderRadius: 4
+                    },
+                    {
+                        label: "Leave",
+                        data: leave,
+                        backgroundColor: "#efa43a",
+                        borderRadius: 4
+                    }
+                ]
+            },
+            options: chartOptions()
+        });
+    }
+
+    // --------------------------------------------------
+    // EXCEL EXPORT
+    // --------------------------------------------------
+
+    function exportReport() {
+        if (!filteredData.length) {
+            alert("No attendance records available to export.");
+            return;
+        }
+
+        const wb = XLSX.utils.book_new();
+
+        // Program-wise distribution
+        const programGroups = groupRecords("program");
+
+        const programRows = Object.keys(programGroups).map(program => {
+            const records = programGroups[program];
+            const counts = getCounts(records);
+
+            return {
+                "Program": program,
+                "Days of Session": getSessionDays(records),
+                "Present": counts.present,
+                "Absent": counts.absent,
+                "Leave": counts.leave,
+                "Attendance %": percentage(counts.rate)
+            };
+        });
+
+        XLSX.utils.book_append_sheet(
+            wb,
+            XLSX.utils.json_to_sheet(programRows),
+            "Program Distribution"
+        );
+
+        // Center-wise distribution
+        const centerGroups = groupRecords("center");
+
+        const centerRows = Object.keys(centerGroups).map(center => {
+            const records = centerGroups[center];
+            const counts = getCounts(records);
+
+            return {
+                "Center": center,
+                "Days of Session": getSessionDays(records),
+                "Present": counts.present,
+                "Absent": counts.absent,
+                "Leave": counts.leave,
+                "Attendance %": percentage(counts.rate)
+            };
+        });
+
+        XLSX.utils.book_append_sheet(
+            wb,
+            XLSX.utils.json_to_sheet(centerRows),
+            "Center Distribution"
+        );
+
+        // Overall summary
+        const counts = getCounts(filteredData);
+
+        const summaryRows = [
+            {
+                "Attendance Status": "Present",
+                "Total Records": counts.present,
+                "Percentage": percentage(counts.total ? counts.present / counts.total * 100 : 0)
+            },
+            {
+                "Attendance Status": "Absent",
+                "Total Records": counts.absent,
+                "Percentage": percentage(counts.total ? counts.absent / counts.total * 100 : 0)
+            },
+            {
+                "Attendance Status": "Leave",
+                "Total Records": counts.leave,
+                "Percentage": percentage(counts.total ? counts.leave / counts.total * 100 : 0)
+            },
+            {
+                "Attendance Status": "Total",
+                "Total Records": counts.total,
+                "Percentage": "100%"
+            }
+        ];
+
+        XLSX.utils.book_append_sheet(
+            wb,
+            XLSX.utils.json_to_sheet(summaryRows),
+            "Attendance Summary"
+        );
+
+        const year = document.getElementById("yearFilter").value;
+        const month = document.getElementById("monthFilter").value;
+
+        const monthName = month === "all"
+            ? "AllMonths"
+            : new Date(year, parseInt(month), 1).toLocaleString("en-IN", { month: "short" });
+
+        XLSX.writeFile(
+            wb,
+            `Pulse360_Monthly_Attendance_${year}_${monthName}.xlsx`
+        );
+    }
+
+    // Initial report load
+    document.addEventListener("DOMContentLoaded", applyFilters);
+</script>
+
+</body>
+</html>

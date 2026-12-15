@@ -1,0 +1,1162 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student-wise Attendance Report | Pulse 360</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+:root {
+    --primary: #1B4482;
+    --bg: #f4f7fb;
+    --border: #e5eaf1;
+    --text: #263445;
+}
+
+body {
+    background: var(--bg);
+    font-family: Arial, sans-serif;
+    color: var(--text);
+}
+
+.report-shell {
+    max-width: 1515px;
+    margin: auto;
+    padding: 30px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+.breadcrumb a {
+    color: var(--primary);
+    text-decoration: none;
+}
+
+.page-title {
+    color: var(--primary);
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.page-subtitle {
+    color: #778396;
+    font-size: 13px;
+}
+
+.report-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 22px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(30, 60, 90, .035);
+}
+
+.card-heading {
+    background: var(--primary);
+    color: #fff;
+    padding: 13px 18px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.card-body-custom {
+    padding: 20px;
+}
+
+.form-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #44546a;
+    margin-bottom: 7px;
+}
+
+.form-select, .form-control {
+    font-size: 13px;
+    min-height: 39px;
+    border-color: #dce3ec;
+}
+
+.form-select:focus, .form-control:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 .15rem rgba(27,68,130,.12);
+}
+
+.btn-primary-custom {
+    background: var(--primary);
+    color: #fff;
+    border: 1px solid var(--primary);
+    font-size: 13px;
+    padding: 9px 17px;
+}
+
+.btn-primary-custom:hover {
+    background: #12366d;
+    color: #fff;
+}
+
+.btn-outline-custom {
+    border: 1px solid #cbd5e1;
+    color: #475569;
+    background: #fff;
+    font-size: 13px;
+    padding: 9px 17px;
+}
+
+.btn-outline-custom:hover {
+    background: #f1f5f9;
+}
+
+.student-profile {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.student-avatar {
+    width: 75px;
+    height: 75px;
+    min-width: 75px;
+    border-radius: 50%;
+    background: #e9f0fb;
+    color: var(--primary);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 30px;
+}
+
+.student-name {
+    color: var(--primary);
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.student-id {
+    color: #7b8797;
+    font-size: 12px;
+}
+
+.profile-details {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-top: 20px;
+    padding-top: 17px;
+    border-top: 1px solid var(--border);
+}
+
+.profile-label {
+    font-size: 11px;
+    color: #8994a3;
+    margin-bottom: 5px;
+}
+
+.profile-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: #34445a;
+}
+
+.summary-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 17px;
+    height: 100%;
+    position: relative;
+}
+
+.summary-icon {
+    width: 37px;
+    height: 37px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    margin-bottom: 13px;
+}
+
+.summary-label {
+    font-size: 12px;
+    color: #7b8797;
+    margin-bottom: 5px;
+}
+
+.summary-value {
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.summary-note {
+    font-size: 11px;
+    color: #98a2b1;
+    margin-top: 5px;
+}
+
+.icon-blue { background: #e9f0fb; color: #1B4482; }
+.icon-green { background: #e7f7ed; color: #159447; }
+.icon-red { background: #fdecec; color: #dc3545; }
+.icon-orange { background: #fff3e2; color: #e58a17; }
+.icon-purple { background: #f1eaff; color: #7952b3; }
+
+.value-blue { color: #1B4482; }
+.value-green { color: #159447; }
+.value-red { color: #dc3545; }
+.value-orange { color: #e58a17; }
+.value-purple { color: #7952b3; }
+
+.attendance-progress {
+    height: 9px;
+    background: #edf0f5;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 10px;
+}
+
+.attendance-progress-bar {
+    height: 100%;
+    background: #159447;
+    border-radius: 20px;
+}
+
+.chart-container {
+    height: 300px;
+    position: relative;
+}
+
+.table {
+    font-size: 13px;
+    vertical-align: middle;
+    margin-bottom: 0;
+}
+
+.table thead th {
+    background: #f1f5fa;
+    color: #42536a;
+    font-weight: 600;
+    white-space: nowrap;
+    padding: 12px;
+    border-bottom: 1px solid #dfe6ef;
+}
+
+.table tbody td {
+    padding: 11px 12px;
+    color: #536174;
+}
+
+.status-badge {
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.status-present { background: #e6f6ec; color: #168444; }
+.status-absent { background: #fdeaea; color: #d43838; }
+.status-leave { background: #fff2dc; color: #bd7815; }
+
+.table-footer {
+    padding: 14px 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.pagination .page-link {
+    color: var(--primary);
+    font-size: 12px;
+}
+
+.pagination .active .page-link {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+
+.empty-state {
+    padding: 55px 20px;
+    text-align: center;
+    color: #8290a2;
+}
+
+.empty-state i {
+    font-size: 42px;
+    color: #b5c1d0;
+    display: block;
+    margin-bottom: 12px;
+}
+
+.empty-state h5 {
+    color: #526176;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.empty-state p {
+    font-size: 13px;
+    margin-bottom: 0;
+}
+
+.report-content {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .report-shell { padding: 15px; }
+    .profile-details { grid-template-columns: repeat(2, 1fr); }
+    .student-profile { align-items: flex-start; }
+    .student-avatar { width: 58px; height: 58px; min-width: 58px; }
+    .summary-value { font-size: 22px; }
+    .chart-container { height: 260px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="report-shell">
+
+    <!-- BREADCRUMB -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#">Home</a></li>
+            <li class="breadcrumb-item"><a href="#">Reports</a></li>
+            <li class="breadcrumb-item"><a href="#">Attendance Reports</a></li>
+            <li class="breadcrumb-item active">Student-wise Attendance</li>
+        </ol>
+    </nav>
+
+    <!-- PAGE HEADING -->
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4">
+        <div>
+            <h3 class="page-title mb-1">
+                <i class="bi bi-person-lines-fill me-2"></i>
+                Student-wise Attendance Report
+            </h3>
+            <p class="page-subtitle mb-0">
+                View individual student attendance records and performance.
+            </p>
+        </div>
+    </div>
+
+    <!-- FILTER SECTION -->
+    <div class="report-card">
+        <div class="card-heading">
+            <i class="bi bi-funnel me-2"></i> Student Selection & Filters
+        </div>
+
+        <div class="card-body-custom">
+            <div class="row g-3">
+
+                <div class="col-md-3">
+                    <label class="form-label">Program</label>
+                    <select class="form-select" id="programFilter">
+                        <option value="">All Programs</option>
+                        <option value="Learning Adda">Learning Adda</option>
+                        <option value="School Sahyog">School Sahyog</option>
+                        <option value="Digital Shakti">Digital Shakti</option>
+                        <option value="Doosra Mauka">Doosra Mauka</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Center</label>
+                    <select class="form-select" id="centerFilter">
+                        <option value="">All Centers</option>
+                        <option value="Siliguri Center">Siliguri Center</option>
+                        <option value="Bagdogra Center">Bagdogra Center</option>
+                        <option value="Naxalbari Center">Naxalbari Center</option>
+                        <option value="Matigara Center">Matigara Center</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Select Student <span class="text-danger">*</span></label>
+                    <select class="form-select" id="studentFilter">
+                        <option value="">Choose a student</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">From Date</label>
+                    <input type="date" class="form-control" id="fromDate">
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">To Date</label>
+                    <input type="date" class="form-control" id="toDate">
+                </div>
+
+                <div class="col-md-6 d-flex align-items-end justify-content-md-end gap-2">
+                    <button class="btn btn-primary-custom" onclick="applyFilters()">
+                        <i class="bi bi-search me-1"></i> Apply Filters
+                    </button>
+                    <button class="btn btn-outline-custom" onclick="resetFilters()">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
+                    </button>
+                </div>
+
+            </div>
+            <div class="text-danger small mt-2" id="filterError" style="display:none;">
+                Please select a student to view the attendance report.
+            </div>
+        </div>
+    </div>
+
+    <!-- EMPTY STATE -->
+    <div class="report-card" id="initialState">
+        <div class="empty-state">
+            <i class="bi bi-person-search"></i>
+            <h5>Select a Student to View Attendance</h5>
+            <p>Choose a program, center and student, then click Apply Filters.</p>
+        </div>
+    </div>
+
+    <!-- REPORT CONTENT -->
+    <div class="report-content" id="reportContent">
+
+        <!-- STUDENT PROFILE -->
+        <div class="report-card">
+            <div class="card-heading">
+                <i class="bi bi-person-badge me-2"></i> Student Information
+            </div>
+
+            <div class="card-body-custom">
+                <div class="student-profile">
+                    <div class="student-avatar">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                    <div>
+                        <div class="student-name" id="studentName">Rahul Sharma</div>
+                        <div class="student-id" id="studentId">Student ID: STU00125</div>
+                        <span class="badge bg-success mt-2" id="studentStatus">Active</span>
+                    </div>
+                </div>
+
+                <div class="profile-details">
+                    <div>
+                        <div class="profile-label">Program</div>
+                        <div class="profile-value" id="profileProgram">Learning Adda</div>
+                    </div>
+                    <div>
+                        <div class="profile-label">Center</div>
+                        <div class="profile-value" id="profileCenter">Siliguri Center</div>
+                    </div>
+                    <div>
+                        <div class="profile-label">Batch</div>
+                        <div class="profile-value" id="profileBatch">LA-2026-A</div>
+                    </div>
+                    <div>
+                        <div class="profile-label">Enrollment Date</div>
+                        <div class="profile-value" id="profileEnrollment">15-Apr-2026</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SUMMARY CARDS -->
+        <div class="row g-3 mb-4">
+
+            <div class="col-xl col-md-4 col-6">
+                <div class="summary-card">
+                    <div class="summary-icon icon-blue">
+                        <i class="bi bi-calendar3"></i>
+                    </div>
+                    <div class="summary-label">Total Session Days</div>
+                    <div class="summary-value value-blue" id="totalDays">120</div>
+                    <div class="summary-note">Selected period</div>
+                </div>
+            </div>
+
+            <div class="col-xl col-md-4 col-6">
+                <div class="summary-card">
+                    <div class="summary-icon icon-green">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                    <div class="summary-label">Present</div>
+                    <div class="summary-value value-green" id="presentDays">96</div>
+                    <div class="summary-note">Days attended</div>
+                </div>
+            </div>
+
+            <div class="col-xl col-md-4 col-6">
+                <div class="summary-card">
+                    <div class="summary-icon icon-red">
+                        <i class="bi bi-x-circle"></i>
+                    </div>
+                    <div class="summary-label">Absent</div>
+                    <div class="summary-value value-red" id="absentDays">14</div>
+                    <div class="summary-note">Days not attended</div>
+                </div>
+            </div>
+
+            <div class="col-xl col-md-4 col-6">
+                <div class="summary-card">
+                    <div class="summary-icon icon-orange">
+                        <i class="bi bi-calendar-minus"></i>
+                    </div>
+                    <div class="summary-label">Leave</div>
+                    <div class="summary-value value-orange" id="leaveDays">10</div>
+                    <div class="summary-note">Leave recorded</div>
+                </div>
+            </div>
+
+            <div class="col-xl col-md-4 col-12">
+                <div class="summary-card">
+                    <div class="summary-icon icon-purple">
+                        <i class="bi bi-graph-up-arrow"></i>
+                    </div>
+                    <div class="summary-label">Attendance Rate</div>
+                    <div class="summary-value value-purple" id="attendanceRate">80%</div>
+                    <div class="attendance-progress">
+                        <div class="attendance-progress-bar" id="attendanceProgress" style="width:80%"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- CHARTS -->
+        <div class="row g-3 mb-4">
+
+            <div class="col-lg-7">
+                <div class="report-card h-100 mb-0">
+                    <div class="card-heading">
+                        <i class="bi bi-bar-chart-line me-2"></i>
+                        Monthly Attendance Trend
+                    </div>
+                    <div class="card-body-custom">
+                        <div class="chart-container">
+                            <canvas id="monthlyTrendChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="report-card h-100 mb-0">
+                    <div class="card-heading">
+                        <i class="bi bi-pie-chart me-2"></i>
+                        Attendance Status Distribution
+                    </div>
+                    <div class="card-body-custom">
+                        <div class="chart-container">
+                            <canvas id="statusChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- DETAILED ATTENDANCE TABLE -->
+        <div class="report-card">
+            <div class="card-heading d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <span>
+                    <i class="bi bi-table me-2"></i>
+                    Detailed Attendance Records
+                </span>
+                <button class="btn btn-sm btn-light" onclick="exportReport()">
+                    <i class="bi bi-file-earmark-excel me-1"></i> Export Excel
+                </button>
+            </div>
+
+            <div class="card-body-custom pb-2">
+                <div class="row align-items-center g-2 mb-3">
+                    <div class="col-md-6">
+                        <span class="text-muted small" id="recordCount">Showing attendance records</span>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex justify-content-md-end align-items-center gap-2">
+                            <label class="small text-muted">Show</label>
+                            <select class="form-select form-select-sm" id="pageSize" style="width:75px;" onchange="changePageSize()">
+                                <option value="10">10</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                            </select>
+                            <label class="small text-muted">entries</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th width="7%">#</th>
+                            <th>Date</th>
+                            <th>Day</th>
+                            <th>Status</th>
+                            <th>Remark</th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendanceTableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="table-footer">
+                <div class="small text-muted" id="paginationInfo">Showing 0 records</div>
+                <nav>
+                    <ul class="pagination pagination-sm mb-0" id="pagination"></ul>
+                </nav>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+<script>
+// --------------------------------------------------
+// DEMO STUDENT DATA
+// --------------------------------------------------
+
+const students = [
+    {
+        id: "STU00125",
+        name: "Rahul Sharma",
+        program: "Learning Adda",
+        center: "Siliguri Center",
+        batch: "LA-2026-A",
+        enrollment: "15-Apr-2026",
+        status: "Active"
+    },
+    {
+        id: "STU00126",
+        name: "Priya Das",
+        program: "Learning Adda",
+        center: "Bagdogra Center",
+        batch: "LA-2026-B",
+        enrollment: "18-Apr-2026",
+        status: "Active"
+    },
+    {
+        id: "STU00127",
+        name: "Amit Roy",
+        program: "School Sahyog",
+        center: "Naxalbari Center",
+        batch: "SS-2026-A",
+        enrollment: "10-Jan-2026",
+        status: "Active"
+    },
+    {
+        id: "STU00128",
+        name: "Sneha Gupta",
+        program: "Digital Shakti",
+        center: "Matigara Center",
+        batch: "DS-2026-A",
+        enrollment: "05-Feb-2026",
+        status: "Active"
+    },
+    {
+        id: "STU00129",
+        name: "Rohit Das",
+        program: "Doosra Mauka",
+        center: "Siliguri Center",
+        batch: "DM-2026-A",
+        enrollment: "12-Mar-2026",
+        status: "Inactive"
+    },
+    {
+        id: "STU00130",
+        name: "Ananya Roy",
+        program: "School Sahyog",
+        center: "Bagdogra Center",
+        batch: "SS-2026-B",
+        enrollment: "20-Jan-2026",
+        status: "Active"
+    }
+];
+
+const statusOptions = ["Present", "Present", "Present", "Absent", "Present", "Leave", "Present"];
+
+let selectedStudent = null;
+let filteredRecords = [];
+let currentPage = 1;
+let pageSize = 10;
+let trendChart = null;
+let statusChart = null;
+
+// --------------------------------------------------
+// GENERATE DEMO ATTENDANCE RECORDS
+// --------------------------------------------------
+
+function generateAttendance(studentId) {
+    const records = [];
+    const start = new Date(2026, 0, 1);
+    const end = new Date(2026, 11, 31);
+    let counter = 0;
+
+    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+        // Demo session days: Monday to Saturday
+        if (d.getDay() === 0) continue;
+
+        const status = statusOptions[
+            (counter * 3 + studentId.length) % statusOptions.length
+        ];
+
+        let remark = "-";
+        if (status === "Absent") remark = "Not attended";
+        if (status === "Leave") remark = "Approved leave";
+
+        records.push({
+            date: new Date(d),
+            status: status,
+            remark: remark
+        });
+
+        counter++;
+    }
+
+    return records;
+}
+
+const attendanceData = {};
+students.forEach(student => {
+    attendanceData[student.id] = generateAttendance(student.id);
+});
+
+// --------------------------------------------------
+// FILTER STUDENT OPTIONS
+// --------------------------------------------------
+
+function updateStudentOptions() {
+    const program = document.getElementById("programFilter").value;
+    const center = document.getElementById("centerFilter").value;
+    const studentSelect = document.getElementById("studentFilter");
+    const previousValue = studentSelect.value;
+
+    const filtered = students.filter(student => {
+        return (!program || student.program === program) &&
+               (!center || student.center === center);
+    });
+
+    studentSelect.innerHTML = '<option value="">Choose a student</option>';
+
+    filtered.forEach(student => {
+        const option = document.createElement("option");
+        option.value = student.id;
+        option.textContent = `${student.name} (${student.id})`;
+        studentSelect.appendChild(option);
+    });
+
+    if (filtered.some(student => student.id === previousValue)) {
+        studentSelect.value = previousValue;
+    }
+}
+
+document.getElementById("programFilter").addEventListener("change", updateStudentOptions);
+document.getElementById("centerFilter").addEventListener("change", updateStudentOptions);
+
+// --------------------------------------------------
+// APPLY FILTERS
+// --------------------------------------------------
+
+function applyFilters() {
+    const studentId = document.getElementById("studentFilter").value;
+    const error = document.getElementById("filterError");
+
+    if (!studentId) {
+        error.style.display = "block";
+        document.getElementById("reportContent").style.display = "none";
+        document.getElementById("initialState").style.display = "block";
+        return;
+    }
+
+    error.style.display = "none";
+
+    selectedStudent = students.find(s => s.id === studentId);
+
+    if (!selectedStudent) return;
+
+    document.getElementById("initialState").style.display = "none";
+    document.getElementById("reportContent").style.display = "block";
+
+    renderStudentProfile();
+    filterAttendanceRecords();
+}
+
+// --------------------------------------------------
+// STUDENT PROFILE
+// --------------------------------------------------
+
+function renderStudentProfile() {
+    document.getElementById("studentName").textContent = selectedStudent.name;
+    document.getElementById("studentId").textContent = "Student ID: " + selectedStudent.id;
+    document.getElementById("studentStatus").textContent = selectedStudent.status;
+    document.getElementById("profileProgram").textContent = selectedStudent.program;
+    document.getElementById("profileCenter").textContent = selectedStudent.center;
+    document.getElementById("profileBatch").textContent = selectedStudent.batch;
+    document.getElementById("profileEnrollment").textContent = selectedStudent.enrollment;
+}
+
+// --------------------------------------------------
+// FILTER ATTENDANCE RECORDS BY DATE
+// --------------------------------------------------
+
+function filterAttendanceRecords() {
+    const fromValue = document.getElementById("fromDate").value;
+    const toValue = document.getElementById("toDate").value;
+
+    if (fromValue && toValue && fromValue > toValue) {
+        alert("From Date cannot be later than To Date.");
+        return;
+    }
+
+    const allRecords = attendanceData[selectedStudent.id] || [];
+
+    filteredRecords = allRecords.filter(record => {
+        const date = formatDateInput(record.date);
+
+        return (!fromValue || date >= fromValue) &&
+               (!toValue || date <= toValue);
+    });
+
+    currentPage = 1;
+
+    renderSummary();
+    renderCharts();
+    renderAttendanceTable();
+}
+
+// --------------------------------------------------
+// SUMMARY CALCULATIONS
+// --------------------------------------------------
+
+function getCounts(records) {
+    return {
+        total: records.length,
+        present: records.filter(r => r.status === "Present").length,
+        absent: records.filter(r => r.status === "Absent").length,
+        leave: records.filter(r => r.status === "Leave").length
+    };
+}
+
+function renderSummary() {
+    const counts = getCounts(filteredRecords);
+
+    const rate = counts.total
+        ? (counts.present / counts.total) * 100
+        : 0;
+
+    document.getElementById("totalDays").textContent = counts.total;
+    document.getElementById("presentDays").textContent = counts.present;
+    document.getElementById("absentDays").textContent = counts.absent;
+    document.getElementById("leaveDays").textContent = counts.leave;
+    document.getElementById("attendanceRate").textContent = rate.toFixed(1) + "%";
+    document.getElementById("attendanceProgress").style.width = rate + "%";
+}
+
+// --------------------------------------------------
+// CHARTS
+// --------------------------------------------------
+
+function renderCharts() {
+    const counts = getCounts(filteredRecords);
+
+    const monthly = {};
+
+    for (let i = 0; i < 12; i++) {
+        monthly[i] = { present: 0, absent: 0, leave: 0 };
+    }
+
+    filteredRecords.forEach(record => {
+        const month = record.date.getMonth();
+
+        if (record.status === "Present") monthly[month].present++;
+        if (record.status === "Absent") monthly[month].absent++;
+        if (record.status === "Leave") monthly[month].leave++;
+    });
+
+    const labels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    if (trendChart) trendChart.destroy();
+
+    trendChart = new Chart(document.getElementById("monthlyTrendChart"), {
+        type: "bar",
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: "Present",
+                    data: labels.map((_, i) => monthly[i].present),
+                    backgroundColor: "#22a05a",
+                    borderRadius: 4
+                },
+                {
+                    label: "Absent",
+                    data: labels.map((_, i) => monthly[i].absent),
+                    backgroundColor: "#e05252",
+                    borderRadius: 4
+                },
+                {
+                    label: "Leave",
+                    data: labels.map((_, i) => monthly[i].leave),
+                    backgroundColor: "#efa83b",
+                    borderRadius: 4
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false },
+            plugins: {
+                legend: {
+                    position: "bottom",
+                    labels: { usePointStyle: true, boxWidth: 8, padding: 18 }
+                }
+            },
+            scales: {
+                x: { grid: { display: false } },
+                y: {
+                    beginAtZero: true,
+                    ticks: { precision: 0 },
+                    title: { display: true, text: "Number of Days" }
+                }
+            }
+        }
+    });
+
+    if (statusChart) statusChart.destroy();
+
+    statusChart = new Chart(document.getElementById("statusChart"), {
+        type: "doughnut",
+        data: {
+            labels: ["Present", "Absent", "Leave"],
+            datasets: [{
+                data: [counts.present, counts.absent, counts.leave],
+                backgroundColor: ["#22a05a", "#e05252", "#efa83b"],
+                borderWidth: 2,
+                borderColor: "#ffffff"
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "65%",
+            plugins: {
+                legend: {
+                    position: "bottom",
+                    labels: { usePointStyle: true, boxWidth: 8, padding: 18 }
+                }
+            }
+        }
+    });
+}
+
+// --------------------------------------------------
+// ATTENDANCE TABLE & PAGINATION
+// --------------------------------------------------
+
+function renderAttendanceTable() {
+    const tbody = document.getElementById("attendanceTableBody");
+    const total = filteredRecords.length;
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+
+    if (currentPage > totalPages) currentPage = totalPages;
+
+    const start = (currentPage - 1) * pageSize;
+    const end = Math.min(start + pageSize, total);
+    const pageRecords = filteredRecords.slice(start, end);
+
+    tbody.innerHTML = "";
+
+    if (!pageRecords.length) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="5" class="text-center py-4 text-muted">
+                    No attendance records found for the selected date range.
+                </td>
+            </tr>`;
+    } else {
+        pageRecords.forEach((record, index) => {
+            let badgeClass = "status-present";
+
+            if (record.status === "Absent") badgeClass = "status-absent";
+            if (record.status === "Leave") badgeClass = "status-leave";
+
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>${start + index + 1}</td>
+                <td>${formatDate(record.date)}</td>
+                <td>${record.date.toLocaleDateString("en-IN", { weekday: "long" })}</td>
+                <td><span class="status-badge ${badgeClass}">${record.status}</span></td>
+                <td>${record.remark}</td>
+            `;
+
+            tbody.appendChild(row);
+        });
+    }
+
+    document.getElementById("recordCount").textContent =
+        `Total ${total} attendance records`;
+
+    document.getElementById("paginationInfo").textContent =
+        total ? `Showing ${start + 1} to ${end} of ${total} records` : "Showing 0 records";
+
+    renderPagination(totalPages);
+}
+
+function renderPagination(totalPages) {
+    const pagination = document.getElementById("pagination");
+    pagination.innerHTML = "";
+
+    function addPage(label, page, disabled = false, active = false) {
+        const li = document.createElement("li");
+        li.className = "page-item" +
+            (disabled ? " disabled" : "") +
+            (active ? " active" : "");
+
+        const a = document.createElement("a");
+        a.className = "page-link";
+        a.href = "#";
+        a.textContent = label;
+
+        a.addEventListener("click", function(e) {
+            e.preventDefault();
+            if (disabled || active) return;
+
+            currentPage = page;
+            renderAttendanceTable();
+        });
+
+        li.appendChild(a);
+        pagination.appendChild(li);
+    }
+
+    addPage("Previous", currentPage - 1, currentPage === 1);
+
+    for (let i = 1; i <= totalPages; i++) {
+        addPage(i, i, false, currentPage === i);
+    }
+
+    addPage("Next", currentPage + 1, currentPage === totalPages);
+}
+
+function changePageSize() {
+    pageSize = parseInt(document.getElementById("pageSize").value);
+    currentPage = 1;
+    renderAttendanceTable();
+}
+
+// --------------------------------------------------
+// EXCEL EXPORT
+// --------------------------------------------------
+
+function exportReport() {
+    if (!selectedStudent || !filteredRecords.length) {
+        alert("No attendance records available to export.");
+        return;
+    }
+
+    const counts = getCounts(filteredRecords);
+    const rate = counts.total
+        ? (counts.present / counts.total) * 100
+        : 0;
+
+    const summaryData = [
+        ["Student-wise Attendance Report"],
+        ["Student Name", selectedStudent.name],
+        ["Student ID", selectedStudent.id],
+        ["Program", selectedStudent.program],
+        ["Center", selectedStudent.center],
+        ["Batch", selectedStudent.batch],
+        ["Enrollment Date", selectedStudent.enrollment],
+        [],
+        ["Total Session Days", counts.total],
+        ["Present", counts.present],
+        ["Absent", counts.absent],
+        ["Leave", counts.leave],
+        ["Attendance Rate", rate.toFixed(2) + "%"]
+    ];
+
+    const recordData = [
+        ["Date", "Day", "Status", "Remark"],
+        ...filteredRecords.map(r => [
+            formatDate(r.date),
+            r.date.toLocaleDateString("en-IN", { weekday: "long" }),
+            r.status,
+            r.remark
+        ])
+    ];
+
+    const wb = XLSX.utils.book_new();
+
+    const summarySheet = XLSX.utils.aoa_to_sheet(summaryData);
+    const recordsSheet = XLSX.utils.aoa_to_sheet(recordData);
+
+    XLSX.utils.book_append_sheet(wb, summarySheet, "Student Summary");
+    XLSX.utils.book_append_sheet(wb, recordsSheet, "Attendance Records");
+
+    XLSX.writeFile(wb, `Attendance_${selectedStudent.id}.xlsx`);
+}
+
+// --------------------------------------------------
+// RESET FILTERS
+// --------------------------------------------------
+
+function resetFilters() {
+    document.getElementById("programFilter").value = "";
+    document.getElementById("centerFilter").value = "";
+    document.getElementById("studentFilter").value = "";
+    document.getElementById("fromDate").value = "";
+    document.getElementById("toDate").value = "";
+
+    selectedStudent = null;
+    filteredRecords = [];
+
+    updateStudentOptions();
+
+    document.getElementById("filterError").style.display = "none";
+    document.getElementById("reportContent").style.display = "none";
+    document.getElementById("initialState").style.display = "block";
+}
+
+// --------------------------------------------------
+// DATE FORMATTING
+// --------------------------------------------------
+
+function formatDate(date) {
+    return date.toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+    });
+}
+
+function formatDateInput(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+// INITIALIZE
+updateStudentOptions();
+
+</script>
+</body>
+</html>

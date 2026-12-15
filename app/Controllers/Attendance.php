@@ -199,7 +199,7 @@ class Attendance extends BaseController
             CorePrograms::DIGITAL_SHAKTI => [
                 'table'       => 'digital_shakti_stu',
                 'status'      => 'DS_Status',
-                'directBatch' => true
+                'directBatch' => false
             ],
 
             CorePrograms::DOOSRA_MAUKA => [
@@ -322,13 +322,13 @@ class Attendance extends BaseController
                 ->where('ps.Batch_Id', $batchId);
         } else {
 
-            // Vijetaas uses student_program for
-            // Center and Batch mapping
+            // Digital Shakti and Vijetaas use student_program
+            // for Program, Center and Batch mapping.
 
             $builder->join(
                 'student_program sp',
                 'sp.Student_Id = ps.Student_Id
-         AND sp.Program_Id = ps.Program_Id',
+         AND sp.Program_Id = ' . $this->db->escape($programId),
                 'inner'
             );
 
@@ -338,6 +338,7 @@ class Attendance extends BaseController
                 ->where('sp.Batch_Id', $batchId)
                 ->where('sp.Student_Status', 'Active');
         }
+
 
         $students = $builder
             ->join(
