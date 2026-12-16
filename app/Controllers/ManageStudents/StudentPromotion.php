@@ -309,4 +309,244 @@ class StudentPromotion extends BaseController
             'count'    => count($students)
         ]);
     }
+
+    /*
+|--------------------------------------------------------------------------
+| PROMOTE LEARNING ADDA STUDENTS
+|--------------------------------------------------------------------------
+*/
+
+    public function promoteLearningAdda()
+    {
+        return $this->executePromotion(
+            CorePrograms::LEARNING_ADDA,
+            'learning_adda_stu',
+            'LA_Status'
+        );
+    }
+
+    /*
+|--------------------------------------------------------------------------
+| PROMOTE SCHOOL SAHYOG STUDENTS
+|--------------------------------------------------------------------------
+*/
+
+    public function promoteSchoolSahyog()
+    {
+        return $this->executePromotion(
+            CorePrograms::SCHOOL_SAHYOG,
+            'school_sahyog_stu',
+            'SS_Status'
+        );
+    }
+
+
+
+    /*
+|--------------------------------------------------------------------------
+| COMMON STUDENT PROMOTION
+|--------------------------------------------------------------------------
+*/
+
+    private function executePromotion(
+        $programId,
+        $studentTable,
+        $statusColumn
+    ) {
+        $centerId = $this->request->getPost('center_id');
+        $fromBatchId = $this->request->getPost('from_batch_id');
+        $toBatchId = $this->request->getPost('to_batch_id');
+
+        $studentIds = $this->request->getPost('student_ids');
+        $destinationClasses = $this->request->getPost('destination_classes');
+
+        $userId = session()->get('User_Id');
+
+        // Basic validation
+        if (
+            empty($centerId) ||
+            empty($fromBatchId) ||
+            empty($toBatchId) ||
+            empty($studentIds) ||
+            empty($destinationClasses)
+        ) {
+            return $this->response->setJSON([
+                'status' => false,
+                'message' => 'Please provide all promotion details.'
+            ]);
+        }
+
+        if (empty($userId)) {
+            return $this->response->setJSON([
+                'status' => false,
+                'message' => 'User session expired. Please login again.'
+            ]);
+        }
+
+        if (
+            !is_array($studentIds) ||
+            !is_array($destinationClasses) ||
+            count($studentIds) !== count($destinationClasses)
+        ) {
+            return $this->response->setJSON([
+                'status' => false,
+                'message' => 'Invalid student promotion data.'
+            ]);
+        }
+
+        if ($fromBatchId === $toBatchId) {
+            return $this->response->setJSON([
+                'status' => false,
+                'message' => 'Source and destination batches cannot be the same.'
+            ]);
+        }
+
+        $studentIds = array_map('trim', $studentIds);
+
+        if (
+            count($studentIds) !== count(array_unique($studentIds)) ||
+            in_array('', $studentIds, true)
+        ) {
+            return $this->response->setJSON([
+                'status' => false,
+                'message' => 'Duplicate or invalid students were selected.'
+            ]);
+        }
+
+        // Validate source batch
+        $fromBatch = $this->db->table('batch_m')
+            ->where('Batch_Id', $fromBatchId)
+            ->where('Center_Id', $centerId)
+            ->where('Program_Id', $programId)
+            ->where('Batch_Status', 'Active')
+            ->get()
+            ->getRowArray();
+
+        // Validate destination batch
+        $toBatch = $this->db->table('batch_m')
+            ->where('Batch_Id', $toBatchId)
+            ->where('Center_Id', $centerId)
+            ->where('Program_Id', $programId)
+            ->where('Batch_Status', 'Active')
+            ->get()
+            ->getRowArray();
+
+        if (!$fromBatch || !$toBatch) {
+            return $this->response->setJSON([
+                'status' => false,
+                'message' => 'Invalid or inactive source/destination batch.'
+            ]);
+        }
+
+        $this->db->transBegin();
+
+        try {
+
+            foreach ($studentIds as $index => $studentId) {
+
+                $toClass = filter_var(
+                    $destinationClasses[$index] ?? null,
+                    FILTER_VALIDATE_INT
+                );
+
+                if ($toClass === false || $toClass < 1 || $toClass > 127) {
+                    throw new \RuntimeException(
+                        'Invalid destination class for student ' . $studentId
+                    );
+                }
+
+                // Verify student belongs to the selected source batch
+                $student = $this->db->table($studentTable)
+                    ->where('Student_Id', $studentId)
+                    ->where('Program_Id', $programId)
+                    ->where('Center_Id', $centerId)
+                    ->where('Batch_Id', $fromBatchId)
+                    ->where($statusColumn, 'Active')
+                    ->get()
+                    ->getRowArray();
+
+                if (!$student) {
+                    throw new \RuntimeException(
+                        'A selected student does not belong to the source batch.'
+                    );
+                }
+
+                $fromClass = $student['Student_Class'];
+
+                if ($fromClass === null || $fromClass === '') {
+                    throw new \RuntimeException(
+                        'Previous class is missing for student ' . $studentId
+                    );
+                }
+
+                // Update student batch and individual destination class
+                $this->db->table($studentTable)
+                    ->where('Student_Id', $studentId)
+                    ->where('Program_Id', $programId)
+                    ->where('Center_Id', $centerId)
+                    ->where('Batch_Id', $fromBatchId)
+                    ->where($statusColumn, 'Active')
+                    ->update([
+                        'Batch_Id' => $toBatchId,
+                        'Student_Class' => $toClass,
+                        'Rec_Updated_By' => $userId,
+                        'Rec_Last_Updated_On' => date('Y-m-d')
+                    ]);
+
+                if ($this->db->affectedRows() !== 1) {
+                    throw new \RuntimeException(
+                        'Could not update student ' . $studentId
+                    );
+                }
+
+                // Create promotion history
+                $promotionId = 'PROM' .
+                    date('YmdHis') .
+                    random_int(100, 999);
+
+                $this->historyModel->insert([
+                    'Promotion_Id' => $promotionId,
+                    'Student_Id' => $studentId,
+                    'Program_Id' => $programId,
+                    'Center_Id' => $centerId,
+                    'From_Batch_Id' => $fromBatchId,
+                    'To_Batch_Id' => $toBatchId,
+                    'From_Class' => $fromClass,
+                    'To_Class' => $toClass,
+                    'Promotion_Date' => date('Y-m-d'),
+                    'Promoted_By' => $userId
+                ]);
+
+                if ($this->db->affectedRows() !== 1) {
+                    throw new \RuntimeException(
+                        'Could not save promotion history for student ' . $studentId
+                    );
+                }
+            }
+
+            if ($this->db->transStatus() === false) {
+                throw new \RuntimeException(
+                    'Database transaction failed.'
+                );
+            }
+
+            $this->db->transCommit();
+
+            return $this->response->setJSON([
+                'status' => true,
+                'message' => count($studentIds) .
+                    ' student(s) promoted successfully.'
+            ]);
+        } catch (\Throwable $e) {
+
+            $this->db->transRollback();
+
+            log_message('error', 'Student Promotion Error: ' . $e->getMessage());
+
+            return $this->response->setJSON([
+                'status' => false,
+                'message' => $e->getMessage()
+            ]);
+        }
+    }
 }

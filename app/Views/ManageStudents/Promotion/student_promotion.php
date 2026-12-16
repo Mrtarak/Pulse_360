@@ -282,14 +282,13 @@
 
                     <table class="table table-bordered table-sm">
 
-                        <thead class="table-light">
-
+                        <thead>
                             <tr>
                                 <th>Student Name</th>
                                 <th>Previous Class</th>
-                                <th>New Class</th>
+                                <th>Destination Class</th>
+                                <th>Action</th>
                             </tr>
-
                         </thead>
 
                         <tbody id="confirmationStudentBody"></tbody>
@@ -369,6 +368,7 @@
 
         let availableBatches = [];
         let currentStudents = [];
+        let promotionStudents = [];
 
         const csrfName = "<?= csrf_token(); ?>";
         let csrfHash = "<?= csrf_hash(); ?>";
@@ -774,34 +774,184 @@
         }
 
 
+        function renderConfirmationStudents() {
+
+            const confirmationBody = document.getElementById(
+                'confirmationStudentBody'
+            );
+
+            confirmationBody.innerHTML = '';
+
+            promotionStudents.forEach((student, index) => {
+
+                const row = document.createElement('tr');
+
+                row.innerHTML = `
+            <td>${escapeHtml(student.Student_Name)}</td>
+
+            <td>
+                Class ${escapeHtml(student.From_Class)}
+            </td>
+
+            <td>
+                <span class="destination-class-text">
+                    Class ${escapeHtml(student.To_Class)}
+                </span>
+
+                <input
+                    type="number"
+                    class="form-control form-control-sm destination-class-input d-none"
+                    min="1"
+                    max="127"
+                    step="1"
+                    value="${student.To_Class}"
+                >
+            </td>
+
+            <td>
+                <button
+                    type="button"
+                    class="btn btn-sm btn-primary edit-class-btn"
+                    data-index="${index}">
+                    Edit
+                </button>
+
+                <button
+                    type="button"
+                    class="btn btn-sm btn-success save-class-btn d-none"
+                    data-index="${index}">
+                    Save
+                </button>
+
+                <button
+                    type="button"
+                    class="btn btn-sm btn-secondary cancel-class-btn d-none"
+                    data-index="${index}">
+                    Cancel
+                </button>
+            </td>
+        `;
+
+                confirmationBody.appendChild(row);
+            });
+        }
+
+
+
+        document.getElementById('confirmationStudentBody')
+            .addEventListener('click', function(event) {
+
+                const button = event.target.closest('button');
+
+                if (!button) return;
+
+                const index = Number(button.dataset.index);
+
+                const student = promotionStudents[index];
+
+                if (!student) return;
+
+                const row = button.closest('tr');
+
+                const classText = row.querySelector(
+                    '.destination-class-text'
+                );
+
+                const classInput = row.querySelector(
+                    '.destination-class-input'
+                );
+
+                const editButton = row.querySelector('.edit-class-btn');
+                const saveButton = row.querySelector('.save-class-btn');
+                const cancelButton = row.querySelector('.cancel-class-btn');
+
+                // EDIT
+                if (button.classList.contains('edit-class-btn')) {
+
+                    classInput.value = student.To_Class;
+
+                    classText.classList.add('d-none');
+                    classInput.classList.remove('d-none');
+
+                    editButton.classList.add('d-none');
+                    saveButton.classList.remove('d-none');
+                    cancelButton.classList.remove('d-none');
+
+                    classInput.focus();
+                }
+
+                // SAVE
+                else if (button.classList.contains('save-class-btn')) {
+
+                    const newClass = Number(classInput.value);
+
+                    if (
+                        !Number.isInteger(newClass) ||
+                        newClass < 1 ||
+                        newClass > 127
+                    ) {
+                        alert('Please enter a valid destination class.');
+                        classInput.focus();
+                        return;
+                    }
+
+                    student.To_Class = newClass;
+
+                    renderConfirmationStudents();
+                }
+
+                // CANCEL
+                else if (button.classList.contains('cancel-class-btn')) {
+
+                    renderConfirmationStudents();
+                }
+            });
+
+
+
+
         /*
         |--------------------------------------------------------------------------
         | OPEN PROMOTION MODAL
         |--------------------------------------------------------------------------
         */
 
+
         promoteBtn.addEventListener('click', function() {
 
-            const selectedCheckboxes =
-                document.querySelectorAll('.student-checkbox:checked');
+            const selectedCheckboxes = document.querySelectorAll(
+                '.student-checkbox:checked'
+            );
 
             if (selectedCheckboxes.length === 0) {
-
                 alert('Please select at least one student.');
-
                 return;
-
             }
 
-            const selectedStudents = [];
+            // Prepare selected students with individual destination classes
+            promotionStudents = [];
 
             selectedCheckboxes.forEach(checkbox => {
 
                 const index = Number(checkbox.dataset.index);
+                const student = currentStudents[index];
 
-                selectedStudents.push(currentStudents[index]);
+                if (!student) return;
 
+                const currentClass = Number(student.Student_Class || 0);
+
+                promotionStudents.push({
+                    Student_Id: student.Student_Id,
+                    Student_Name: student.Student_Name,
+                    From_Class: currentClass,
+                    To_Class: currentClass + 1
+                });
             });
+
+            if (promotionStudents.length === 0) {
+                alert('No valid students selected.');
+                return;
+            }
 
             const currentBatchId = batchSelect.value;
 
@@ -812,14 +962,13 @@
             document.getElementById('currentBatchName').value =
                 currentBatch ? currentBatch.Batch_Name : '';
 
+            // Load destination batches
             destinationBatchSelect.innerHTML =
                 '<option value="">Select Destination Batch</option>';
 
             availableBatches.forEach(batch => {
 
-                if (batch.Batch_Id === currentBatchId) {
-                    return;
-                }
+                if (batch.Batch_Id === currentBatchId) return;
 
                 const option = document.createElement('option');
 
@@ -827,39 +976,18 @@
                 option.textContent = batch.Batch_Name;
 
                 destinationBatchSelect.appendChild(option);
-
             });
 
-            const confirmationBody =
-                document.getElementById('confirmationStudentBody');
+            // Render student confirmation rows
+            renderConfirmationStudents();
 
-            confirmationBody.innerHTML = '';
+            const modalElement = document.getElementById('promotionModal');
 
-            selectedStudents.forEach(student => {
-
-                const currentClass = Number(student.Student_Class);
-
-                const row = document.createElement('tr');
-
-                row.innerHTML = `
-                <td>${escapeHtml(student.Student_Name)}</td>
-                <td>Class ${escapeHtml(currentClass)}</td>
-                <td>Class ${escapeHtml(currentClass + 1)}</td>
-            `;
-
-                confirmationBody.appendChild(row);
-
-            });
-
-            const modalElement =
-                document.getElementById('promotionModal');
-
-            const modal =
-                bootstrap.Modal.getOrCreateInstance(modalElement);
+            const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
 
             modal.show();
-
         });
+
 
 
         /*
@@ -868,82 +996,92 @@
         |--------------------------------------------------------------------------
         */
 
-        document.getElementById('confirmPromotionBtn').addEventListener('click', async function() {
 
-            const destinationBatchId = destinationBatchSelect.value;
+        document.getElementById('confirmPromotionBtn')
+            .addEventListener('click', async function() {
 
-            if (!destinationBatchId) {
+                const destinationBatchId = destinationBatchSelect.value;
 
-                alert('Please select a destination batch.');
-
-                return;
-
-            }
-
-            const selectedStudents = Array.from(
-                document.querySelectorAll('.student-checkbox:checked')
-            ).map(checkbox => checkbox.value);
-
-            if (selectedStudents.length === 0) {
-
-                alert('Please select at least one student.');
-
-                return;
-
-            }
-
-            const confirmed = confirm(
-                'Are you sure you want to promote ' +
-                selectedStudents.length +
-                ' selected student(s)?'
-            );
-
-            if (!confirmed) {
-                return;
-            }
-
-            this.disabled = true;
-            this.textContent = 'Processing...';
-
-            try {
-
-                const result = await postRequest(executeUrl, {
-                    center_id: centerSelect.value,
-                    from_batch_id: batchSelect.value,
-                    to_batch_id: destinationBatchId,
-                    student_ids: selectedStudents
-                });
-
-                if (result.status) {
-
-                    alert(result.message || 'Students promoted successfully.');
-
-                    bootstrap.Modal.getOrCreateInstance(
-                        document.getElementById('promotionModal')
-                    ).hide();
-
-                    document.getElementById('fetchStudentsBtn').click();
-
-                } else {
-
-                    alert(result.message || 'Promotion could not be completed.');
-
+                if (!destinationBatchId) {
+                    alert('Please select a destination batch.');
+                    return;
                 }
 
-            } catch (error) {
+                if (promotionStudents.length === 0) {
+                    alert('No students selected for promotion.');
+                    return;
+                }
 
-                console.error(error);
+                // Do not allow submission while a row is being edited
+                const editingRows = document.querySelectorAll(
+                    '#confirmationStudentBody .destination-class-input:not(.d-none)'
+                );
 
-                alert('Something went wrong while processing the promotion.');
+                if (editingRows.length > 0) {
+                    alert('Please save or cancel all class edits before confirming.');
+                    return;
+                }
 
-            } finally {
+                const confirmed = confirm(
+                    'Are you sure you want to promote ' +
+                    promotionStudents.length +
+                    ' selected student(s)?'
+                );
 
-                this.disabled = false;
-                this.textContent = 'Confirm Promotion';
+                if (!confirmed) return;
 
-            }
+                this.disabled = true;
+                this.textContent = 'Processing...';
 
-        });
+                try {
+
+                    const result = await postRequest(executeUrl, {
+
+                        center_id: centerSelect.value,
+
+                        from_batch_id: batchSelect.value,
+
+                        to_batch_id: destinationBatchId,
+
+                        student_ids: promotionStudents.map(
+                            student => student.Student_Id
+                        ),
+
+                        destination_classes: promotionStudents.map(
+                            student => student.To_Class
+                        )
+                    });
+
+                    if (result.status) {
+
+                        alert(result.message || 'Students promoted successfully.');
+
+                        bootstrap.Modal.getOrCreateInstance(
+                            document.getElementById('promotionModal')
+                        ).hide();
+
+                        promotionStudents = [];
+
+                        document.getElementById('fetchStudentsBtn').click();
+
+                    } else {
+
+                        alert(result.message || 'Promotion could not be completed.');
+                    }
+
+                } catch (error) {
+
+                    console.error(error);
+
+                    alert('Something went wrong while processing the promotion.');
+
+                } finally {
+
+                    this.disabled = false;
+                    this.textContent = 'Confirm Promotion';
+                }
+            });
+
 
 
         // Load centers when the page opens.
