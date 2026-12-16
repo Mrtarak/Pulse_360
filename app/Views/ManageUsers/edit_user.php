@@ -40,6 +40,7 @@
                                             id="User_FirstName"
                                             name="User_FirstName"
                                             class="form-control"
+                                            data-validation="name"
                                             value="<?= esc(old('User_FirstName', $user['User_FirstName'] ?? '')) ?>"
                                             maxlength="100"
                                             required
@@ -55,6 +56,7 @@
                                             id="User_LastName"
                                             name="User_LastName"
                                             class="form-control"
+                                            data-validation="name"
                                             value="<?= esc(old('User_LastName', $user['User_LastName'] ?? '')) ?>"
                                             maxlength="100"
                                             required
@@ -117,6 +119,7 @@
                                             maxlength="254"
                                             autocomplete="email"
                                             required
+                                            data-validation="email"
                                         >
                                     </div>
 
@@ -127,6 +130,7 @@
                                             id="User_Phone_No"
                                             name="User_Phone_No"
                                             class="form-control"
+                                            data-validation="phone"
                                             value="<?= esc(old('User_Phone_No', $user['User_Phone_No'] ?? '')) ?>"
                                         >
                                     </div>
@@ -138,6 +142,7 @@
                                             id="User_Nationality"
                                             name="User_Nationality"
                                             class="form-control"
+                                            data-validation="name"
                                             value="<?= esc(old('User_Nationality', $user['User_Nationality'] ?? '')) ?>"
                                         >
                                     </div>
@@ -149,6 +154,7 @@
                                             id="User_Village_City"
                                             name="User_Village_City"
                                             class="form-control"
+                                            data-validation="name"
                                             value="<?= esc(old('User_Village_City', $user['User_Village_City'] ?? '')) ?>"
                                         >
                                     </div>
@@ -160,6 +166,7 @@
                                             id="User_District"
                                             name="User_District"
                                             class="form-control"
+                                            data-validation="name"
                                             value="<?= esc(old('User_District', $user['User_District'] ?? '')) ?>"
                                         >
                                     </div>
@@ -171,6 +178,7 @@
                                             id="User_State"
                                             name="User_State"
                                             class="form-control"
+                                            data-validation="name"
                                             value="<?= esc(old('User_State', $user['User_State'] ?? '')) ?>"
                                         >
                                     </div>
@@ -193,6 +201,7 @@
                                             id="User_Address"
                                             name="User_Address"
                                             class="form-control"
+                                            data-validation="words"
                                             rows="3"
                                         ><?= esc(old('User_Address', $user['User_Address'] ?? '')) ?></textarea>
                                     </div>
@@ -295,6 +304,7 @@
                                             id="User_Aadhar_No"
                                             name="User_Aadhar_No"
                                             class="form-control"
+                                            data-validation="aadhaar"
                                             value="<?= esc(old('User_Aadhar_No', $user['User_Aadhar_No'] ?? '')) ?>"
                                         >
                                     </div>

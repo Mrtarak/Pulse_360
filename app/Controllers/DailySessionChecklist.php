@@ -625,6 +625,14 @@ class DailySessionChecklist extends BaseController
             ->get()
             ->getResultArray();
 
+        // Fetch previously uploaded gallery photos.
+        $photos = $this->db->table('daily_checklist_photo')
+            ->select('Photo_Id, File_Name, File_Path, File_Type, File_Size, Sort_Order')
+            ->where('Checklist_Id', $checklistId)
+            ->orderBy('Sort_Order', 'ASC')
+            ->get()
+            ->getResultArray();
+
         return $this->response
             ->setHeader('X-CSRF-TOKEN', csrf_hash())
             ->setJSON([
@@ -632,7 +640,8 @@ class DailySessionChecklist extends BaseController
                 'exists' => true,
                 'checklist' => $checklist,
                 'activity_ids' => array_column($activities, 'Activity_Id'),
-                'challenge_ids' => array_column($challenges, 'Challenge_Id')
+                'challenge_ids' => array_column($challenges, 'Challenge_Id'),
+                'photos' => $photos
             ]);
     }
 
@@ -1011,6 +1020,81 @@ class DailySessionChecklist extends BaseController
                     ->insert($checklistData);
             }
 
+
+
+
+            // -------------------------------------------------
+            // 10A. Validate gallery photos
+            // -------------------------------------------------
+
+            $uploadedPhotos = $this->request->getFileMultiple('gallery_photos') ?? [];
+
+            // Ignore empty file inputs.
+            $uploadedPhotos = array_values(array_filter(
+                $uploadedPhotos,
+                static fn($file) => $file->getError() !== UPLOAD_ERR_NO_FILE
+            ));
+
+            // Count photos already saved for this checklist.
+            $existingPhotoCount = 0;
+
+            if ($existing) {
+                $existingPhotoCount = $db->table('daily_checklist_photo')
+                    ->where('Checklist_Id', $existing['Checklist_Id'])
+                    ->countAllResults();
+            }
+
+            // Maximum 6 photos in total.
+            if (($existingPhotoCount + count($uploadedPhotos)) > 6) {
+                throw new \RuntimeException(
+                    'Maximum 6 photos are allowed per checklist. You already have ' .
+                        $existingPhotoCount . ' saved photos.'
+                );
+            }
+
+            // Validate each photo and store its metadata BEFORE moving it.
+            $allowedExtensions = ['jpg', 'jpeg', 'png'];
+            $allowedMimeTypes = ['image/jpeg', 'image/png'];
+
+            $validatedPhotos = [];
+
+            foreach ($uploadedPhotos as $photo) {
+
+                if (!$photo->isValid()) {
+                    throw new \RuntimeException(
+                        'Photo upload failed: ' . $photo->getErrorString()
+                    );
+                }
+
+                if ($photo->getSize() > (2 * 1024 * 1024)) {
+                    throw new \RuntimeException(
+                        'Each photo must be maximum 2 MB.'
+                    );
+                }
+
+                $extension = strtolower($photo->getClientExtension());
+                $mimeType = $photo->getMimeType();
+                $fileSize = $photo->getSize();
+
+                if (
+                    !in_array($extension, $allowedExtensions, true) ||
+                    !in_array($mimeType, $allowedMimeTypes, true)
+                ) {
+                    throw new \RuntimeException(
+                        'Only JPG, JPEG and PNG photos are allowed.'
+                    );
+                }
+
+                // Keep metadata before moving the temporary file.
+                $validatedPhotos[] = [
+                    'file' => $photo,
+                    'mime' => $mimeType,
+                    'size' => $fileSize
+                ];
+            }
+
+
+
             // -------------------------------------------------
             // 11. Replace selected activities
             // -------------------------------------------------
@@ -1039,11 +1123,67 @@ class DailySessionChecklist extends BaseController
                 ]);
             }
 
+
+
+            // -------------------------------------------------
+            // 13. Save gallery photos
+            // -------------------------------------------------
+
+            $uploadPath = FCPATH . 'uploads/daily_checklist/';
+
+            if (!is_dir($uploadPath)) {
+                if (!mkdir($uploadPath, 0755, true) && !is_dir($uploadPath)) {
+                    throw new \RuntimeException(
+                        'Unable to create photo upload directory.'
+                    );
+                }
+            }
+
+            $sortOrder = $existingPhotoCount;
+            $movedFiles = [];
+
+            foreach ($validatedPhotos as $photoData) {
+
+                $photo = $photoData['file'];
+
+                $newFileName = $photo->getRandomName();
+
+                // Move photo to public upload folder.
+                if (!$photo->move($uploadPath, $newFileName)) {
+                    throw new \RuntimeException(
+                        'Unable to upload a gallery photo.'
+                    );
+                }
+
+                $movedFiles[] = $uploadPath . $newFileName;
+
+                $sortOrder++;
+
+                $db->table('daily_checklist_photo')->insert([
+                    'Photo_Id'     => 'PHO-' . date('YmdHis') . '-' . random_int(100, 999),
+                    'Checklist_Id' => $checklistId,
+                    'File_Name'    => $newFileName,
+                    'File_Path'    => 'uploads/daily_checklist/' . $newFileName,
+
+                    // Use metadata captured BEFORE moving the file.
+                    'File_Type'    => $photoData['mime'],
+                    'File_Size'    => $photoData['size'],
+
+                    'Sort_Order'   => $sortOrder,
+                    'Rec_Added_By' => $teacherId,
+                    'Rec_Added_On' => date('Y-m-d H:i:s')
+                ]);
+            }
+
+
+
             if (!$db->transStatus()) {
                 throw new \RuntimeException('Database save failed.');
             }
 
             $db->transCommit();
+
+
 
             return $this->response->setJSON([
                 'status' => true,
@@ -1054,12 +1194,92 @@ class DailySessionChecklist extends BaseController
 
             $db->transRollback();
 
-            log_message('error', 'Daily Checklist Save Error: ' . $e->getMessage());
+            log_message(
+                'error',
+                'Daily Checklist Save Error: ' .
+                    $e->getMessage() .
+                    ' | File: ' . $e->getFile() .
+                    ' | Line: ' . $e->getLine()
+            );
 
             return $this->response->setJSON([
                 'status' => false,
-                'message' => 'Unable to save the checklist. Please check the form and try again.'
+                'message' => $e->getMessage(),
+                'error_line' => $e->getLine()
             ]);
         }
+    }
+
+
+    /*
+|--------------------------------------------------------------------------
+| DELETE SAVED CHECKLIST PHOTO
+|--------------------------------------------------------------------------
+*/
+
+    public function deletePhoto()
+    {
+        $photoId = trim((string) $this->request->getPost('photo_id'));
+
+        if (empty($photoId)) {
+            return $this->response->setJSON([
+                'status' => false,
+                'message' => 'Photo ID is required.'
+            ]);
+        }
+
+        // Find the photo.
+        $photo = $this->db->table('daily_checklist_photo')
+            ->where('Photo_Id', $photoId)
+            ->get()
+            ->getRowArray();
+
+        if (!$photo) {
+            return $this->response->setJSON([
+                'status' => false,
+                'message' => 'Photo not found.'
+            ]);
+        }
+
+        // Only allow deletion from the checklist upload directory.
+        $relativePath = $photo['File_Path'];
+
+        if (
+            strpos($relativePath, 'uploads/daily_checklist/') !== 0 ||
+            basename($relativePath) !== $photo['File_Name']
+        ) {
+            return $this->response->setJSON([
+                'status' => false,
+                'message' => 'Invalid photo file path.'
+            ]);
+        }
+
+        $filePath = FCPATH . $relativePath;
+
+        // Delete database record first.
+        $deleted = $this->db->table('daily_checklist_photo')
+            ->where('Photo_Id', $photoId)
+            ->delete();
+
+        if (!$deleted || $this->db->affectedRows() !== 1) {
+            return $this->response->setJSON([
+                'status' => false,
+                'message' => 'Unable to remove photo from database.'
+            ]);
+        }
+
+        // Delete physical file.
+        if (is_file($filePath)) {
+            if (!unlink($filePath)) {
+                log_message('error', 'Unable to delete checklist photo: ' . $filePath);
+            }
+        }
+
+        return $this->response
+            ->setHeader('X-CSRF-TOKEN', csrf_hash())
+            ->setJSON([
+                'status' => true,
+                'message' => 'Photo removed successfully.'
+            ]);
     }
 }

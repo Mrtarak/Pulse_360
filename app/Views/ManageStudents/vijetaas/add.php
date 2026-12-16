@@ -117,6 +117,7 @@
                                                 <input type="text"
                                                     name="First_Name"
                                                     class="form-control"
+                                                    data-validation="name"
                                                     value="<?= old('First_Name') ?>"
                                                     required>
                                             </div>
@@ -130,6 +131,7 @@
                                                 <input type="text"
                                                     name="Last_Name"
                                                     class="form-control"
+                                                    data-validation="name"
                                                     value="<?= old('Last_Name') ?>"
                                                     required>
                                             </div>
@@ -204,6 +206,7 @@
                                                 <input type="text"
                                                     name="Aadhar_No"
                                                     class="form-control"
+                                                    data-validation="aadhaar"
                                                     value="<?= old('Aadhar_No') ?>"
                                                     maxlength="20">
                                             </div>
@@ -217,6 +220,7 @@
                                                 <input type="text"
                                                     name="Phone_No"
                                                     class="form-control"
+                                                    data-validation="phone"
                                                     value="<?= old('Phone_No') ?>"
                                                     maxlength="15"
                                                     required>
@@ -229,6 +233,7 @@
                                                 <input type="email"
                                                     name="Email_Id"
                                                     class="form-control"
+                                                    data-validation="email"
                                                     value="<?= old('Email_Id') ?>">
                                             </div>
 
@@ -241,6 +246,7 @@
                                                 <input type="text"
                                                     name="Nationality"
                                                     class="form-control"
+                                                    data-validation="name"
                                                     value="<?= old('Nationality', 'Indian') ?>"
                                                     required>
                                             </div>
@@ -289,6 +295,7 @@
                                                 <textarea name="Address"
                                                     id="currentAddress"
                                                     class="form-control"
+                                                    data-validation="words"
                                                     rows="2"
                                                     required><?= old('Address') ?></textarea>
                                             </div>
@@ -303,6 +310,7 @@
                                                     id="currentVillage"
                                                     class="form-control"
                                                     value="<?= old('Village_City') ?>"
+                                                    data-validation="name"
                                                     required>
                                             </div>
 
@@ -316,6 +324,7 @@
                                                     id="currentDistrict"
                                                     class="form-control"
                                                     value="<?= old('District') ?>"
+                                                    data-validation="name"
                                                     required>
                                             </div>
 
@@ -329,6 +338,7 @@
                                                     id="currentState"
                                                     class="form-control"
                                                     value="<?= old('State') ?>"
+                                                    data-validation="name"
                                                     required>
                                             </div>
 
@@ -468,6 +478,7 @@
 
                                                 <input type="text"
                                                     name="father_name"
+                                                    data-validation="name"
                                                     class="form-control"
                                                     value="<?= old('father_name') ?>">
                                             </div>
@@ -516,7 +527,8 @@
                                                     name="father_contact"
                                                     class="form-control"
                                                     value="<?= old('father_contact') ?>"
-                                                    maxlength="15">
+                                                    maxlength="15"
+                                                    data-validation="phone">
                                             </div>
 
                                             <!-- Guardian Email -->
@@ -526,6 +538,7 @@
                                                 <input type="email"
                                                     name="father_email"
                                                     class="form-control"
+                                                    data-validation="email"
                                                     value="<?= old('father_email') ?>">
                                             </div>
 
@@ -535,6 +548,7 @@
 
                                                 <input type="text"
                                                     name="father_occupation"
+                                                    data-validation="name"
                                                     class="form-control"
                                                     value="<?= old('father_occupation') ?>">
                                             </div>
@@ -552,7 +566,8 @@
                                                 <input type="text"
                                                     name="mother_name"
                                                     class="form-control"
-                                                    value="<?= old('mother_name') ?>">
+                                                    value="<?= old('mother_name') ?>"
+                                                    data-validation="name">
                                             </div>
 
                                             <div class="col-md-6 mb-3">
@@ -562,7 +577,8 @@
                                                     name="mother_contact"
                                                     class="form-control"
                                                     value="<?= old('mother_contact') ?>"
-                                                    maxlength="15">
+                                                    maxlength="15"
+                                                    data-validation="phone">
                                             </div>
 
                                             <div class="col-md-6 mb-3">
@@ -571,7 +587,8 @@
                                                 <input type="email"
                                                     name="mother_email"
                                                     class="form-control"
-                                                    value="<?= old('mother_email') ?>">
+                                                    value="<?= old('mother_email') ?>"
+                                                    data-validation="email">
                                             </div>
 
                                             <div class="col-md-6 mb-3">
@@ -580,7 +597,8 @@
                                                 <input type="text"
                                                     name="mother_occupation"
                                                     class="form-control"
-                                                    value="<?= old('mother_occupation') ?>">
+                                                    value="<?= old('mother_occupation') ?>"
+                                                    data-validation="name">
                                             </div>
 
 

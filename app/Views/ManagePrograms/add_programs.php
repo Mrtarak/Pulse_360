@@ -125,6 +125,7 @@
                       type="text"
                       name="Program_Name"
                       class="form-control"
+                      data-validation="name"
                       value="<?= esc(old('Program_Name')) ?>"
                       placeholder="Enter Program Name"
                       maxlength="200"
@@ -173,6 +174,7 @@
                       type="text"
                       name="Banner_Head"
                       class="form-control"
+                      data-validation="name"
                       value="<?= esc(old('Banner_Head')) ?>"
                       placeholder="Enter Main Heading"
                       maxlength="250"
@@ -186,6 +188,7 @@
                       type="text"
                       name="Banner_Subhead"
                       class="form-control"
+                      data-validation="words"
                       value="<?= esc(old('Banner_Subhead')) ?>"
                       placeholder="Enter Sub Heading"
                       maxlength="250">
@@ -309,6 +312,7 @@
                       name="Program_About"
                       id="programAbout"
                       class="form-control"
+                      data-validation="words"
                       required><?= old('Program_About') ?></textarea>
 
                   </div>
@@ -332,6 +336,7 @@
 
                     <input
                       type="date"
+                      id="program_start_date"
                       name="Program_Start_Date"
                       class="form-control"
                       value="<?= esc(old('Program_Start_Date')) ?>"
@@ -345,6 +350,7 @@
 
                     <input
                       type="date"
+                      id="program_end_date"
                       name="Program_End_Date"
                       class="form-control"
                       value="<?= esc(old('Program_End_Date')) ?>">
@@ -361,6 +367,7 @@
                     <textarea
                       name="Applicable_For"
                       class="form-control"
+                      data-validation="words"
                       rows="3"
                       maxlength="500"
                       placeholder="Enter to whom this program is applicable"
@@ -536,4 +543,54 @@
     });
 
   });
+</script>
+
+<script>
+  (function() {
+
+    function initializeProgramDateValidation() {
+
+      const startDate = document.getElementById('program_start_date');
+      const endDate = document.getElementById('program_end_date');
+
+      if (!startDate || !endDate) {
+        console.error('Program date fields not found!');
+        return;
+      }
+
+      function validateDates() {
+
+        const startValue = startDate.value;
+
+        // Restrict End Date
+        endDate.min = startValue || '';
+
+        // Clear invalid End Date
+        if (
+          startValue &&
+          endDate.value &&
+          endDate.value < startValue
+        ) {
+          endDate.value = '';
+
+          alert('End Date cannot be earlier than Start Date.');
+        }
+      }
+
+      startDate.addEventListener('change', validateDates);
+      startDate.addEventListener('input', validateDates);
+
+      validateDates();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener(
+        'DOMContentLoaded',
+        initializeProgramDateValidation
+      );
+    } else {
+      initializeProgramDateValidation();
+    }
+
+  })();
 </script>

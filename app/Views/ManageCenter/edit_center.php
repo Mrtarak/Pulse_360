@@ -36,6 +36,7 @@ $selectedProgramIds = is_array($selectedProgramIds) ? $selectedProgramIds : [];
                                         <input type="text"
                                             name="Center_Name"
                                             class="form-control"
+                                            data-validation="name"
                                             value="<?= esc(old('Center_Name', $center['Center_Name'])) ?>"
                                             placeholder="Enter Center Name">
                                     </div>
@@ -85,6 +86,7 @@ $selectedProgramIds = is_array($selectedProgramIds) ? $selectedProgramIds : [];
                                         <textarea
                                             name="Center_Description"
                                             class="form-control"
+                                            data-validation="words"
                                             rows="4"
                                             placeholder="Enter Description"><?= esc(old('Center_Description', $center['Center_Description'])) ?></textarea>
                                     </div>
@@ -96,6 +98,7 @@ $selectedProgramIds = is_array($selectedProgramIds) ? $selectedProgramIds : [];
                                         <input type="text"
                                             name="Center_Inaugurated_By"
                                             class="form-control"
+                                            data-validation="name"
                                             value="<?= esc(old('Center_Inaugurated_By', $center['Center_Inaugurated_By'])) ?>"
                                             placeholder="Enter Who Inaugurated">
                                     </div>
@@ -118,6 +121,7 @@ $selectedProgramIds = is_array($selectedProgramIds) ? $selectedProgramIds : [];
                                         <input type="text"
                                             name="Center_Address"
                                             class="form-control"
+                                            data-validation="words"
                                             value="<?= esc(old('Center_Address', $center['Center_Address'])) ?>"
                                             placeholder="Enter Address">
                                     </div>
@@ -129,6 +133,7 @@ $selectedProgramIds = is_array($selectedProgramIds) ? $selectedProgramIds : [];
                                         <input type="text"
                                             name="Center_City"
                                             class="form-control"
+                                            data-validation="name"
                                             value="<?= esc(old('Center_City', $center['Center_City'])) ?>"
                                             placeholder="Enter District">
                                     </div>
@@ -140,6 +145,7 @@ $selectedProgramIds = is_array($selectedProgramIds) ? $selectedProgramIds : [];
                                         <input type="text"
                                             name="Center_State"
                                             class="form-control"
+                                            data-validation="name"
                                             value="<?= esc(old('Center_State', $center['Center_State'])) ?>"
                                             placeholder="Enter State">
                                     </div>

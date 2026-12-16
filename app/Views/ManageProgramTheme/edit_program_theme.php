@@ -31,18 +31,21 @@
                                                 id="program_theme_name"
                                                 name="Program_Theme_Name"
                                                 class="form-control"
+                                                data-validation="name"
                                                 value="<?= esc($theme['Program_Theme_Name']) ?>"
                                                 placeholder="Enter Program Theme Name">
                                         </div>
 
                                         <div class="col-md-12 form-group">
                                             <label>Description <span class="text-danger">*</span></label>
-                                            <input type="text"
+
+                                            <textarea
                                                 id="theme_description"
                                                 name="Theme_Description"
                                                 class="form-control"
-                                                value="<?= esc($theme['Theme_Description']) ?>"
-                                                placeholder="Enter Description for Program Theme">
+                                                data-validation="words"
+                                                rows="4"
+                                                placeholder="Enter Description for Program Theme"><?= esc($theme['Theme_Description'] ?? '') ?></textarea>
                                         </div>
 
                                         <div class="col-md-6 form-group">
@@ -50,6 +53,7 @@
                                             <input type="text"
                                                 name="Theme_Suggested_By"
                                                 class="form-control"
+                                                data-validation="name"
                                                 value="<?= esc($theme['Theme_Suggested_By']) ?>"
                                                 placeholder="Enter who Suggested Theme">
                                         </div>

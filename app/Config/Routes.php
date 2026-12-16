@@ -430,6 +430,11 @@ $routes->post(
     'DailySessionChecklist::getChecklist'
 );
 
+$routes->post(
+    'daily-session-checklist/delete-photo',
+    'DailySessionChecklist::deletePhoto'
+);
+
 // ======================================
 // DOOSRA MAUKA STUDENTS
 // ======================================

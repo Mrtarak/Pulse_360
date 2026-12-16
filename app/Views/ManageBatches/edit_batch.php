@@ -24,6 +24,7 @@
                     <label>Batch Name</label>
                     <input type="text" name="Batch_Name"
                       class="form-control"
+                      data-validation="name"
                       value="<?= esc($batch['Batch_Name']) ?>">
                   </div>
 

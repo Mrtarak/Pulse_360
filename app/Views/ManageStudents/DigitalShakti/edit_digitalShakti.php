@@ -77,6 +77,7 @@
                     <input type="text"
                       name="first_name"
                       class="form-control"
+                      data-validation="name"
                       value="<?= esc($student['First_Name']) ?>"
                       required>
                   </div>
@@ -90,6 +91,7 @@
                     <input type="text"
                       name="last_name"
                       class="form-control"
+                      data-validation="name"
                       value="<?= esc($student['Last_Name']) ?>"
                       required>
                   </div>
@@ -143,6 +145,7 @@
                     <input type="text"
                       name="aadhar_no"
                       class="form-control"
+                      data-validation="aadhaar"
                       value="<?= esc($student['Aadhar_No']) ?>">
                   </div>
 
@@ -155,6 +158,7 @@
                     <input type="text"
                       name="phone"
                       class="form-control"
+                      data-validation="phone"
                       value="<?= esc($student['Phone_No']) ?>"
                       required>
                   </div>
@@ -166,6 +170,7 @@
                     <input type="email"
                       name="email"
                       class="form-control"
+                      data-validation="email"
                       value="<?= esc($student['Email_Id']) ?>">
                   </div>
 
@@ -227,6 +232,7 @@
                     <input type="text"
                       name="city"
                       class="form-control"
+                      data-validation="name"
                       value="<?= esc($student['Village_City']) ?>"
                       required>
                   </div>
@@ -240,6 +246,7 @@
                     <input type="text"
                       name="district"
                       class="form-control"
+                      data-validation="name"
                       value="<?= esc($student['District']) ?>"
                       required>
                   </div>
@@ -253,6 +260,7 @@
                     <input type="text"
                       name="state"
                       class="form-control"
+                      data-validation="name"
                       value="<?= esc($student['State']) ?>"
                       required>
                   </div>
@@ -279,6 +287,7 @@
                     <input type="text"
                       name="nationality"
                       class="form-control"
+                      data-validation="name"
                       value="<?= esc($student['Nationality']) ?>"
                       required>
                   </div>
@@ -291,6 +300,7 @@
 
                     <textarea name="address"
                       class="form-control"
+                      data-validation="words"
                       rows="3"
                       required><?= esc($student['Address']) ?></textarea>
                   </div>
@@ -301,6 +311,7 @@
 
                     <textarea name="remarks"
                       class="form-control"
+                      data-validation="words"
                       rows="3"><?= esc($student['Remarks'] ?? '') ?></textarea>
                   </div>
 
@@ -697,6 +708,7 @@
                     <input type="text"
                       name="father_name"
                       class="form-control"
+                      data-validation="name"
                       value="<?= esc($student['Fathers_Name']) ?>"
                       required>
 
@@ -779,7 +791,8 @@
                       name="father_contact"
                       class="form-control"
                       value="<?= esc($student['Father_Contact_Number']) ?>"
-                      required>
+                      required
+                      data-validation="phone">
 
                   </div>
 
@@ -791,7 +804,8 @@
                     <input type="email"
                       name="father_email"
                       class="form-control"
-                      value="<?= esc($student['Father_Email_ID']) ?>">
+                      value="<?= esc($student['Father_Email_ID']) ?>"
+                      data-validation="email">
 
                   </div>
 
@@ -803,7 +817,8 @@
                     <input type="text"
                       name="father_occupation"
                       class="form-control"
-                      value="<?= esc($student['Father_Occupation']) ?>">
+                      value="<?= esc($student['Father_Occupation']) ?>"
+                      data-validation="name">
 
                   </div>
 
@@ -820,7 +835,8 @@
                       name="mother_name"
                       class="form-control"
                       value="<?= esc($student['Mothers_Name']) ?>"
-                      required>
+                      required
+                      data-validation="name">
 
                   </div>
 
@@ -832,7 +848,8 @@
                     <input type="text"
                       name="mother_contact"
                       class="form-control"
-                      value="<?= esc($student['Mother_Contact_Number']) ?>">
+                      value="<?= esc($student['Mother_Contact_Number']) ?>"
+                      data-validation="phone">
 
                   </div>
 
@@ -844,7 +861,8 @@
                     <input type="email"
                       name="mother_email"
                       class="form-control"
-                      value="<?= esc($student['Mother_Email_ID']) ?>">
+                      value="<?= esc($student['Mother_Email_ID']) ?>"
+                      data-validation="email">
 
                   </div>
 
@@ -856,7 +874,8 @@
                     <input type="text"
                       name="mother_occupation"
                       class="form-control"
-                      value="<?= esc($student['Mother_Occupation']) ?>">
+                      value="<?= esc($student['Mother_Occupation']) ?>"
+                      data-validation="name">
 
                   </div>
 

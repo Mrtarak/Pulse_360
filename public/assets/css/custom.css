@@ -138,3 +138,37 @@ select.form-select option {
   border-color: #163866 !important;
   color: #ffffff !important;
 }
+
+
+
+/* =========================================
+   PULSE 360 COMMON VALIDATION
+========================================= */
+
+.pulse-validation-error {
+  color: #dc3545 !important;
+  font-size: 12px;
+  margin-top: 5px;
+  display: block;
+}
+
+.pulse-word-counter {
+  display: block;
+  font-size: 11px;
+  color: #6c757d;
+  text-align: right;
+  margin-top: 4px;
+}
+
+.form-control.is-invalid,
+.note-editable.is-invalid {
+  border-color: #dc3545 !important;
+}
+
+.form-control:focus.is-invalid {
+  box-shadow: 0 0 0 0.15rem rgba(220, 53, 69, 0.15);
+}
+
+.note-editor .note-editable.is-invalid {
+  outline: 1px solid #dc3545;
+}

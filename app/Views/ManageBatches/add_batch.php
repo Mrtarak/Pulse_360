@@ -23,7 +23,7 @@
 
                   <div class="col-md-6">
                     <label class="form-label">Batch Name *</label>
-                    <input type="text" name="Batch_Name" class="form-control" required>
+                    <input type="text" name="Batch_Name" class="form-control" data-validation="name" required>
                   </div>
 
                   <div class="col-md-6">

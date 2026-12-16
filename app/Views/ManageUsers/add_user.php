@@ -43,6 +43,7 @@ $nationalities = require APPPATH . 'Config/Nationalities.php';
                                             id="User_FirstName"
                                             name="User_FirstName"
                                             class="form-control"
+                                            data-validation="name"
                                             value="<?= esc(old('User_FirstName') ?? '') ?>"
                                             maxlength="100"
                                             required
@@ -58,6 +59,7 @@ $nationalities = require APPPATH . 'Config/Nationalities.php';
                                             id="User_LastName"
                                             name="User_LastName"
                                             class="form-control"
+                                            data-validation="name"
                                             value="<?= esc(old('User_LastName') ?? '') ?>"
                                             maxlength="100"
                                             required
@@ -114,6 +116,7 @@ $nationalities = require APPPATH . 'Config/Nationalities.php';
                                             maxlength="254"
                                             autocomplete="email"
                                             required
+                                            data-validation="email"
                                         >
                                     </div>
 
@@ -124,6 +127,7 @@ $nationalities = require APPPATH . 'Config/Nationalities.php';
                                             id="User_Phone_No"
                                             name="User_Phone_No"
                                             class="form-control"
+                                            data-validation="phone"
                                             value="<?= esc(old('User_Phone_No') ?? '') ?>"
                                             placeholder="Enter Phone Number"
                                         >
@@ -160,6 +164,7 @@ $nationalities = require APPPATH . 'Config/Nationalities.php';
                                             type="text"
                                             id="User_Village_City"
                                             name="User_Village_City"
+                                            data-validation="name"
                                             class="form-control"
                                             value="<?= esc(old('User_Village_City') ?? '') ?>"
                                             placeholder="Enter Village/City"
@@ -176,6 +181,7 @@ $nationalities = require APPPATH . 'Config/Nationalities.php';
                                             id="User_District"
                                             name="User_District"
                                             class="form-control"
+                                            data-validation="name"
                                             value="<?= esc(old('User_District') ?? '') ?>"
                                             placeholder="Enter District"
                                             required
@@ -191,6 +197,7 @@ $nationalities = require APPPATH . 'Config/Nationalities.php';
                                             id="User_State"
                                             name="User_State"
                                             class="form-control"
+                                            data-validation="name"
                                             value="<?= esc(old('User_State') ?? '') ?>"
                                             placeholder="Enter State"
                                             required
@@ -221,6 +228,7 @@ $nationalities = require APPPATH . 'Config/Nationalities.php';
                                             id="User_Address"
                                             name="User_Address"
                                             class="form-control"
+                                            data-validation="words"
                                             rows="3"
                                             required
                                         ><?= esc(old('User_Address') ?? '') ?></textarea>
@@ -311,6 +319,7 @@ $nationalities = require APPPATH . 'Config/Nationalities.php';
                                             id="User_Aadhar_No"
                                             name="User_Aadhar_No"
                                             class="form-control"
+                                            data-validation="aadhaar"
                                             value="<?= esc(old('User_Aadhar_No') ?? '') ?>"
                                             placeholder="Enter Aadhar Number"
                                             required

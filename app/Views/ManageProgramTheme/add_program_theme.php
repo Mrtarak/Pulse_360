@@ -40,6 +40,7 @@
                     <input type="text"
                       name="Program_Theme_Name"
                       class="form-control"
+                      data-validation="name"
                       placeholder="Enter Program Theme Name"
                       required>
                   </div>
@@ -50,6 +51,7 @@
                     <input type="text"
                       name="Theme_Suggested_By"
                       class="form-control"
+                      data-validation="name"
                       placeholder="Enter who Suggested Theme">
                   </div>
 
@@ -61,6 +63,7 @@
                     </label>
                     <textarea name="Theme_Description"
                       class="form-control"
+                      data-validation="words"
                       rows="4"
                       placeholder="Enter Description for Program Theme"
                       required></textarea>

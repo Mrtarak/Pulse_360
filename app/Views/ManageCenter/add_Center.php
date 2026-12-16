@@ -19,7 +19,7 @@
                 <div class="row">
                   <div class="col-md-6 form-group">
                     <label>Center Name <span class="text-danger">*</span></label>
-                    <input type="text" name="Center_Name" class="form-control" value="<?= old('Center_Name') ?>" placeholder="Enter Center Name">
+                    <input type="text" name="Center_Name" class="form-control" data-validation="name" value="<?= old('Center_Name') ?>" placeholder="Enter Center Name">
                   </div>
                   <div class="col-md-6 form-group">
                     <label class="mb-3">Select Programs</label>
@@ -62,6 +62,7 @@
                     <textarea
                       name="Center_Description"
                       class="form-control"
+                      data-validation="words"
                       rows="4"
                       placeholder="Enter Description"><?= old('Center_Description') ?></textarea>
                   </div>
@@ -78,12 +79,12 @@
 
                   <div class="col-md-6 form-group">
                     <label>Address <span class="text-danger">*</span></label>
-                    <input type="text" name="Center_Address" class="form-control" value="<?= old('Center_Address') ?>" placeholder="Enter Address">
+                    <input type="text" name="Center_Address" class="form-control" data-validation="words" value="<?= old('Center_Address') ?>" placeholder="Enter Address">
                   </div>
 
                   <div class="col-md-6 form-group">
                     <label>District <span class="text-danger">*</span></label>
-                    <input type="text" name="Center_City" class="form-control" value="<?= old('Center_City') ?>" placeholder="Enter City">
+                    <input type="text" name="Center_City" class="form-control" data-validation="name" value="<?= old('Center_City') ?>" placeholder="Enter City">
                   </div>
 
                   <div class="col-md-6 form-group">

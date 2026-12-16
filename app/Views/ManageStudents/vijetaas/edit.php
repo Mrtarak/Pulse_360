@@ -111,6 +111,7 @@ $declarationText = 'I confirm that the information provided is accurate to the b
                                                 <label>First Name <span class="text-danger">*</span></label>
                                                 <input type="text"
                                                     name="First_Name"
+                                                    data-validation="name"
                                                     class="form-control"
                                                     value="<?= esc($student['First_Name'] ?? '') ?>"
                                                     required>
@@ -120,6 +121,7 @@ $declarationText = 'I confirm that the information provided is accurate to the b
                                                 <label>Last Name <span class="text-danger">*</span></label>
                                                 <input type="text"
                                                     name="Last_Name"
+                                                    data-validation="name"
                                                     class="form-control"
                                                     value="<?= esc($student['Last_Name'] ?? '') ?>"
                                                     required>
@@ -166,6 +168,7 @@ $declarationText = 'I confirm that the information provided is accurate to the b
                                                 <input type="text"
                                                     name="Aadhar_No"
                                                     class="form-control"
+                                                    data-validation="aadhaar"
                                                     value="<?= esc($student['Aadhar_No'] ?? '') ?>"
                                                     maxlength="12">
                                             </div>
@@ -175,6 +178,7 @@ $declarationText = 'I confirm that the information provided is accurate to the b
                                                 <input type="text"
                                                     name="Phone_No"
                                                     class="form-control"
+                                                    data-validation="phone"
                                                     value="<?= esc($student['Phone_No'] ?? '') ?>"
                                                     required>
                                             </div>
@@ -184,6 +188,7 @@ $declarationText = 'I confirm that the information provided is accurate to the b
                                                 <input type="email"
                                                     name="Email_Id"
                                                     class="form-control"
+                                                    data-validation="email"
                                                     value="<?= esc($student['Email_Id'] ?? '') ?>">
                                             </div>
 
@@ -192,6 +197,7 @@ $declarationText = 'I confirm that the information provided is accurate to the b
                                                 <input type="text"
                                                     name="Nationality"
                                                     class="form-control"
+                                                    data-validation="name"
                                                     value="<?= esc($student['Nationality'] ?? 'Indian') ?>"
                                                     required>
                                             </div>
@@ -206,6 +212,7 @@ $declarationText = 'I confirm that the information provided is accurate to the b
                                                 <textarea name="Address"
                                                     id="currentAddress"
                                                     class="form-control"
+                                                    data-validation="words"
                                                     rows="2"
                                                     required><?= esc($student['Address'] ?? '') ?></textarea>
                                             </div>
@@ -217,6 +224,7 @@ $declarationText = 'I confirm that the information provided is accurate to the b
                                                     id="currentCity"
                                                     class="form-control"
                                                     value="<?= esc($student['Village_City'] ?? '') ?>"
+                                                    data-validation="name"
                                                     required>
                                             </div>
 
@@ -227,6 +235,7 @@ $declarationText = 'I confirm that the information provided is accurate to the b
                                                     id="currentDistrict"
                                                     class="form-control"
                                                     value="<?= esc($student['District'] ?? '') ?>"
+                                                    data-validation="name"
                                                     required>
                                             </div>
 
@@ -237,6 +246,7 @@ $declarationText = 'I confirm that the information provided is accurate to the b
                                                     id="currentState"
                                                     class="form-control"
                                                     value="<?= esc($student['State'] ?? '') ?>"
+                                                    data-validation="name"
                                                     required>
                                             </div>
 
@@ -416,6 +426,7 @@ $declarationText = 'I confirm that the information provided is accurate to the b
                                                 <label>Guardian Name</label>
                                                 <input type="text"
                                                     name="father_name"
+                                                    data-validation="name"
                                                     class="form-control"
                                                     value="<?= esc($student['Fathers_Name'] ?? '') ?>">
                                             </div>
@@ -453,7 +464,8 @@ $declarationText = 'I confirm that the information provided is accurate to the b
                                                 <input type="text"
                                                     name="father_contact"
                                                     class="form-control"
-                                                    value="<?= esc($student['Father_Contact_Number'] ?? '') ?>">
+                                                    value="<?= esc($student['Father_Contact_Number'] ?? '') ?>"
+                                                    data-validation="phone">
                                             </div>
 
                                             <div class="col-md-6 mb-3">
@@ -461,7 +473,8 @@ $declarationText = 'I confirm that the information provided is accurate to the b
                                                 <input type="email"
                                                     name="father_email"
                                                     class="form-control"
-                                                    value="<?= esc($student['Father_Email_ID'] ?? '') ?>">
+                                                    value="<?= esc($student['Father_Email_ID'] ?? '') ?>"
+                                                    data-validation="email">
                                             </div>
 
                                             <div class="col-md-6 mb-3">
@@ -469,7 +482,8 @@ $declarationText = 'I confirm that the information provided is accurate to the b
                                                 <input type="text"
                                                     name="father_occupation"
                                                     class="form-control"
-                                                    value="<?= esc($student['Father_Occupation'] ?? '') ?>">
+                                                    value="<?= esc($student['Father_Occupation'] ?? '') ?>"
+                                                    data-validation="name">
                                             </div>
 
                                             <div class="col-12 mt-3 mb-3">
@@ -482,7 +496,8 @@ $declarationText = 'I confirm that the information provided is accurate to the b
                                                 <input type="text"
                                                     name="mother_name"
                                                     class="form-control"
-                                                    value="<?= esc($student['Mothers_Name'] ?? '') ?>">
+                                                    value="<?= esc($student['Mothers_Name'] ?? '') ?>"
+                                                    data-validation="name">
                                             </div>
 
                                             <div class="col-md-6 mb-3">
@@ -490,7 +505,8 @@ $declarationText = 'I confirm that the information provided is accurate to the b
                                                 <input type="text"
                                                     name="mother_contact"
                                                     class="form-control"
-                                                    value="<?= esc($student['Mother_Contact_Number'] ?? '') ?>">
+                                                    value="<?= esc($student['Mother_Contact_Number'] ?? '') ?>"
+                                                    data-validation="phone">
                                             </div>
 
                                             <div class="col-md-6 mb-3">
@@ -498,7 +514,8 @@ $declarationText = 'I confirm that the information provided is accurate to the b
                                                 <input type="email"
                                                     name="mother_email"
                                                     class="form-control"
-                                                    value="<?= esc($student['Mother_Email_ID'] ?? '') ?>">
+                                                    value="<?= esc($student['Mother_Email_ID'] ?? '') ?>"
+                                                    data-validation="email">
                                             </div>
 
                                             <div class="col-md-6 mb-3">
@@ -506,7 +523,8 @@ $declarationText = 'I confirm that the information provided is accurate to the b
                                                 <input type="text"
                                                     name="mother_occupation"
                                                     class="form-control"
-                                                    value="<?= esc($student['Mother_Occupation'] ?? '') ?>">
+                                                    value="<?= esc($student['Mother_Occupation'] ?? '') ?>"
+                                                    data-validation="name">
                                             </div>
 
                                             <div class="col-12 mt-3 mb-3">

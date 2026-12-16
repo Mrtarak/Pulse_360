@@ -81,6 +81,7 @@
                                                 <input
                                                     type="text"
                                                     name="first_name"
+                                                    data-validation="name"
                                                     class="form-control"
                                                     required>
                                             </div>
@@ -90,6 +91,7 @@
                                                 <input
                                                     type="text"
                                                     name="last_name"
+                                                    data-validation="name"
                                                     class="form-control">
                                             </div>
 
@@ -134,7 +136,8 @@
                                                 <input
                                                     type="text"
                                                     name="aadhar_no"
-                                                    class="form-control">
+                                                    class="form-control"
+                                                    data-validation="aadhaar">
                                             </div>
 
                                             <div class="col-md-4 mb-3">
@@ -142,7 +145,8 @@
                                                 <input
                                                     type="text"
                                                     name="phone"
-                                                    class="form-control">
+                                                    class="form-control"
+                                                    data-validation="phone">
                                             </div>
 
                                             <div class="col-md-4 mb-3">
@@ -150,7 +154,8 @@
                                                 <input
                                                     type="email"
                                                     name="email"
-                                                    class="form-control">
+                                                    class="form-control"
+                                                    data-validation="email">
                                             </div>
 
                                             <div class="col-md-4 mb-3">
@@ -159,6 +164,7 @@
                                                     type="text"
                                                     name="city"
                                                     class="form-control"
+                                                    data-validation="name"
                                                     required>
                                             </div>
 
@@ -168,6 +174,7 @@
                                                     type="text"
                                                     name="district"
                                                     class="form-control"
+                                                    data-validation="name"
                                                     required>
                                             </div>
 
@@ -177,6 +184,7 @@
                                                     type="text"
                                                     name="state"
                                                     class="form-control"
+                                                    data-validation="name"
                                                     required>
                                             </div>
 
@@ -195,6 +203,7 @@
                                                     type="text"
                                                     name="nationality"
                                                     class="form-control"
+                                                    data-validation="name"
                                                     required>
                                             </div>
 
@@ -221,6 +230,7 @@
                                                     name="address"
                                                     rows="3"
                                                     class="form-control"
+                                                    data-validation="words"
                                                     required></textarea>
                                             </div>
 
@@ -255,7 +265,8 @@
                                                 <textarea
                                                     name="remarks"
                                                     rows="3"
-                                                    class="form-control"></textarea>
+                                                    class="form-control"
+                                                    data-validation="words"></textarea>
                                             </div>
 
                                         </div>
@@ -616,6 +627,7 @@
                                                 <input
                                                     type="text"
                                                     name="father_name"
+                                                    data-validation="name"
                                                     class="form-control">
 
                                             </div>
@@ -687,7 +699,8 @@
                                                 <input
                                                     type="text"
                                                     name="father_contact"
-                                                    class="form-control">
+                                                    class="form-control"
+                                                    data-validation="phone">
 
                                             </div>
 
@@ -701,7 +714,8 @@
                                                 <input
                                                     type="email"
                                                     name="father_email"
-                                                    class="form-control">
+                                                    class="form-control"
+                                                    data-validation="email">
 
                                             </div>
 
@@ -715,7 +729,8 @@
                                                 <input
                                                     type="text"
                                                     name="father_occupation"
-                                                    class="form-control">
+                                                    class="form-control"
+                                                    data-validation="name">
 
                                             </div>
 
@@ -731,7 +746,8 @@
                                                 <input
                                                     type="text"
                                                     name="mother_name"
-                                                    class="form-control">
+                                                    class="form-control"
+                                                    data-validation="name">
 
                                             </div>
 
@@ -745,7 +761,8 @@
                                                 <input
                                                     type="text"
                                                     name="mother_contact"
-                                                    class="form-control">
+                                                    class="form-control"
+                                                    data-validation="phone">
 
                                             </div>
 
@@ -759,7 +776,8 @@
                                                 <input
                                                     type="email"
                                                     name="mother_email"
-                                                    class="form-control">
+                                                    class="form-control"
+                                                    data-validation="email">
 
                                             </div>
 
@@ -773,6 +791,7 @@
                                                 <input
                                                     type="text"
                                                     name="mother_occupation"
+                                                    data-validation="name"
                                                     class="form-control">
 
                                             </div>

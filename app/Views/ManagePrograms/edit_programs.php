@@ -40,6 +40,7 @@
                       id="program_name"
                       name="Program_Name"
                       class="form-control"
+                      data-validation="name"
                       value="<?= esc(old('Program_Name', $program['Program_Name'] ?? '')) ?>"
                       required>
                   </div>
@@ -72,6 +73,7 @@
                       type="text"
                       name="Banner_Head"
                       class="form-control"
+                      data-validation="name"
                       placeholder="Enter program heading"
                       value="<?= esc(old('Banner_Head', $program['Banner_Head'] ?? '')) ?>">
                   </div>
@@ -83,6 +85,7 @@
                       type="text"
                       name="Banner_Subhead"
                       class="form-control"
+                      data-validation="word"
                       placeholder="Enter program sub heading"
                       value="<?= esc(old('Banner_Subhead', $program['Banner_Subhead'] ?? '')) ?>">
                   </div>
@@ -250,6 +253,7 @@
                     id="program_about"
                     name="Program_About"
                     class="form-control"
+                    data-validation="words"
                     rows="8"><?= esc(old('Program_About', $program['Program_About'] ?? '')) ?></textarea>
                 </div>
 
@@ -290,6 +294,7 @@
                       id="applicable_for"
                       name="Applicable_For"
                       class="form-control"
+                      data-validation="words"
                       rows="3"
                       placeholder="Enter Age Group"><?= esc(old('Applicable_For', $program['Applicable_For'] ?? '')) ?></textarea>
                   </div>
@@ -452,6 +457,58 @@
       ]
     });
   });
+</script>
+
+<script>
+  (function() {
+
+    function initializeProgramDateValidation() {
+
+      const startDate = document.getElementById('program_start_date');
+      const endDate = document.getElementById('program_end_date');
+
+      if (!startDate || !endDate) {
+        return;
+      }
+
+      function updateEndDate() {
+
+        const startValue = startDate.value;
+
+        // Restrict End Date to Start Date or later
+        if (startValue) {
+          endDate.setAttribute('min', startValue);
+        } else {
+          endDate.removeAttribute('min');
+        }
+
+        // Clear an invalid previously selected End Date
+        if (
+          startValue &&
+          endDate.value &&
+          endDate.value < startValue
+        ) {
+          endDate.value = '';
+        }
+      }
+
+      startDate.addEventListener('input', updateEndDate);
+      startDate.addEventListener('change', updateEndDate);
+
+      // Apply restriction on initial page load
+      updateEndDate();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener(
+        'DOMContentLoaded',
+        initializeProgramDateValidation
+      );
+    } else {
+      initializeProgramDateValidation();
+    }
+
+  })();
 </script>
 
 <script src="<?= base_url('assets/js/program-validation.js') ?>"></script>

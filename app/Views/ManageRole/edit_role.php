@@ -35,6 +35,7 @@
                       id="role_name"
                       name="Role_Name"
                       class="form-control"
+                      data-validation="name"
                       value="<?= old('Role_Name', $role['Role_Name']) ?>"
                       placeholder="Enter Role Name"
                       required>
@@ -75,6 +76,7 @@
                       id="role_description"
                       name="Role_Description"
                       class="form-control"
+                      data-validation="words"
                       rows="5"
                       placeholder="Enter Role Description"><?= old('Role_Description', $role['Role_Description'] ?? '') ?></textarea>
                   </div>

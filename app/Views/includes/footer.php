@@ -28,11 +28,22 @@
 <!-- SweetAlert -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-<!-- Custom JS -->
+<!-- Existing validation -->
 <script src="<?= base_url('assets/js/validations.js') ?>"></script>
 
-<!--validation-->
-<script src="<?= base_url('assets/js/validations.js') ?>"></script>
+<!-- Pulse 360 Server Validation Errors -->
+<script>
+    window.PULSE_SERVER_ERRORS = <?= json_encode(
+                                        session()->getFlashdata('validation_errors') ?? [],
+                                        JSON_HEX_TAG |
+                                            JSON_HEX_APOS |
+                                            JSON_HEX_QUOT |
+                                            JSON_HEX_AMP
+                                    ) ?>;
+</script>
+
+<!-- Pulse 360 Common Validation -->
+<script src="<?= base_url('assets/js/pulse-common-validation.js') ?>"></script>
 
 <!-- Multi-Step Form Navigation -->
 <script>

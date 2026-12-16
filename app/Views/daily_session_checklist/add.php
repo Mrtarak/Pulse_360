@@ -113,6 +113,70 @@ $today = \CodeIgniter\I18n\Time::now('Asia/Kolkata')->toDateString();
             grid-template-columns: 1fr;
         }
     }
+
+    /* Daily Checklist Photo Gallery */
+    .gallery-preview {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 15px;
+        margin-top: 15px;
+    }
+
+    .gallery-photo {
+        position: relative;
+        border: 1px solid #e5e9f2;
+        border-radius: 8px;
+        padding: 8px;
+        background: #fff;
+    }
+
+    .gallery-photo img {
+        width: 100%;
+        height: 160px;
+        object-fit: cover;
+        border-radius: 6px;
+    }
+
+    .gallery-photo .remove-photo {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        border: none;
+        border-radius: 50%;
+        width: 28px;
+        height: 28px;
+        background: #dc3545;
+        color: #fff;
+        cursor: pointer;
+        font-size: 16px;
+        line-height: 28px;
+        padding: 0;
+    }
+
+    .gallery-photo-name {
+        font-size: 12px;
+        margin-top: 7px;
+        word-break: break-word;
+    }
+
+    .gallery-subheading {
+        font-size: 14px;
+        font-weight: 600;
+        color: #1B4482;
+        margin-top: 20px;
+    }
+
+    @media (max-width: 767px) {
+        .gallery-preview {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 480px) {
+        .gallery-preview {
+            grid-template-columns: 1fr;
+        }
+    }
 </style>
 
 <div class="container-fluid page-body-wrapper">
@@ -518,6 +582,44 @@ $today = \CodeIgniter\I18n\Time::now('Asia/Kolkata')->toDateString();
 
                                             <hr>
 
+                                            <!-- 6. PHOTO GALLERY -->
+                                            <h5 class="text-primary mb-3">6. Session Photo Gallery</h5>
+
+                                            <div class="mb-3">
+                                                <label for="gallery_photos" class="form-label">
+                                                    Upload Session Photos
+                                                </label>
+
+                                                <input
+                                                    type="file"
+                                                    class="form-control"
+                                                    id="gallery_photos"
+                                                    name="gallery_photos[]"
+                                                    accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                                                    multiple>
+
+                                                <small class="text-muted">
+                                                    Maximum 6 photos per checklist. Each photo must be JPG, JPEG or PNG
+                                                    and must not exceed 2 MB.
+                                                </small>
+                                            </div>
+
+                                            <div id="photoCountMessage" class="text-muted small mb-2">
+                                                0 of 6 photos selected.
+                                            </div>
+
+                                            <!-- Previously Saved Photos -->
+                                            <div id="savedPhotosSection" style="display:none;">
+                                                <h6 class="gallery-subheading">Previously Uploaded Photos</h6>
+                                                <div id="savedPhotosPreview" class="gallery-preview"></div>
+                                            </div>
+
+                                            <!-- Newly Selected Photos -->
+                                            <div id="newPhotosSection" style="display:none;">
+                                                <h6 class="gallery-subheading">New Photos Selected</h6>
+                                                <div id="newPhotosPreview" class="gallery-preview"></div>
+                                            </div>
+
                                             <div class="text-center mt-4">
 
                                                 <button type="button"
@@ -572,6 +674,8 @@ $today = \CodeIgniter\I18n\Time::now('Asia/Kolkata')->toDateString();
 
         let attendanceIsComplete = false;
 
+        let checklistExists = false;
+
 
         /*
         |--------------------------------------------------------------------------
@@ -588,6 +692,22 @@ $today = \CodeIgniter\I18n\Time::now('Asia/Kolkata')->toDateString();
 
         // Flatpickr calendar instance
         let checklistCalendar = null;
+
+        // Photo gallery variables
+        let selectedPhotos = [];
+        let savedPhotoCount = 0;
+
+        const maxPhotos = 6;
+        const maxPhotoSize = 2 * 1024 * 1024;
+
+        const galleryInput = document.getElementById('gallery_photos');
+        const newPhotosPreview = document.getElementById('newPhotosPreview');
+        const savedPhotosPreview = document.getElementById('savedPhotosPreview');
+        const newPhotosSection = document.getElementById('newPhotosSection');
+        const savedPhotosSection = document.getElementById('savedPhotosSection');
+        const photoCountMessage = document.getElementById('photoCountMessage');
+
+        const baseUrl = <?= json_encode(rtrim(base_url(), '/') . '/') ?>;
 
 
         /*
@@ -794,6 +914,295 @@ $today = \CodeIgniter\I18n\Time::now('Asia/Kolkata')->toDateString();
             }
         }
 
+        /*
+|--------------------------------------------------------------------------
+| PHOTO GALLERY FUNCTIONS
+|--------------------------------------------------------------------------
+*/
+
+        // Update the file input with the currently selected photos.
+        function updatePhotoInput() {
+
+            const dataTransfer = new DataTransfer();
+
+            selectedPhotos.forEach(photo => {
+                dataTransfer.items.add(photo);
+            });
+
+            galleryInput.files = dataTransfer.files;
+        }
+
+
+        // Update photo count.
+        function updatePhotoCount() {
+
+            const totalPhotos = savedPhotoCount + selectedPhotos.length;
+
+            photoCountMessage.textContent =
+                totalPhotos + ' of 6 photos used.';
+
+        }
+
+
+        // Clear newly selected photos.
+        function clearNewPhotos() {
+
+            selectedPhotos = [];
+
+            galleryInput.value = '';
+
+            newPhotosPreview.innerHTML = '';
+
+            newPhotosSection.style.display = 'none';
+
+            updatePhotoCount();
+
+        }
+
+
+        // Render newly selected photos.
+        function renderNewPhotos() {
+
+            newPhotosPreview.innerHTML = '';
+
+            newPhotosSection.style.display =
+                selectedPhotos.length > 0 ? 'block' : 'none';
+
+            selectedPhotos.forEach((photo, index) => {
+
+                const reader = new FileReader();
+
+                reader.onload = function(event) {
+
+                    const photoCard = document.createElement('div');
+                    photoCard.className = 'gallery-photo';
+
+                    const image = document.createElement('img');
+                    image.src = event.target.result;
+                    image.alt = photo.name;
+
+                    const removeButton = document.createElement('button');
+                    removeButton.type = 'button';
+                    removeButton.className = 'remove-photo';
+                    removeButton.innerHTML = '&times;';
+                    removeButton.title = 'Remove photo';
+
+                    removeButton.addEventListener('click', function() {
+
+                        selectedPhotos.splice(index, 1);
+
+                        updatePhotoInput();
+                        renderNewPhotos();
+
+                    });
+
+                    const fileName = document.createElement('div');
+                    fileName.className = 'gallery-photo-name';
+                    fileName.textContent = photo.name;
+
+                    photoCard.appendChild(image);
+                    photoCard.appendChild(removeButton);
+                    photoCard.appendChild(fileName);
+
+                    newPhotosPreview.appendChild(photoCard);
+
+                };
+
+                reader.readAsDataURL(photo);
+
+            });
+
+            updatePhotoCount();
+
+        }
+
+
+
+        // Render previously saved photos with Remove button.
+        function renderSavedPhotos(photos) {
+
+            savedPhotosPreview.innerHTML = '';
+
+            savedPhotoCount = Array.isArray(photos) ? photos.length : 0;
+
+            if (savedPhotoCount === 0) {
+
+                savedPhotosSection.style.display = 'none';
+
+                updatePhotoCount();
+
+                return;
+            }
+
+            savedPhotosSection.style.display = 'block';
+
+            photos.forEach(photo => {
+
+                const photoCard = document.createElement('div');
+                photoCard.className = 'gallery-photo';
+
+                const image = document.createElement('img');
+
+                image.src = baseUrl + String(photo.File_Path || '').replace(/^\/+/, '');
+                image.alt = photo.File_Name || 'Checklist photo';
+
+                image.onerror = function() {
+                    image.alt = 'Unable to load this photo';
+                };
+
+                const fileName = document.createElement('div');
+                fileName.className = 'gallery-photo-name';
+                fileName.textContent = photo.File_Name || 'Uploaded photo';
+
+                // Remove button
+                const removeButton = document.createElement('button');
+                removeButton.type = 'button';
+                removeButton.className = 'btn btn-sm btn-danger mt-2';
+                removeButton.textContent = 'Remove';
+
+                removeButton.addEventListener('click', function() {
+
+                    if (!confirm('Are you sure you want to remove this photo?')) {
+                        return;
+                    }
+
+                    removeButton.disabled = true;
+                    removeButton.textContent = 'Removing...';
+
+                    postData('daily-session-checklist/delete-photo', {
+                            photo_id: photo.Photo_Id
+                        })
+                        .then(response => {
+
+                            if (response.status) {
+
+                                // Remove photo card from screen
+                                photoCard.remove();
+
+                                // Update saved photo count
+                                savedPhotoCount--;
+
+                                if (savedPhotoCount === 0) {
+                                    savedPhotosSection.style.display = 'none';
+                                }
+
+                                updatePhotoCount();
+
+                                showAlert(response.message, 'success');
+
+                            } else {
+
+                                removeButton.disabled = false;
+                                removeButton.textContent = 'Remove';
+
+                                showAlert(
+                                    response.message || 'Unable to remove photo.',
+                                    'danger'
+                                );
+                            }
+
+                        })
+                        .catch(error => {
+
+                            console.error('Photo deletion error:', error);
+
+                            removeButton.disabled = false;
+                            removeButton.textContent = 'Remove';
+
+                            showAlert(
+                                'Something went wrong while removing the photo.',
+                                'danger'
+                            );
+
+                        });
+
+                });
+
+                photoCard.appendChild(image);
+                photoCard.appendChild(fileName);
+                photoCard.appendChild(removeButton);
+
+                savedPhotosPreview.appendChild(photoCard);
+
+            });
+
+            updatePhotoCount();
+
+        }
+
+
+
+        // Handle newly selected photos.
+        galleryInput.addEventListener('change', function() {
+
+            const newlySelected = Array.from(this.files);
+
+            let hasError = false;
+
+            newlySelected.forEach(photo => {
+
+                if (!['image/jpeg', 'image/png'].includes(photo.type)) {
+
+                    showAlert(
+                        'Only JPG, JPEG and PNG photos are allowed.',
+                        'warning'
+                    );
+
+                    hasError = true;
+                    return;
+
+                }
+
+                if (photo.size > maxPhotoSize) {
+
+                    showAlert(
+                        'Each photo must not exceed 2 MB: ' + photo.name,
+                        'warning'
+                    );
+
+                    hasError = true;
+                    return;
+
+                }
+
+                const alreadySelected = selectedPhotos.some(existing =>
+                    existing.name === photo.name &&
+                    existing.size === photo.size &&
+                    existing.lastModified === photo.lastModified
+                );
+
+                if (!alreadySelected) {
+                    selectedPhotos.push(photo);
+                }
+
+            });
+
+            if (savedPhotoCount + selectedPhotos.length > maxPhotos) {
+
+                showAlert(
+                    'You can upload a maximum of 6 photos in total. You already have ' +
+                    savedPhotoCount + ' saved photos.',
+                    'warning'
+                );
+
+                selectedPhotos = selectedPhotos.slice(
+                    0,
+                    maxPhotos - savedPhotoCount
+                );
+
+                hasError = true;
+
+            }
+
+            updatePhotoInput();
+            renderNewPhotos();
+
+            if (hasError) {
+                console.warn('Some selected photos were not accepted.');
+            }
+
+        });
+
 
         /*
 |--------------------------------------------------------------------------
@@ -809,8 +1218,11 @@ $today = \CodeIgniter\I18n\Time::now('Asia/Kolkata')->toDateString();
 
             const form = document.getElementById('dailyChecklistForm');
 
-            // Start with a clean form.
+            // Start with a clean form and gallery.
             form.reset();
+
+            clearNewPhotos();
+            renderSavedPhotos([]);
 
             document.getElementById('otherActivityBox').style.display = 'none';
             document.getElementById('otherChallengeBox').style.display = 'none';
@@ -834,13 +1246,20 @@ $today = \CodeIgniter\I18n\Time::now('Asia/Kolkata')->toDateString();
                 // No saved record: show a blank form for a new checklist.
                 if (!result.exists) {
 
+                    checklistExists = false;
+
                     saveChecklistBtn.innerHTML =
                         '<i class="mdi mdi-content-save"></i> Save Daily Session Checklist';
 
                     return;
                 }
 
+                checklistExists = true;
+
                 const data = result.checklist;
+
+                // Display previously uploaded gallery photos.
+                renderSavedPhotos(result.photos || []);
 
                 // Populate normal text, time and textarea fields.
                 const fields = [
@@ -1230,8 +1649,15 @@ $today = \CodeIgniter\I18n\Time::now('Asia/Kolkata')->toDateString();
                     'success'
                 );
 
-                // Refresh the green saved-date markings.
+                // Refresh saved checklist dates.
                 await loadChecklistDates();
+
+                // Reload the checklist so newly uploaded photos appear
+                // in the Previously Uploaded Photos section.
+                await loadSavedChecklist();
+
+                // Clear the newly selected photo list.
+                clearNewPhotos();
 
             } catch (error) {
 
@@ -1245,7 +1671,9 @@ $today = \CodeIgniter\I18n\Time::now('Asia/Kolkata')->toDateString();
             } finally {
 
                 saveChecklistBtn.disabled = false;
-                saveChecklistBtn.innerHTML =
+
+                saveChecklistBtn.innerHTML = checklistExists ?
+                    '<i class="mdi mdi-content-save"></i> Update Daily Session Checklist' :
                     '<i class="mdi mdi-content-save"></i> Save Daily Session Checklist';
 
             }
