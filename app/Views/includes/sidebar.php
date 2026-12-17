@@ -383,21 +383,12 @@ $hasAnyRight = static function (array $rightKeys) use ($hasRight): bool {
               </li>
             <?php endif; ?>
 
-            <?php if ($hasRight('learning_adda_promotion')): ?>
+            <!-- Fees -->
+            <?php if ($hasRight('learning_adda_fees')): ?>
               <li class="nav-item">
                 <a class="nav-link"
-                  href="<?= site_url('students/learning_adda/promotion') ?>">
-                  Student Promotion
-                </a>
-              </li>
-            <?php endif; ?>
-
-            <!-- Assessment -->
-            <?php if ($hasRight('learning_adda_assessment')): ?>
-              <li class="nav-item">
-                <a class="nav-link"
-                  href="<?= site_url('assessment/learning-adda') ?>">
-                  Assessment
+                  href="<?= site_url('fees?program_id=' . CorePrograms::LEARNING_ADDA) ?>">
+                  Fees
                 </a>
               </li>
             <?php endif; ?>
@@ -417,20 +408,33 @@ $hasAnyRight = static function (array $rightKeys) use ($hasRight): bool {
               <li class="nav-item">
                 <a class="nav-link"
                   href="<?= site_url('daily-session-checklist?program_id=' . CorePrograms::LEARNING_ADDA) ?>">
-                  Daily Session Checklist
+                  Session Checklist
                 </a>
               </li>
             <?php endif; ?>
 
-            <!-- Fees -->
-            <?php if ($hasRight('learning_adda_fees')): ?>
+
+
+            <!-- Assessment -->
+            <?php if ($hasRight('learning_adda_assessment')): ?>
               <li class="nav-item">
                 <a class="nav-link"
-                  href="<?= site_url('fees?program_id=' . CorePrograms::LEARNING_ADDA) ?>">
-                  Fees
+                  href="<?= site_url('assessment/learning-adda') ?>">
+                  Assessment
                 </a>
               </li>
             <?php endif; ?>
+
+            <?php if ($hasRight('learning_adda_promotion')): ?>
+              <li class="nav-item">
+                <a class="nav-link"
+                  href="<?= site_url('students/learning_adda/promotion') ?>">
+                  Student Promotion
+                </a>
+              </li>
+            <?php endif; ?>
+
+
 
           </ul>
 
@@ -478,21 +482,12 @@ $hasAnyRight = static function (array $rightKeys) use ($hasRight): bool {
               </li>
             <?php endif; ?>
 
-            <?php if ($hasRight('school_sahyog_promotion')): ?>
+            <!-- Fees -->
+            <?php if ($hasRight('school_sahyog_fees')): ?>
               <li class="nav-item">
                 <a class="nav-link"
-                  href="<?= site_url('students/school_sahyog/promotion') ?>">
-                  Student Promotion
-                </a>
-              </li>
-            <?php endif; ?>
-
-            <!-- Assessment -->
-            <?php if ($hasRight('school_sahyog_assessment')): ?>
-              <li class="nav-item">
-                <a class="nav-link"
-                  href="<?= site_url('assessment/school-sahyog') ?>">
-                  Assessment
+                  href="<?= site_url('fees?program_id=' . CorePrograms::SCHOOL_SAHYOG) ?>">
+                  Fees
                 </a>
               </li>
             <?php endif; ?>
@@ -512,20 +507,33 @@ $hasAnyRight = static function (array $rightKeys) use ($hasRight): bool {
               <li class="nav-item">
                 <a class="nav-link"
                   href="<?= site_url('daily-session-checklist?program_id=' . CorePrograms::SCHOOL_SAHYOG) ?>">
-                  Daily Session Checklist
+                  Session Checklist
                 </a>
               </li>
             <?php endif; ?>
 
-            <!-- Fees -->
-            <?php if ($hasRight('school_sahyog_fees')): ?>
+
+
+            <!-- Assessment -->
+            <?php if ($hasRight('school_sahyog_assessment')): ?>
               <li class="nav-item">
                 <a class="nav-link"
-                  href="<?= site_url('fees?program_id=' . CorePrograms::SCHOOL_SAHYOG) ?>">
-                  Fees
+                  href="<?= site_url('assessment/school-sahyog') ?>">
+                  Assessment
                 </a>
               </li>
             <?php endif; ?>
+
+            <?php if ($hasRight('school_sahyog_promotion')): ?>
+              <li class="nav-item">
+                <a class="nav-link"
+                  href="<?= site_url('students/school_sahyog/promotion') ?>">
+                  Student Promotion
+                </a>
+              </li>
+            <?php endif; ?>
+
+
 
           </ul>
 
@@ -566,12 +574,12 @@ $hasAnyRight = static function (array $rightKeys) use ($hasRight): bool {
               </li>
             <?php endif; ?>
 
-            <!-- Assessment -->
-            <?php if ($hasRight('digital_shakti_assessment')): ?>
+            <!-- Fees -->
+            <?php if ($hasRight('digital_shakti_fees')): ?>
               <li class="nav-item">
                 <a class="nav-link"
-                  href="<?= site_url('assessment/digital-shakti') ?>">
-                  Assessment
+                  href="<?= site_url('fees?program_id=' . CorePrograms::DIGITAL_SHAKTI) ?>">
+                  Fees
                 </a>
               </li>
             <?php endif; ?>
@@ -591,20 +599,22 @@ $hasAnyRight = static function (array $rightKeys) use ($hasRight): bool {
               <li class="nav-item">
                 <a class="nav-link"
                   href="<?= site_url('daily-session-checklist?program_id=' . CorePrograms::DIGITAL_SHAKTI) ?>">
-                  Daily Session Checklist
+                  Session Checklist
                 </a>
               </li>
             <?php endif; ?>
 
-            <!-- Fees -->
-            <?php if ($hasRight('digital_shakti_fees')): ?>
+
+            <!-- Assessment -->
+            <?php if ($hasRight('digital_shakti_assessment')): ?>
               <li class="nav-item">
                 <a class="nav-link"
-                  href="<?= site_url('fees?program_id=' . CorePrograms::DIGITAL_SHAKTI) ?>">
-                  Fees
+                  href="<?= site_url('assessment/digital-shakti') ?>">
+                  Assessment
                 </a>
               </li>
             <?php endif; ?>
+
 
           </ul>
 
@@ -645,15 +655,17 @@ $hasAnyRight = static function (array $rightKeys) use ($hasRight): bool {
               </li>
             <?php endif; ?>
 
-            <!-- Assessment -->
-            <?php if ($hasRight('doosra_mauka_assessment')): ?>
+            <!-- Fees -->
+            <?php if ($hasRight('doosra_mauka_fees')): ?>
               <li class="nav-item">
                 <a class="nav-link"
-                  href="<?= site_url('assessment/doosra-mauka') ?>">
-                  Assessment
+                  href="<?= site_url('fees?program_id=' . CorePrograms::DOOSRA_MAUKA) ?>">
+                  Fees
                 </a>
               </li>
             <?php endif; ?>
+
+
 
             <!-- Attendance -->
             <?php if ($hasRight('doosra_mauka_attendance')): ?>
@@ -670,17 +682,17 @@ $hasAnyRight = static function (array $rightKeys) use ($hasRight): bool {
               <li class="nav-item">
                 <a class="nav-link"
                   href="<?= site_url('daily-session-checklist?program_id=' . CorePrograms::DOOSRA_MAUKA) ?>">
-                  Daily Session Checklist
+                  Session Checklist
                 </a>
               </li>
             <?php endif; ?>
 
-            <!-- Fees -->
-            <?php if ($hasRight('doosra_mauka_fees')): ?>
+            <!-- Assessment -->
+            <?php if ($hasRight('doosra_mauka_assessment')): ?>
               <li class="nav-item">
                 <a class="nav-link"
-                  href="<?= site_url('fees?program_id=' . CorePrograms::DOOSRA_MAUKA) ?>">
-                  Fees
+                  href="<?= site_url('assessment/doosra-mauka') ?>">
+                  Assessment
                 </a>
               </li>
             <?php endif; ?>

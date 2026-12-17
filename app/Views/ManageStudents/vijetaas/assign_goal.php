@@ -256,7 +256,7 @@
 
                     <label class="form-label">
 
-                        Goal Category
+                        Goal Type
                         <span class="text-danger">*</span>
 
                     </label>
