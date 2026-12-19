@@ -126,7 +126,7 @@
                 <!-- Remarks -->
                 <div class="form-group mt-3">
                   <label>Remarks</label>
-                  <textarea name="Remarks" class="form-control"><?= esc($batch['Remarks']) ?></textarea>
+                  <textarea name="Remarks" data-validation="words" class="form-control"><?= esc($batch['Remarks']) ?></textarea>
                 </div>
 
                 <div class="mt-4 d-flex gap-2">

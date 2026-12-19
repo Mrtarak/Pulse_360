@@ -756,17 +756,18 @@ $hasAnyRight = static function (array $rightKeys) use ($hasRight): bool {
 
 
 
+
     <?php if ($isSuperAdmin): ?>
 
       <!-- =========================================================
        REPORTS
   ========================================================== -->
 
-      <!-- REPORTS SECTION -->
       <li class="nav-item nav-category">REPORTS</li>
 
-      <!-- Attendance Report -->
+      <!-- Attendance Reports -->
       <li class="nav-item">
+
         <a class="nav-link collapsed"
           data-bs-toggle="collapse"
           href="#attendanceReportsSubmenu"
@@ -774,53 +775,55 @@ $hasAnyRight = static function (array $rightKeys) use ($hasRight): bool {
           aria-controls="attendanceReportsSubmenu">
 
           <i class="mdi mdi-calendar-check menu-icon"></i>
-          <span class="menu-title">Attendance Report</span>
+          <span class="menu-title">Attendance Reports</span>
           <i class="menu-arrow"></i>
+
         </a>
 
         <div class="collapse" id="attendanceReportsSubmenu">
+
           <ul class="nav flex-column sub-menu">
 
+            <!-- Program-based Report -->
             <li class="nav-item">
               <a class="nav-link"
-                href="<?= base_url('reports/attendance-program-wise.html') ?>">
-                Program-wise Attendance
+                href="<?= site_url('reports/attendance/program') ?>">
+                Program-based
               </a>
             </li>
 
+            <!-- Center-based Report -->
             <li class="nav-item">
               <a class="nav-link"
-                href="<?= base_url('reports/attendance-center-wise.html') ?>">
-                Center-wise Attendance
+                href="<?= site_url('reports/attendance/center') ?>">
+                Center-based
               </a>
             </li>
 
+            <!-- Time-based Report -->
             <li class="nav-item">
               <a class="nav-link"
-                href="<?= base_url('reports/attendance-yearly.html') ?>">
-                Yearly / Session-wise Attendance
+                href="<?= site_url('reports/attendance/time') ?>">
+                Time-based
               </a>
             </li>
 
+            <!-- Student-based Report -->
             <li class="nav-item">
               <a class="nav-link"
-                href="<?= base_url('reports/attendance-monthly.html') ?>">
-                Monthly Attendance
-              </a>
-            </li>
-
-            <li class="nav-item">
-              <a class="nav-link"
-                href="<?= base_url('reports/attendance-student-wise.html') ?>">
-                Student-wise Attendance
+                href="<?= site_url('reports/attendance/student') ?>">
+                Student-based
               </a>
             </li>
 
           </ul>
+
         </div>
+
       </li>
 
     <?php endif; ?>
+
 
   </ul>
 

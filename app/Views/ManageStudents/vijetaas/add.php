@@ -350,6 +350,7 @@
                                                 <input type="text"
                                                     name="Pincode"
                                                     id="currentPincode"
+                                                    data-validation="pincode"
                                                     class="form-control"
                                                     value="<?= old('Pincode') ?>"
                                                     maxlength="10"

@@ -409,11 +409,10 @@
 
                 <h1>Pulse 360</h1>
                 <div class="pulse-line"></div>
-                <div class="tagline">NGO Management &amp; Impact Dashboard</div>
+                <div class="tagline">Blue Parijaat Foundation Impact Dashboard</div>
 
                 <p class="brand-description">
-                    A centralized platform to manage programs, students, centres,
-                    assessments, attendance, fees, goals and organizational activities.
+                    A Centralised Monitoring and Evaluation Platform created by BPF Team
                 </p>
             </div>
 

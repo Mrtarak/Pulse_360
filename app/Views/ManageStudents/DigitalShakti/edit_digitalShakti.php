@@ -274,6 +274,7 @@
                     <input type="text"
                       name="pincode"
                       class="form-control"
+                      data-validation="pincode"
                       value="<?= esc($student['Pincode']) ?>"
                       required>
                   </div>

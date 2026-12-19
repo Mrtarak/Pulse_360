@@ -189,6 +189,7 @@
                                             type="text"
                                             id="User_Pincode"
                                             name="User_Pincode"
+                                            data-validation="pincode"
                                             class="form-control"
                                             value="<?= esc(old('User_Pincode', $user['User_Pincode'] ?? '')) ?>"
                                             maxlength="10"

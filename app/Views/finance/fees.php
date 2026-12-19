@@ -466,6 +466,7 @@
 
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 
     <script>
@@ -2083,64 +2084,55 @@
 
                         success: function(response) {
 
-                            console.log(
-                                "SAVE RESPONSE:",
-                                response
-                            );
+                            console.log("SAVE RESPONSE:", response);
 
+                            if (response.status === true) {
 
-                            if (
-                                response.status === true
-                            ) {
-
-                                alert(
-                                    response.message +
-                                    "\n\nStudents Saved: " +
-                                    response.saved_count
-                                );
-
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Success!',
+                                    html: `
+                ${response.message || 'Fee records saved successfully.'}
+                <br><br>
+                <strong>Students Saved: ${response.saved_count || 0}</strong>
+            `,
+                                    confirmButtonColor: '#1B4482',
+                                    confirmButtonText: 'OK'
+                                });
 
                                 $('#studentTableBody').html(
-
                                     '<tr>' +
-
                                     '<td colspan="10" class="text-center text-success">' +
-
                                     'Fee records saved successfully.' +
-
                                     '</td>' +
-
                                     '</tr>'
-
                                 );
 
-
-                                $('#studentCount').text(
-                                    '0 Students'
-                                );
+                                $('#studentCount').text('0 Students');
 
                             } else {
 
-                                alert(
-                                    response.message
-                                );
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Failed!',
+                                    text: response.message || 'Unable to save fee records.',
+                                    confirmButtonColor: '#1B4482'
+                                });
 
                             }
 
                         },
 
-
                         error: function(xhr) {
 
-                            console.log(
-                                "SAVE ERROR:",
-                                xhr.responseText
-                            );
+                            console.log("SAVE ERROR:", xhr.responseText);
 
-
-                            alert(
-                                'Error saving fee records.'
-                            );
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error!',
+                                text: 'Error saving fee records.',
+                                confirmButtonColor: '#1B4482'
+                            });
 
                         },
 

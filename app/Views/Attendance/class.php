@@ -413,6 +413,7 @@
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
       $(document).ready(function() {
         $('#attendanceTable').DataTable({
@@ -974,21 +975,39 @@
 
             success: function(response) {
 
-              alert(
-                response.message
-              );
+              if (response.status) {
+
+                Swal.fire({
+                  icon: 'success',
+                  title: 'Success!',
+                  text: 'Attendance saved successfully.',
+                  confirmButtonColor: '#1B4482',
+                  confirmButtonText: 'OK'
+                });
+
+              } else {
+
+                Swal.fire({
+                  icon: 'error',
+                  title: 'Failed!',
+                  text: response.message || 'Unable to save attendance.',
+                  confirmButtonColor: '#1B4482'
+                });
+
+              }
 
             },
 
             error: function(xhr) {
 
-              console.log(
-                xhr.responseText
-              );
+              console.log(xhr.responseText);
 
-              alert(
-                'Error Saving Attendance'
-              );
+              Swal.fire({
+                icon: 'error',
+                title: 'Error!',
+                text: 'Error saving attendance.',
+                confirmButtonColor: '#1B4482'
+              });
 
             }
 

@@ -79,22 +79,22 @@
 
                   <div class="col-md-6 form-group">
                     <label>Address <span class="text-danger">*</span></label>
-                    <input type="text" name="Center_Address" class="form-control" data-validation="words" value="<?= old('Center_Address') ?>" placeholder="Enter Address">
+                    <input type="text" name="Center_Address" class="form-control" data-validation="words" value="<?= old('Center_Address') ?>" placeholder="Enter Address" required>
                   </div>
 
                   <div class="col-md-6 form-group">
                     <label>District <span class="text-danger">*</span></label>
-                    <input type="text" name="Center_City" class="form-control" data-validation="name" value="<?= old('Center_City') ?>" placeholder="Enter City">
+                    <input type="text" name="Center_City" class="form-control" data-validation="name" value="<?= old('Center_City') ?>" placeholder="Enter City" required>
                   </div>
 
                   <div class="col-md-6 form-group">
                     <label>State <span class="text-danger">*</span></label>
-                    <input type="text" name="Center_State" class="form-control" value="<?= old('Center_State') ?>" placeholder="Enter State">
+                    <input type="text" name="Center_State" class="form-control" value="<?= old('Center_State') ?>" placeholder="Enter State" required>
                   </div>
 
                   <div class="col-md-6 form-group">
                     <label>Pincode <span class="text-danger">*</span></label>
-                    <input type="text" name="Center_Pincode" class="form-control" value="<?= old('Center_Pincode') ?>" placeholder="Enter Pincode">
+                    <input type="text" name="Center_Pincode" data-validation="pincode" class="form-control" value="<?= old('Center_Pincode') ?>" placeholder="Enter Pincode" required>
                   </div>
 
                   <div class="col-md-6 form-group">

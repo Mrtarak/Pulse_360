@@ -255,6 +255,7 @@ $declarationText = 'I confirm that the information provided is accurate to the b
                                                 <input type="text"
                                                     name="Pincode"
                                                     id="currentPincode"
+                                                    data-validation="pincode"
                                                     class="form-control"
                                                     value="<?= esc($student['Pincode'] ?? '') ?>"
                                                     required>

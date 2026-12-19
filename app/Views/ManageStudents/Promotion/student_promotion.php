@@ -287,7 +287,7 @@
                                 <th>Student Name</th>
                                 <th>Previous Class</th>
                                 <th>Destination Class</th>
-                                <th>Action</th>
+                                <th>Change Destination Class</th>
                             </tr>
                         </thead>
 
@@ -809,11 +809,11 @@
             </td>
 
             <td>
-                <button
+               <button
                     type="button"
-                    class="btn btn-sm btn-primary edit-class-btn"
+                    class="btn btn-warning btn-sm edit-class-btn"
                     data-index="${index}">
-                    Edit
+                    <i class="mdi mdi-pencil"></i>
                 </button>
 
                 <button

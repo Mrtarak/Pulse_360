@@ -192,6 +192,7 @@
                         <input
                           type="text"
                           name="pincode"
+                          data-validation="pincode"
                           class="form-control"
                           required>
                       </div>

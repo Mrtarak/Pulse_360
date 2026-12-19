@@ -546,6 +546,24 @@ $routes->post('attendance/get-attendance-dates', 'Attendance::getAttendanceDates
 
 
 // ======================================
+// ATTENDANCE REPORTS
+// ======================================
+
+$routes->group('reports/attendance', function ($routes) {
+
+    // Program-based
+    $routes->get('program', 'Reports\AttendanceReports::program');
+    $routes->post('program/data', 'Reports\AttendanceReports::getProgramReport');
+
+    // Center-based
+    $routes->get('center', 'Reports\AttendanceReports::center');
+    $routes->post('center/data', 'Reports\AttendanceReports::getCenterReport');
+    $routes->post('center/batches', 'Reports\AttendanceReports::getCenterBatches');
+});
+
+
+
+// ======================================
 // FEES
 // Center-based workflow.
 // Permission mapping is intentionally left

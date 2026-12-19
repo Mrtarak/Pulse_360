@@ -266,6 +266,7 @@
                                                 <input
                                                     type="text"
                                                     class="form-control"
+                                                    data-validation="pincode"
                                                     name="pincode"
                                                     value="<?= esc($student['Pincode'] ?? '') ?>">
 

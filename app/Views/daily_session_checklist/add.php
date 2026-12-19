@@ -653,7 +653,7 @@ $today = \CodeIgniter\I18n\Time::now('Asia/Kolkata')->toDateString();
 
 </div>
 
-
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
 
@@ -1644,10 +1644,13 @@ $today = \CodeIgniter\I18n\Time::now('Asia/Kolkata')->toDateString();
                     return;
                 }
 
-                showAlert(
-                    result.message || 'Daily Session Checklist saved successfully.',
-                    'success'
-                );
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Success!',
+                    text: result.message || 'Daily Session Checklist saved successfully.',
+                    confirmButtonColor: '#1B4482',
+                    confirmButtonText: 'OK'
+                });
 
                 // Refresh saved checklist dates.
                 await loadChecklistDates();

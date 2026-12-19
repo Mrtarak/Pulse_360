@@ -11,6 +11,7 @@
         nameLength: 'Maximum 50 characters allowed.',
         phone: 'Please enter a valid 10-digit phone number.',
         aadhaar: 'Please enter a valid 12-digit Aadhaar number.',
+        pincode: 'Please enter a valid 6-digit PIN Code.',
         email: 'Please enter a valid email address.',
         words: 'Maximum 500 words allowed.'
     };
@@ -181,6 +182,16 @@
             }
         }
 
+        if (type === 'pincode') {
+
+            if (
+                value.trim() !== '' &&
+                !/^[0-9]{6}$/.test(value.trim())
+            ) {
+                error = messages.pincode;
+            }
+        }
+
         if (type === 'email') {
 
             if (
@@ -240,6 +251,11 @@
 
         if (field.dataset.validation === 'aadhaar') {
             field.setAttribute('maxlength', '12');
+        }
+
+        if (field.dataset.validation === 'pincode') {
+            field.setAttribute('maxlength', '6');
+            field.setAttribute('inputmode', 'numeric');
         }
 
         if (field.dataset.validation === 'email') {

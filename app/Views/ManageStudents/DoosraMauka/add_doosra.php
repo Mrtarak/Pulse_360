@@ -369,6 +369,7 @@
                           <input
                             type="text"
                             class="form-control"
+                            data-validation="pincode"
                             name="pincode"
                             required>
 

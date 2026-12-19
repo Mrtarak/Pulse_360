@@ -157,6 +157,7 @@ $selectedProgramIds = is_array($selectedProgramIds) ? $selectedProgramIds : [];
                                         <input type="text"
                                             name="Center_Pincode"
                                             class="form-control"
+                                            data-validation="pincode"
                                             value="<?= esc(old('Center_Pincode', $center['Center_Pincode'])) ?>"
                                             placeholder="Enter Pincode">
                                     </div>

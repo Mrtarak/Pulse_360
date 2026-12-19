@@ -76,7 +76,7 @@
                   </div>
 
                   <div class="col-md-6">
-                    <label class="form-label">End Date *</label>
+                    <label class="form-label">End Date </label>
                     <input type="date" name="Batch_Last_Date" class="form-control">
                   </div>
 
@@ -91,7 +91,7 @@
 
                   <div class="col-md-12">
                     <label class="form-label">Remarks</label>
-                    <textarea name="Remarks" class="form-control"></textarea>
+                    <textarea name="Remarks" data-validation="words" class="form-control"></textarea>
                   </div>
 
                   <!-- hidden system fields -->
